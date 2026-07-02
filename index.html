@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cúspides — Escuela de montañismo</title>
+
+  <!-- ====== Tipografías (Google Fonts) ====== -->
+  <!-- Deben cargar sí o sí: Bricolage Grotesque (400/500) y Fustat (500/600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&family=Fustat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ====== Estilos ====== -->
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       HEADER / NAV (fijo arriba, siempre visible al scrollear)
+       ========================================================= -->
+  <header class="header">
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav__brand" href="#inicio" aria-label="Cúspides — inicio">
+        <img src="assets/marca.png" alt="Cúspides" class="nav__logo">
+      </a>
+
+      <!-- Menú: ítems separados SOLO por espacio (sin puntos ni separadores) -->
+      <ul class="nav__menu" id="navMenu">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#preparacion">Preparación</a></li>
+        <li><a href="#cursos">Cursos</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+        <li><a href="#escuela">Escuela</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+
+      <!-- Botón hamburguesa: solo visible en mobile (≤768px) -->
+      <button class="nav__burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMenu" id="navBurger">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- =========================================================
+         SECCIÓN 1 — HERO
+         ========================================================= -->
+    <section id="inicio" class="hero">
+
+      <!-- Capa de fondo del parallax (cielo + montañas lejanas) -->
+      <div class="hero__layer hero__layer--back" data-parallax="0.25" aria-hidden="true">
+        <img src="assets/fondohero.png" alt="" class="hero__img hero__img--back">
+      </div>
+
+      <!-- Fondo mobile (≤768px): sin parallax, capa fija de cielo+montañas -->
+      <img src="assets/fondoheromobile.png" alt="" class="hero__img hero__img--back-mobile" aria-hidden="true">
+
+      <!-- Textos del hero (van sobre el cielo, NO pisan la montaña) -->
+      <div class="hero__content">
+        <h1 class="hero__title">
+          <span class="hero__title-line hero__title-line--1">SOÑAR NO ALCANZA,</span>
+          <span class="hero__title-line hero__title-line--2">PREPARARSE SÍ</span>
+        </h1>
+        <p class="hero__subtitle">
+          Te entrenamos, te formamos y te equipamos para que<br>
+          llegar a la cima sea posible.
+        </p>
+      </div>
+
+      <!-- Capa frontal del parallax (montaña en primer plano con el montañista) -->
+      <div class="hero__layer hero__layer--front" data-parallax="0.5" aria-hidden="true">
+        <img src="assets/frentehero.png" alt="Montañista en la cima de un pico nevado" class="hero__img hero__img--front">
+      </div>
+
+      <!-- Frente mobile (≤768px): sin parallax, montaña+montañista fija -->
+      <img src="assets/frenteheromobile.png" alt="Montañista en la cima de un pico nevado" class="hero__img hero__img--front-mobile">
+
+      <!-- Botón CTA: anclado a la montaña con la MISMA fijación (parallax)
+           que frentehero, en la posición de la referencia. En mobile pasa a
+           posición absoluta fija (sin parallax), según la referencia. -->
+      <button class="cta" type="button" data-parallax="0.5" data-center="1">
+        <span class="cta__text">Conocé más</span>
+        <img src="assets/flechacta.png" alt="" class="cta__arrow" aria-hidden="true">
+      </button>
+
+      <!-- Degradado de transición: funde la montaña con la sección Nosotros -->
+      <div class="hero__fade" aria-hidden="true"></div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 2 — NOSOTROS (pinned + reveal de color por palabra)
+         ========================================================= -->
+    <section id="nosotros" class="nosotros">
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <!-- Wrapper que aporta altura extra para "consumir" durante el pin -->
+      <div class="nosotros__track">
+        <div class="nosotros__sticky">
+          <p class="nosotros__text" id="nosotrosText">
+            <!-- Cada palabra en su <span> para animar el color individualmente.
+                 La línea 2 lleva class --accent (termina en color de acento). -->
+            <span class="word">Con</span> <span class="word">base</span> <span class="word">en</span> <span class="word">la</span> <span class="word">Patagonia,</span> <span class="word">nacimos</span> <span class="word">de</span> <span class="word">una</span><br>
+            <span class="word">convicción</span> <span class="word">simple:</span> <span class="word word--accent">la</span> <span class="word word--accent">montaña</span> <span class="word word--accent">no</span> <span class="word word--accent">se</span> <span class="word word--accent">improvisa.</span><br>
+            <span class="word">No</span> <span class="word">guiamos</span> <span class="word">turistas,</span> <span class="word">formamos</span> <span class="word">montañistas</span> <span class="word">que</span><br>
+            <span class="word">entienden</span> <span class="word">que</span> <span class="word">la</span> <span class="word">cumbre</span> <span class="word">se</span> <span class="word">gana</span> <span class="word">antes</span> <span class="word">de</span> <span class="word">salir.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 3 — DATOS (tres cifras)
+         ========================================================= -->
+    <section id="datos" class="datos">
+      <div class="grid-texture" aria-hidden="true"></div>
+      <div class="datos__grid">
+        <div class="dato">
+          <span class="dato__num" data-target="18" data-suffix="+">0+</span>
+          <p class="dato__caption">AÑOS DE EXPERIENCIA</p>
+        </div>
+        <div class="dato">
+          <span class="dato__num" data-target="850" data-suffix="+">0+</span>
+          <p class="dato__caption">MONTAÑISTAS FORMADOS</p>
+        </div>
+        <div class="dato">
+          <span class="dato__num" data-target="100" data-suffix="%">0%</span>
+          <p class="dato__caption">PRÁCTICA EN TERRENO REAL</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 4 — PREPARACIÓN (scroll-jacking horizontal)
+         ========================================================= -->
+    <section id="preparacion" class="prep">
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <!-- Encabezado del bloque (alineado a la izquierda).
+           El título va a la izquierda y la bajada a su derecha (no debajo). -->
+      <div class="prep__header">
+        <p class="prep__label">[ PREPARACIÓN ]</p>
+        <div class="prep__heading-row">
+          <h2 class="prep__title">
+            <span>EL PROCESO PREVIO</span>
+            <span>A CADA ASCENSO</span>
+          </h2>
+          <p class="prep__subtitle">
+            Llevamos a cabo un sistema progresivo de evaluación, entrenamiento y
+            formación diseñado para que desarrolles todas las capacidades necesarias.
+          </p>
+        </div>
+      </div>
+
+      <!-- Track con altura artificial para el scroll-jacking -->
+      <div class="prep__track" id="prepTrack">
+        <div class="prep__sticky">
+          <div class="prep__cards" id="prepCards">
+
+            <article class="card">
+              <span class="card__num">01.</span>
+              <img src="assets/lineacards.png" alt="" class="card__line" aria-hidden="true">
+              <h3 class="card__title">Evaluación inicial</h3>
+              <p class="card__desc">Se evalúa tu condición física, historial de experiencia en montaña y tu objetivo real para saber de dónde partís.</p>
+            </article>
+
+            <!-- Conector animado (se rellena con el progreso del scroll-jacking) -->
+            <div class="connector" data-conn="0" aria-hidden="true">
+              <span class="connector__sq connector__sq--l"></span>
+              <span class="connector__line"><span class="connector__fill"></span></span>
+              <span class="connector__sq connector__sq--r"></span>
+            </div>
+
+            <article class="card">
+              <span class="card__num">02.</span>
+              <img src="assets/lineacards.png" alt="" class="card__line" aria-hidden="true">
+              <h3 class="card__title">Preparación física</h3>
+              <p class="card__desc">Meses de entrenamiento personalizado para que tu cuerpo esté listo para lo que la montaña va a exigir. Resistencia, fuerza y trabajo progresivo en altura, con seguimiento constante.</p>
+            </article>
+
+            <div class="connector" data-conn="1" aria-hidden="true">
+              <span class="connector__sq connector__sq--l"></span>
+              <span class="connector__line"><span class="connector__fill"></span></span>
+              <span class="connector__sq connector__sq--r"></span>
+            </div>
+
+            <article class="card">
+              <span class="card__num">03.</span>
+              <img src="assets/lineacards.png" alt="" class="card__line" aria-hidden="true">
+              <h3 class="card__title">Formación técnica</h3>
+              <p class="card__desc">Aprendés a usar el equipo, a leer el terreno y a tomar decisiones en condiciones reales de montaña. Con instructores, en terreno, no en un aula.</p>
+            </article>
+
+            <div class="connector" data-conn="2" aria-hidden="true">
+              <span class="connector__sq connector__sq--l"></span>
+              <span class="connector__line"><span class="connector__fill"></span></span>
+              <span class="connector__sq connector__sq--r"></span>
+            </div>
+
+            <article class="card">
+              <span class="card__num">04.</span>
+              <img src="assets/lineacards.png" alt="" class="card__line" aria-hidden="true">
+              <h3 class="card__title">Salidas de práctica</h3>
+              <p class="card__desc">Antes del objetivo final, salís a terreno real en condiciones controladas. Es donde se ajusta lo que falta, antes de que importe de verdad.</p>
+            </article>
+
+            <div class="connector" data-conn="3" aria-hidden="true">
+              <span class="connector__sq connector__sq--l"></span>
+              <span class="connector__line"><span class="connector__fill"></span></span>
+              <span class="connector__sq connector__sq--r"></span>
+            </div>
+
+            <article class="card">
+              <span class="card__num">05.</span>
+              <img src="assets/lineacards.png" alt="" class="card__line" aria-hidden="true">
+              <h3 class="card__title">Evaluación final</h3>
+              <p class="card__desc">Cerramos el programa con una evaluación de tu nivel real. Acá termina nuestro trabajo — la expedición la decidís y organizás vos, ya preparado de verdad.</p>
+            </article>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 5 — CURSOS / FORMACIÓN
+         ========================================================= -->
+    <section id="cursos" class="cursos">
+
+      <!-- Encabezado: kicker + título a la izquierda, bajada a la derecha -->
+      <div class="cursos__header">
+        <div class="cursos__intro">
+          <p class="cursos__kicker">[ FORMACIÓN ]</p>
+          <h2 class="cursos__title">UNA FORMACIÓN<br>PARA CADA OBJETIVO</h2>
+        </div>
+        <p class="cursos__lead">Cada ascenso requiere de habilidades diferentes, por eso nuestros programas están hechos para responder a las demandas reales de cada objetivo.</p>
+      </div>
+
+      <!-- 3 cards -->
+      <div class="cursos__grid">
+
+        <!-- Card 1 -->
+        <article class="curso">
+          <img class="curso__img" src="assets/curso1.png" alt="Alpinista ascendiendo una ladera nevada">
+          <div class="curso__fade" aria-hidden="true"></div>
+          <div class="curso__body">
+            <span class="curso__chip">3 meses - Dificultad Moderada</span>
+            <h3 class="curso__name">FORMACIÓN TÉCNICA EN ALPINISMO</h3>
+            <div class="curso__desc-wrap">
+              <p class="curso__desc">Aprendé las técnicas fundamentales de progresión, uso del equipo y seguridad en nieve y glaciar.</p>
+            </div>
+            <span class="curso__line" aria-hidden="true"></span>
+            <div class="curso__foot">
+              <span class="curso__price">$450.000</span>
+              <a class="curso__btn" href="#">Ver curso</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="curso">
+          <img class="curso__img" src="assets/curso2.png" alt="Campamento de alta montaña sobre la nieve">
+          <div class="curso__fade" aria-hidden="true"></div>
+          <div class="curso__body">
+            <span class="curso__chip">5 meses - Dificultad Media</span>
+            <h3 class="curso__name">EXPEDICIONES DE ALTA COMPLEJIDAD</h3>
+            <div class="curso__desc-wrap">
+              <p class="curso__desc">Desarrollá autonomía, planificación y criterio para afrontar las condiciones y escenarios más exigentes.</p>
+            </div>
+            <span class="curso__line" aria-hidden="true"></span>
+            <div class="curso__foot">
+              <span class="curso__price">$910.000</span>
+              <a class="curso__btn" href="#">Ver curso</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 (destacada) -->
+        <article class="curso">
+          <img class="curso__img" src="assets/curso3.png" alt="Cordada de montañistas guiados en la montaña">
+          <div class="curso__fade" aria-hidden="true"></div>
+          <span class="curso__badge">EL MÁS ELEGIDO</span>
+          <div class="curso__body">
+            <span class="curso__chip">10 meses - Dificultad Alta</span>
+            <h3 class="curso__name">GUÍA PROFESIONAL DE MONTAÑA</h3>
+            <div class="curso__desc-wrap">
+              <p class="curso__desc">Formación en liderazgo, toma de decisiones y conducción de grupos en montaña.</p>
+            </div>
+            <span class="curso__line" aria-hidden="true"></span>
+            <div class="curso__foot">
+              <span class="curso__price">$1.550.000</span>
+              <a class="curso__btn" href="detalle.html">Ver curso</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 6 — EXPERIENCIAS / RESULTADOS (carrusel scroll-jack)
+         ========================================================= -->
+    <section id="experiencias" class="exp">
+      <div class="exp__track" id="expTrack">
+        <div class="exp__sticky">
+          <h2 class="exp__title">ALGUNOS DE <br class="exp__title-break">LOS RESULTADOS</h2>
+
+          <div class="exp__stage">
+            <!-- Corchetes fijos en el centro -->
+            <span class="exp__bracket exp__bracket--l" aria-hidden="true"></span>
+            <span class="exp__bracket exp__bracket--r" aria-hidden="true"></span>
+
+            <!-- Flechas de navegación manual (debajo de los corchetes) -->
+            <div class="exp__nav">
+              <button class="exp__arrow exp__arrow--prev" type="button" id="expPrev" aria-label="Foto anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg>
+              </button>
+              <button class="exp__arrow exp__arrow--next" type="button" id="expNext" aria-label="Foto siguiente">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg>
+              </button>
+            </div>
+
+            <!-- Tira de fotos que se desplaza -->
+            <div class="exp__strip" id="expStrip">
+              <figure class="exp__item">
+                <img class="exp__img" src="assets/fotoaconcagua.png" alt="Cumbre del Cerro Aconcagua">
+                <figcaption class="exp__cap">| Cerro Aconcagua, Mendoza<br>6,981m SNM</figcaption>
+              </figure>
+              <figure class="exp__item">
+                <img class="exp__img" src="assets/fotofitzroy.png" alt="Monte Fitz Roy">
+                <figcaption class="exp__cap">| Monte Fitz Roy, Santa Cruz<br>3,405m SNM</figcaption>
+              </figure>
+              <figure class="exp__item">
+                <img class="exp__img" src="assets/fototupungato.png" alt="Volcán Tupungato">
+                <figcaption class="exp__cap">| Volcán Tupungato, Mendoza<br>6,570m SNM</figcaption>
+              </figure>
+              <figure class="exp__item">
+                <img class="exp__img" src="assets/fototorre.png" alt="Cerro Torre">
+                <figcaption class="exp__cap">| Cerro Torre, Santa Cruz<br>3,128m SNM</figcaption>
+              </figure>
+              <figure class="exp__item">
+                <img class="exp__img" src="assets/fototronador.png" alt="Cerro Tronador">
+                <figcaption class="exp__cap">| Cerro Tronador, Río Negro<br>3,491m SNM</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 7 — FRASE (imagen de pausa con cita centrada)
+         ========================================================= -->
+    <section id="frase" class="frase">
+      <img class="frase__img" src="assets/imagenseccionpausa.png" alt="Cordón montañoso nevado de la Patagonia">
+      <div class="frase__content">
+        <h2 class="frase__title">"Las montañas me<br>llaman y debo ir"</h2>
+        <span class="frase__line" aria-hidden="true"></span>
+        <p class="frase__author">John Muir, escalador</p>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 8 — EQUIPO (fotos con pop-up de credenciales)
+         ========================================================= -->
+    <section id="equipo" class="equipo">
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="equipo__header">
+        <div class="equipo__intro">
+          <p class="equipo__kicker">[ NUESTRO EQUIPO ]</p>
+          <h2 class="equipo__title">UNA FORMACIÓN<br>PARA CADA OBJETIVO</h2>
+        </div>
+        <p class="equipo__lead">Enseñamos desde la experiencia acumulada en años de expediciones y trabajo en terreno. Ellos son algunos de profesionales que te van a acompañar durante todo el proceso.</p>
+      </div>
+
+      <div class="equipo__grid">
+
+        <!-- Card 1 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/santiago.png" alt="Santiago Ferrer">
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Santiago Ferrer"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <h3 class="miembro__name">| SANTIAGO FERRER</h3>
+              <p class="miembro__role">Director Técnico</p>
+              <p class="miembro__desc">Responsable de la formación en gestión del riesgo, navegación y toma de decisiones en terreno. Su trabajo se centra en desarrollar criterio además de técnica.</p>
+              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
+              <ul class="miembro__cert-list">
+                <li>Guía UIAGM / IFMGA</li>
+                <li>Certificación Internacional en Gestión del Riesgo en Montaña</li>
+                <li>Wilderness First Responder (WFR)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/valentina.png" alt="Valentina Ríos">
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Valentina Ríos"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <h3 class="miembro__name">| VALENTINA RÍOS</h3>
+              <p class="miembro__role">Instructora de Alpinismo</p>
+              <p class="miembro__desc">Especialista en progresión sobre nieve y hielo. Coordina las prácticas técnicas donde los alumnos desarrollan maniobras con cuerda, crampones y piolet.</p>
+              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
+              <ul class="miembro__cert-list">
+                <li>Guía UIAGM / IFMGA</li>
+                <li>Técnica en Rescate en Grietas</li>
+                <li>Wilderness First Responder (WFR)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/nicolas.png" alt="Nicolás Aguirre">
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Nicolás Aguirre"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <h3 class="miembro__name">| NICOLÁS AGUIRRE</h3>
+              <p class="miembro__role">Preparador Físico</p>
+              <p class="miembro__desc">Diseña los planes de entrenamiento adaptados a las exigencias de cada programa, enfocándose en fuerza, resistencia y prevención de lesiones.</p>
+              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
+              <ul class="miembro__cert-list">
+                <li>Especialización en Entrenamiento para Deportes de Montaña</li>
+                <li>Wilderness First Responder (WFR)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/lucia.png" alt="Lucía Benítez">
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Lucía Benítez"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <h3 class="miembro__name">| LUCÍA BENÍTEZ</h3>
+              <p class="miembro__role">Instructora de Seguridad</p>
+              <p class="miembro__desc">Responsable de la formación en gestión del riesgo, navegación y toma de decisiones en terreno. Su trabajo se centra en desarrollar criterio además de técnica.</p>
+              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
+              <ul class="miembro__cert-list">
+                <li>Guía UIAGM / IFMGA</li>
+                <li>Certificación Internacional en Gestión del Riesgo en Montaña</li>
+                <li>Wilderness First Responder (WFR)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 9 — PREGUNTAS FRECUENTES (acordeón)
+         ========================================================= -->
+    <section id="preguntas" class="preguntas">
+      <h2 class="preguntas__title">PREGUNTAS FRECUENTES</h2>
+
+      <div class="preguntas__list">
+
+        <div class="pregunta">
+          <button class="pregunta__header" type="button" aria-expanded="false">
+            <span class="pregunta__question">¿Necesito experiencia previa para ingresar?</span>
+            <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="pregunta__answer-wrap">
+            <p class="pregunta__answer">Depende del programa. La evaluación inicial nos permite conocer tu nivel y determinar cuál es el recorrido más adecuado para vos. No todos los programas requieren la misma experiencia.</p>
+          </div>
+          <span class="pregunta__line" aria-hidden="true"></span>
+        </div>
+
+        <div class="pregunta">
+          <button class="pregunta__header" type="button" aria-expanded="false">
+            <span class="pregunta__question">¿Debo tener mi propio equipamiento?</span>
+            <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="pregunta__answer-wrap">
+            <p class="pregunta__answer">No. Durante las prácticas proporcionamos el equipamiento técnico necesario. Solo vas a necesitar tu indumentaria personal y algunos elementos básicos que te indicaremos antes de comenzar.</p>
+          </div>
+          <span class="pregunta__line" aria-hidden="true"></span>
+        </div>
+
+        <div class="pregunta">
+          <button class="pregunta__header" type="button" aria-expanded="false">
+            <span class="pregunta__question">¿Al finalizar obtengo una certificación?</span>
+            <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="pregunta__answer-wrap">
+            <p class="pregunta__answer">Sí. Al completar cada programa recibirás un certificado que acredita la formación y las competencias desarrolladas durante el curso.</p>
+          </div>
+          <span class="pregunta__line" aria-hidden="true"></span>
+        </div>
+
+        <div class="pregunta">
+          <button class="pregunta__header" type="button" aria-expanded="false">
+            <span class="pregunta__question">¿Cómo sé qué programa es el indicado para mí?</span>
+            <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="pregunta__answer-wrap">
+            <p class="pregunta__answer">Todos los alumnos comienzan con una evaluación inicial. A partir de tu experiencia, condición física y objetivos, te recomendaremos el programa que mejor se adapte a tu nivel.</p>
+          </div>
+          <span class="pregunta__line" aria-hidden="true"></span>
+        </div>
+
+        <div class="pregunta">
+          <button class="pregunta__header" type="button" aria-expanded="false">
+            <span class="pregunta__question">¿Dónde se realizan las prácticas?</span>
+            <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="pregunta__answer-wrap">
+            <p class="pregunta__answer">Entrenamos en montañas, glaciares y terrenos de la Patagonia argentina, donde cada práctica responde a los desafíos reales del alpinismo.</p>
+          </div>
+          <span class="pregunta__line" aria-hidden="true"></span>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 10 — ESCUELA (de guías, próximamente)
+         ========================================================= -->
+    <section id="escuela" class="escuela">
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="escuela__header">
+        <div class="escuela__intro">
+          <p class="escuela__kicker">[ PRÓXIMAMENTE - 2027 ]</p>
+          <h2 class="escuela__title">ESCUELA DE GUÍAS</h2>
+        </div>
+        <p class="escuela__desc">Un programa orientado a montañistas que buscan profesionalizar su experiencia y desarrollar las competencias necesarias para asumir responsabilidades en entornos de montaña.</p>
+      </div>
+
+      <div class="escuela__items">
+        <div class="escuela__item">
+          <img class="escuela__icon" src="assets/iconoitem1.png" alt="">
+          <div class="escuela__item-text">
+            <h3 class="escuela__item-title">FORMACIÓN AVANZADA</h3>
+            <p class="escuela__item-desc">Preparación profesional para liderar en montaña.</p>
+          </div>
+        </div>
+        <div class="escuela__item">
+          <img class="escuela__icon" src="assets/iconoitem2.png" alt="">
+          <div class="escuela__item-text">
+            <h3 class="escuela__item-title">RESCATE EN GRIETAS</h3>
+            <p class="escuela__item-desc">Técnicas de rescate y operación segura en terreno glaciar.</p>
+          </div>
+        </div>
+        <div class="escuela__item">
+          <img class="escuela__icon" src="assets/iconoitem3.png" alt="">
+          <div class="escuela__item-text">
+            <h3 class="escuela__item-title">PRIMEROS AUXILIOS</h3>
+            <p class="escuela__item-desc">Capacitación para actuar ante emergencias en zonas agrestes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         SECCIÓN 11 — CTA FINAL
+         ========================================================= -->
+    <section id="cta-final" class="cta-final">
+      <h2 class="cta-final__title">
+        LA DIFERENCIA ENTRE QUERER<br>
+        LLEGAR Y ESTAR LISTO <span class="cta-final__accent">EMPIEZA ACÁ.</span>
+      </h2>
+      <button class="cta" type="button" id="ctaFinalBtn">
+        <span class="cta__text">Conocé más</span>
+        <img src="assets/flechacta.png" alt="" class="cta__arrow" aria-hidden="true">
+      </button>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="footer">
+    <div class="footer__col footer__brand">
+      <img src="assets/marca.png" alt="Cúspides" class="footer__logo">
+      <p class="footer__desc">Academia de alta montaña dedicada a la formación técnica y profesional de montañistas en la Patagonia argentina.</p>
+    </div>
+
+    <div class="footer__col footer__col--secciones">
+      <h3 class="footer__title">SECCIONES</h3>
+      <ul class="footer__list">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#preparacion">Preparación</a></li>
+        <li><a href="#cursos">Cursos</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+        <li><a href="#escuela">Escuela</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__col footer__col--contacto">
+      <h3 class="footer__title">CONTACTO</h3>
+      <ul class="footer__list">
+        <li><a href="mailto:somoscuspide@gmail.com">somoscuspide@gmail.com</a></li>
+        <li><a href="tel:+541102092004">11 0209 2004</a></li>
+        <li>Av. San Martín 412,<br>El Chaltén, Santa Cruz, Argentina</li>
+      </ul>
+    </div>
+
+    <div class="footer__col footer__col--redes">
+      <h3 class="footer__title">REDES</h3>
+      <div class="footer__socials">
+        <a href="#" aria-label="Instagram"><img src="assets/instagram.png" alt=""></a>
+        <a href="#" aria-label="TikTok"><img src="assets/tiktok.png" alt=""></a>
+        <a href="#" aria-label="Facebook"><img src="assets/facebook.png" alt=""></a>
+      </div>
+    </div>
+
+    <span class="footer__line" aria-hidden="true"></span>
+    <p class="footer__copyright">Copyright Cúspides. Todos los derechos reservados</p>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

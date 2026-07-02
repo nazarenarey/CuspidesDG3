@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cúspides — Formación de guías</title>
+
+  <!-- ====== Tipografías (Google Fonts) ======
+       Mismas familias que la Home: Bricolage Grotesque (título) y Fustat
+       (nav, bajada, botón). Solo se cargan los pesos que se usan en esta
+       página: Bricolage 400 (título) y Fustat 500/600 (bajada/nav/botón). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400&family=Fustat:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- ====== Estilos ====== -->
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="detalle.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       HEADER / NAV — mismo componente y mismos ítems que la Home
+       (unificado: misma barra, mismo menú, mismos títulos). Como esta
+       página no tiene esas secciones, cada ítem apunta de vuelta al
+       home (index.html#seccion).
+       ========================================================= -->
+  <header class="header">
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav__brand" href="index.html#inicio" aria-label="Cúspides — inicio">
+        <img src="assets/marca.png" alt="Cúspides" class="nav__logo">
+      </a>
+
+      <ul class="nav__menu" id="navMenu">
+        <li><a href="index.html#inicio">Inicio</a></li>
+        <li><a href="index.html#nosotros">Nosotros</a></li>
+        <li><a href="index.html#preparacion">Preparación</a></li>
+        <li><a href="index.html#cursos">Cursos</a></li>
+        <li><a href="index.html#equipo">Equipo</a></li>
+        <li><a href="index.html#preguntas">Preguntas</a></li>
+        <li><a href="index.html#escuela">Escuela</a></li>
+        <li><a href="index.html#contacto">Contacto</a></li>
+      </ul>
+
+      <button class="nav__burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMenu" id="navBurger">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- =========================================================
+         HERO — página de detalle
+         ========================================================= -->
+    <section id="inicio" class="hero">
+
+      <img
+        src="assets/imagenhero.png"
+        alt="Guía de montaña liderando a un grupo hacia la cumbre nevada"
+        class="hero__bg"
+      >
+
+      <!-- Textura de grilla reutilizada de la Home (mismo componente) -->
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <h1 class="hero__title">
+          <span class="hero__title-line">CONVERTÍ TU EXPERIENCIA</span>
+          <span class="hero__title-line">EN LIDERAZGO</span>
+        </h1>
+
+        <p class="hero__subtitle">
+          Desarrollá las habilidades técnicas, el criterio y la<br>
+          experiencia necesarios para asumir el rol de guía en<br>
+          escenarios reales de alta montaña.
+        </p>
+
+        <!-- Botón CTA: mismo componente .cta de la Home (estilos y
+             animación de hover sin modificar); solo cambia la posición
+             mediante el modificador .cta--detalle. -->
+        <button class="cta cta--detalle" type="button">
+          <span class="cta__text">Conocé más</span>
+          <img src="assets/flechacta.png" alt="" class="cta__arrow" aria-hidden="true">
+        </button>
+      </div>
+
+      <!-- Degradado de transición reutilizado de la Home -->
+      <div class="hero__fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- =========================================================
+         INFORMACIÓN — barra de datos del curso + CTA
+         ========================================================= -->
+    <section id="informacion" class="info">
+
+      <!-- Textura de grilla reutilizada de la Home (mismo componente) -->
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="info__bar">
+        <ul class="info__list">
+          <li class="info__item">
+            <span class="info__label">Duración:</span>
+            <span class="info__value">10 meses</span>
+          </li>
+          <li class="info__item">
+            <span class="info__label">Modalidad:</span>
+            <span class="info__value">Presencial</span>
+          </li>
+          <li class="info__item">
+            <span class="info__label">Vacantes:</span>
+            <span class="info__value">12 alumnos</span>
+          </li>
+          <li class="info__item">
+            <span class="info__label">Nivel requerido:</span>
+            <span class="info__value">Avanzado</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Botón: mismo componente .curso__btn ("Ver curso") de la Home,
+           reutilizado con el modificador de tamaño/posición propio de
+           esta sección. -->
+      <a class="curso__btn curso__btn--postular" href="#">Quiero postularme</a>
+    </section>
+
+    <!-- =========================================================
+         DATOS — "Lo que vas a aprender" (antes "Cronograma"; renombrada
+         para no chocar con la nueva sección "Cronograma" de abajo)
+         ========================================================= -->
+    <section id="datos" class="datos">
+
+      <!-- Mismo fondo y misma grilla reutilizados de "Información" -->
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <h2 class="datos__title">LO QUE VAS A APRENDER</h2>
+
+      <div class="datos__items">
+
+        <div class="datos__item datos__item--1">
+          <img class="datos__icon datos__icon--1" src="assets/iconoitem1.png" alt="Ícono de liderazgo y conducción">
+          <div class="datos__item-text">
+            <h3 class="datos__item-title">LIDERAZGO Y CONDUCCIÓN</h3>
+            <p class="datos__item-desc">Aprendé a conducir grupos y<br> tomar decisiones responsables<br> en montaña.</p>
+          </div>
+        </div>
+
+        <div class="datos__item datos__item--2">
+          <img class="datos__icon datos__icon--2" src="assets/iconoitem2.png" alt="Ícono de maniobras técnicas">
+          <div class="datos__item-text">
+            <h3 class="datos__item-title">MANIOBRAS TÉCNICAS</h3>
+            <p class="datos__item-desc">Perfeccioná el uso de<br> cuerdas, anclajes y técnicas<br> de progresión.</p>
+          </div>
+        </div>
+
+        <div class="datos__item datos__item--3">
+          <img class="datos__icon datos__icon--3" src="assets/iconoitem3.png" alt="Ícono de primeros auxilios">
+          <div class="datos__item-text">
+            <h3 class="datos__item-title">PRIMEROS AUXILIOS</h3>
+            <p class="datos__item-desc">Actuá correctamente ante<br> emergencias en zonas agrestes y<br> de difícil acceso.</p>
+          </div>
+        </div>
+
+        <div class="datos__item datos__item--4">
+          <img class="datos__icon datos__icon--4" src="assets/iconoitem4.png" alt="Ícono de logística de expedición">
+          <div class="datos__item-text">
+            <h3 class="datos__item-title">LOGÍSTICA DE EXPEDICIÓN</h3>
+            <p class="datos__item-desc">Organizá salidas considerando<br> tiempos, recursos y condiciones<br> del entorno.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CRONOGRAMA — "Plan de formación" (acordeón)
+         Encabezado: mismo layout que .cursos__header de la Home
+         (bajada + título a la izquierda, texto descriptivo a la
+         derecha, alineados al final). Acordeón: mismo componente
+         que .pregunta de la sección "Preguntas" de la Home (estilos,
+         animación de flecha 180° y comportamiento de apertura
+         múltiple, sin modificar).
+         ========================================================= -->
+    <section id="cronograma" class="crono">
+
+      <div class="crono__header">
+        <div class="crono__intro">
+          <p class="crono__kicker">[ CRONOGRAMA ]</p>
+          <h2 class="crono__title">PLAN DE FORMACIÓN</h2>
+        </div>
+        <p class="crono__lead">Cada módulo responde a un objetivo específico dentro del proceso de formación, combinando contenidos técnicos y prácticas en terreno.</p>
+      </div>
+
+      <div class="crono__list">
+
+        <div class="crono-item">
+          <button class="crono-item__header" type="button" aria-expanded="false">
+            <span class="crono-item__number">01.</span>
+            <span class="crono-item__name">Fundamentos del guía</span>
+            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="crono-item__answer-wrap">
+            <p class="crono-item__answer">(Meses 1–2) Incorporá las bases del liderazgo, la planificación y la gestión del riesgo que definen el rol de un guía de montaña.</p>
+          </div>
+          <span class="crono-item__line" aria-hidden="true"></span>
+        </div>
+
+        <div class="crono-item">
+          <button class="crono-item__header" type="button" aria-expanded="false">
+            <span class="crono-item__number">02.</span>
+            <span class="crono-item__name">Técnicas Avanzadas</span>
+            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="crono-item__answer-wrap">
+            <p class="crono-item__answer">(Meses 3–5) Profundizá en maniobras con cuerdas, navegación, anclajes y progresión sobre distintos tipos de terreno.</p>
+          </div>
+          <span class="crono-item__line" aria-hidden="true"></span>
+        </div>
+
+        <div class="crono-item">
+          <button class="crono-item__header" type="button" aria-expanded="false">
+            <span class="crono-item__number">03.</span>
+            <span class="crono-item__name">Prácticas en Terreno</span>
+            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="crono-item__answer-wrap">
+            <p class="crono-item__answer">(Meses 6–8) Aplicá los conocimientos adquiridos en escenarios reales, enfrentando situaciones propias de la alta montaña.</p>
+          </div>
+          <span class="crono-item__line" aria-hidden="true"></span>
+        </div>
+
+        <div class="crono-item">
+          <button class="crono-item__header" type="button" aria-expanded="false">
+            <span class="crono-item__number">04.</span>
+            <span class="crono-item__name">Evaluación Final</span>
+            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+          </button>
+          <div class="crono-item__answer-wrap">
+            <p class="crono-item__answer">(Meses 9–10) Demostrá las competencias desarrolladas durante el programa mediante evaluaciones prácticas y ejercicios integradores.</p>
+          </div>
+          <span class="crono-item__line" aria-hidden="true"></span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         EQUIPAMIENTO — "Qué materiales te proveemos"
+         Encabezado: mismo layout/comportamiento responsive que
+         .equipo__header de la Home (kicker+título a la izquierda,
+         bajada a la derecha, bottom-aligned; en mobile pasa a bloque
+         apilado). Cada elemento del equipamiento tiene un punto
+         interactivo que despliega/oculta una etiqueta con su nombre,
+         de forma independiente entre sí.
+         ========================================================= -->
+    <section id="equipamiento" class="equip">
+
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="equip__header">
+        <div class="equip__intro">
+          <p class="equip__kicker">[ EQUIPAMIENTO ]</p>
+          <h2 class="equip__title">QUE MATERIALES<br>TE PROVEEMOS</h2>
+        </div>
+        <p class="equip__lead">Todo el material utilizado durante las prácticas es proporcionado por Cúspides y cumple con los estándares necesarios para actividades de montaña.</p>
+      </div>
+
+      <div class="equip__field">
+
+        <div class="equip-item equip-item--piolet">
+          <img class="equip-item__img" src="assets/piolet 1.png" alt="Piolet">
+          <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Piolet"></button>
+          <span class="equip-item__tag equip-item__tag--left">[ PIOLET ]</span>
+        </div>
+
+        <div class="equip-item equip-item--mosqueton">
+          <img class="equip-item__img" src="assets/mosqueton 1.png" alt="Mosquetón">
+          <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Mosquetón"></button>
+          <span class="equip-item__tag equip-item__tag--left">[ MOSQUETÓN ]</span>
+        </div>
+
+        <div class="equip-item equip-item--arnes">
+          <img class="equip-item__img" src="assets/arnes 1.png" alt="Arnés">
+          <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Arnés"></button>
+          <span class="equip-item__tag equip-item__tag--right">[ ARNÉS ]</span>
+        </div>
+
+        <div class="equip-item equip-item--gafas">
+          <img class="equip-item__img" src="assets/gafas 1.png" alt="Gafas de montaña">
+          <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Gafas"></button>
+          <span class="equip-item__tag equip-item__tag--left">[ GAFAS ]</span>
+        </div>
+
+        <div class="equip-item equip-item--cuerda">
+          <img class="equip-item__img" src="assets/cuerda 1.png" alt="Cuerda">
+          <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Cuerda"></button>
+          <span class="equip-item__tag equip-item__tag--right">[ CUERDA ]</span>
+        </div>
+
+        <div class="equip-item equip-item--crampones">
+          <img class="equip-item__img" src="assets/crampones 1.png" alt="Crampones">
+          <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Crampones"></button>
+          <span class="equip-item__tag equip-item__tag--right">[ CRAMPONES ]</span>
+        </div>
+
+        <div class="equip-item equip-item--casco">
+          <img class="equip-item__img" src="assets/casco 1.png" alt="Casco">
+          <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Casco"></button>
+          <span class="equip-item__tag equip-item__tag--right">[ CASCO ]</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         EQUIPO — "Aprendé de profesionales"
+         Encabezado: mismo componente que .equipo__header de la Home
+         (idéntico al usado en "Equipamiento", clase sin renombrar
+         porque esta SÍ es la sección "Equipo" real). Cards: componente
+         `.miembro` de la Home 1:1 (foto + botón +/− + panel que se
+         desliza desde abajo), cada una independiente entre sí (no es
+         un acordeón: pueden quedar varias abiertas a la vez).
+         ========================================================= -->
+    <section id="equipo" class="equipo">
+
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="equipo__header">
+        <div class="equipo__intro">
+          <p class="equipo__kicker">[ EQUIPO ]</p>
+          <h2 class="equipo__title">APRENDÉ DE PROFESIONALES</h2>
+        </div>
+        <p class="equipo__lead">El programa está dirigido por un equipo de instructores muy experimentados y especializados en alpinismo, liderazgo y seguridad en montaña.</p>
+      </div>
+
+      <div class="equipo__grid">
+
+        <!-- Card 1 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/santiagodetalle.png" alt="Santiago">
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Santiago"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <h3 class="miembro__name">| SANTIAGO FERRER</h3>
+              <p class="miembro__role">Director Técnico</p>
+              <p class="miembro__desc">Responsable de la formación en gestión del riesgo, navegación y toma de decisiones en terreno. Su trabajo se centra en desarrollar criterio además de técnica.</p>
+              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
+              <ul class="miembro__cert-list">
+                <li>Guía UIAGM / IFMGA</li>
+                <li>Certificación Internacional en Gestión del Riesgo en Montaña</li>
+                <li>Wilderness First Responder (WFR)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/juana.png" alt="Valentina Ríos">
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Valentina Ríos"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <h3 class="miembro__name">| JUANA PEREZ</h3>
+              <p class="miembro__role">Instructora de Alpinismo</p>
+              <p class="miembro__desc">Especialista en progresión sobre nieve y hielo. Coordina las prácticas técnicas donde los alumnos desarrollan maniobras con cuerda, crampones y piolet.</p>
+              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
+              <ul class="miembro__cert-list">
+                <li>Guía UIAGM / IFMGA</li>
+                <li>Técnica en Rescate en Grietas</li>
+                <li>Wilderness First Responder (WFR)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/marcos.png" alt="Marcos">
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Marcos"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <h3 class="miembro__name">| MARCOS ÁVILA</h3>
+              <p class="miembro__role">Preparador Físico</p>
+              <p class="miembro__desc">Diseña los planes de entrenamiento adaptados a las exigencias de cada programa, enfocándose en fuerza, resistencia y prevención de lesiones.</p>
+              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
+              <ul class="miembro__cert-list">
+                <li>Especialización en Entrenamiento para Deportes de Montaña</li>
+                <li>Wilderness First Responder (WFR)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CTA FINAL
+         ========================================================= -->
+    <section id="cta-final" class="cta-final">
+      <h2 class="cta-final__title">
+        LLEVÁ TU EXPERIENCIA AL<br>
+        <span class="cta-final__accent">SIGUIENTE NIVEL.</span>
+      </h2>
+      <a class="cta" href="#">
+        <span class="cta__text">Conocé más</span>
+        <img src="assets/flechacta.png" alt="" class="cta__arrow" aria-hidden="true">
+      </a>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER — mismo componente que la Home, copiado sin modificar
+       (estilos, columnas y contenido idénticos). La columna "SECCIONES"
+       está unificada con la de la Home: mismos ítems y mismo orden;
+       como esta página no tiene esas secciones, cada link vuelve al
+       home (index.html#seccion).
+       ========================================================= -->
+  <footer class="footer">
+    <div class="footer__col footer__brand">
+      <img src="assets/marca.png" alt="Cúspides" class="footer__logo">
+      <p class="footer__desc">Academia de alta montaña dedicada a la formación técnica y profesional de montañistas en la Patagonia argentina.</p>
+    </div>
+
+    <div class="footer__col footer__col--secciones">
+      <h3 class="footer__title">SECCIONES</h3>
+      <ul class="footer__list">
+        <li><a href="index.html#inicio">Inicio</a></li>
+        <li><a href="index.html#nosotros">Nosotros</a></li>
+        <li><a href="index.html#preparacion">Preparación</a></li>
+        <li><a href="index.html#cursos">Cursos</a></li>
+        <li><a href="index.html#equipo">Equipo</a></li>
+        <li><a href="index.html#preguntas">Preguntas</a></li>
+        <li><a href="index.html#escuela">Escuela</a></li>
+        <li><a href="index.html#contacto">Contacto</a></li>
+      </ul>
+    </div>
+
+    <div class="footer__col footer__col--contacto">
+      <h3 class="footer__title">CONTACTO</h3>
+      <ul class="footer__list">
+        <li><a href="mailto:somoscuspide@gmail.com">somoscuspide@gmail.com</a></li>
+        <li><a href="tel:+541102092004">11 0209 2004</a></li>
+        <li>Av. San Martín 412,<br>El Chaltén, Santa Cruz, Argentina</li>
+      </ul>
+    </div>
+
+    <div class="footer__col footer__col--redes">
+      <h3 class="footer__title">REDES</h3>
+      <div class="footer__socials">
+        <a href="#" aria-label="Instagram"><img src="assets/instagram.png" alt=""></a>
+        <a href="#" aria-label="TikTok"><img src="assets/tiktok.png" alt=""></a>
+        <a href="#" aria-label="Facebook"><img src="assets/facebook.png" alt=""></a>
+      </div>
+    </div>
+
+    <span class="footer__line" aria-hidden="true"></span>
+    <p class="footer__copyright">Copyright Cúspides. Todos los derechos reservados</p>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="detalle.js"></script>
+</body>
+</html>

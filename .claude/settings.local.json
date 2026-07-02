@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/nazar/OneDrive/TP Web Cuspides/**)",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}

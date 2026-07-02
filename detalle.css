@@ -1,0 +1,1292 @@
+/* =====================================================================
+   CÚSPIDES — Página de detalle (detalle.html) — estilos específicos
+   ---------------------------------------------------------------------
+   Requiere common.css (variables de color/tipografía, reset, Header/Nav
+   y Footer) cargado ANTES que este archivo.
+   - Diseño base: artboard de 1920px de ancho. A 1920px todo coincide
+     exactamente con la imagen de referencia (medidas, cantidad de líneas).
+   - El botón CTA (.cta) es el mismo componente que la Home; la textura de
+     grilla (.grid-texture) y el degradado (.hero__fade) también.
+   ===================================================================== */
+
+/* ---------- Variables propias de esta página ----------
+   --u y --color-muted NO están en common.css a propósito: esta página usa
+   un piso de --u distinto (0.4px vs 0.5px en la Home) y un --color-muted
+   propio (ver CLAUDE.md / notas de unificación del proyecto) — unificarlos
+   cambiaría el resultado visual de una de las dos páginas. */
+:root {
+  --color-muted: #ABABAB;   /* texto secundario (respuestas del accordion "Cronograma") */
+
+  /* Unidad fluida de diseño: 100vw / 1920 = 0.0520833vw -> vale 1px a
+     1920px de ancho. Piso: 0.4px = 768/1920 (el ancho exacto del
+     breakpoint mobile), no 0.5px -que dejaba de escalar recién a
+     partir de 960px, generando una "zona muerta" entre 768 y 960px
+     donde elementos de ancho fijo (ej. .info__bar) podían desbordar el
+     viewport porque --u ya no se achicaba más-. Con 0.4px la escala
+     fluida llega intacta hasta el propio breakpoint, donde el media
+     query mobile toma el control con --hu. */
+  --u: clamp(0.4px, 0.0520833vw, 1px);
+}
+
+/* NOTA: Header/Nav y Footer (desktop + tablet 1024px + mobile hamburguesa
+   768px) son componentes compartidos — ver common.css. */
+
+/* =====================================================================
+   HERO — sección de detalle
+   ===================================================================== */
+.hero {
+  position: relative;
+  /* A 1920px de ancho -> 1080px de alto (artboard), igual que la Home. */
+  height: calc(1080 * var(--u));
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Textura de grilla reutilizada de la Home: mismas líneas finas
+   difuminadas hacia los bordes (radial mask), sin cambios. */
+.grid-texture {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right,  rgba(39, 34, 28, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(39, 34, 28, 0.06) 1px, transparent 1px);
+  background-size:
+    calc(90 * var(--u)) calc(90 * var(--u)),
+    calc(90 * var(--u)) calc(90 * var(--u));
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 88%);
+          mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 88%);
+}
+
+/* Envoltorio semántico del contenido de texto: en desktop no aporta
+   posicionamiento propio (cada hijo se posiciona absoluto respecto de
+   .hero, que es el ancestro posicionado); en mobile pasa a flujo normal
+   (ver bloque responsive). */
+.hero__content { position: static; }
+
+.hero__title {
+  position: absolute;
+  z-index: 5;
+  left: calc(125 * var(--u));
+  top: calc(368 * var(--u));
+  width: calc(1241 * var(--u));  /* 1920 - 125(left) - 554(right) */
+  margin: 0;
+  color: var(--color-dark);
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Grotesque Regular */
+  font-size: clamp(32px, 5.2083vw, 100px);
+  line-height: 1.072;            /* 107.2px a 100px de fuente (medida de referencia) */
+  letter-spacing: -0.01em;
+}
+.hero__title-line { display: block; }
+
+.hero__subtitle {
+  position: absolute;
+  z-index: 5;
+  left: calc(125 * var(--u));
+  top: calc(600 * var(--u));
+  width: calc(1239 * var(--u));  /* 1920 - 125(left) - 556(right) */
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(15px, 1.3021vw, 25px);
+  line-height: 1.3;
+  color: var(--color-dark);
+}
+
+/* ---- Botón CTA: componente .cta de la Home, sin cambios de estilo
+   ni animación. Solo se agrega el modificador de posición. ---- */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;                         /* el gap se "abre" en hover */
+
+  padding: calc(15 * var(--u)) calc(30 * var(--u));
+  border: none;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 calc(8 * var(--u)) calc(28 * var(--u)) rgba(39, 34, 28, 0.12);
+  cursor: pointer;
+
+  font-family: var(--font-text);
+  font-weight: 600;               /* Fustat SemiBold */
+  font-size: calc(22 * var(--u));
+  color: var(--color-dark);
+
+  transition: box-shadow .25s ease;
+}
+.cta:hover { box-shadow: 0 calc(12 * var(--u)) calc(34 * var(--u)) rgba(39, 34, 28, 0.18); }
+
+.cta__text { transition: transform .25s ease; }
+.cta:hover .cta__text { transform: translateX(calc(-6 * var(--u))); }
+
+.cta__arrow {
+  width: 0;
+  height: calc(17 * var(--u));
+  opacity: 0;
+  margin-left: 0;
+  transition: width .25s ease, opacity .25s ease, margin-left .25s ease;
+}
+.cta:hover .cta__arrow {
+  width: calc(17 * var(--u));
+  opacity: 1;
+  margin-left: calc(10 * var(--u));
+}
+
+/* Posición propia de esta página (la Home ancla el botón centrado sobre
+   la montaña vía transform; acá la referencia da una caja L/T/R/B fija). */
+.cta--detalle {
+  position: absolute;
+  z-index: 5;
+  left: calc(125 * var(--u));
+  top: calc(739 * var(--u));
+}
+
+/* ---- Degradado inferior, reutilizado de la Home ----
+   Altura sin medida de referencia explícita para esta página: se usó un
+   valor prudente que no tapa el botón (ver "Pendientes" en CLAUDE.md). */
+.hero__fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+  height: calc(200 * var(--u));
+  background: linear-gradient(
+    to bottom,
+    rgba(249, 247, 245, 0) 0%,
+    rgba(249, 247, 245, 0.55) 42%,
+    var(--color-bg) 100%
+  );
+}
+
+
+/* =====================================================================
+   INFORMACIÓN — barra de datos del curso + CTA
+   ===================================================================== */
+.info {
+  position: relative;
+  height: calc(582 * var(--u));
+  background: var(--color-bg);
+}
+
+/* Textura de grilla reutilizada de la Home (mismo componente que el hero) */
+.info .grid-texture { z-index: 0; }
+
+/* Centrada como bloque en la sección (left:50% + translateX(-50%)) en vez
+   de un left fijo (161px, casi igual al margen derecho de 162px, o sea
+   el diseño ya la pensaba centrada) — así se re-centra a cualquier ancho
+   de ventana, incluso por encima de 1920px donde --u queda clampeado. */
+.info__bar {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(136 * var(--u));
+  width: calc(1597 * var(--u));
+  height: calc(118 * var(--u));
+  border-radius: calc(44 * var(--u));
+  background: var(--color-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;   /* centra el .info__list como bloque dentro de la barra */
+  padding: calc(44 * var(--u));
+}
+
+/* Contenedor flex de los 4 items: centrado horizontal entre sí y con
+   flex-wrap para que no se rompan si el ancho disponible se achica
+   (la barra en sí mantiene su ancho/posición, ya verificados). */
+.info__list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(64 * var(--u)) calc(32 * var(--u));
+  width: 100%;
+}
+
+.info__item {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--u));
+  white-space: nowrap;
+}
+.info__item::before {
+  content: "•";
+  color: var(--color-bg);
+}
+
+.info__label {
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold */
+  font-size: calc(30 * var(--u));
+  color: var(--color-bg);
+}
+.info__value {
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: calc(30 * var(--u));
+  color: var(--color-bg);
+}
+
+/* ---- Botón: componente .curso__btn de la Home ("Ver curso"), reutilizado
+   sin cambiar sus estilos base (forma, tipografía, animación de hover).
+   El modificador --postular solo aporta el tamaño/color/posición propios
+   de esta sección. ---- */
+.curso__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-text);
+  font-weight: 600;               /* Fustat SemiBold */
+  background: var(--color-accent);
+  color: var(--color-bg);
+  transition: background-color .25s ease, transform .25s ease;
+}
+.curso__btn:hover {
+  background: #F16843;
+  /* "scale" (no "transform: scale()") para no pisar el translateX(-50%)
+     que usa .curso__btn--postular para quedar centrado. */
+  scale: 1.05;
+}
+
+.curso__btn--postular {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(307 * var(--u));
+  transform: translateX(-50%);
+  width: calc(226.18 * var(--u));
+  height: calc(55.18 * var(--u));
+  border-radius: calc(20 * var(--u));
+  font-size: calc(20 * var(--u));
+}
+
+
+/* =====================================================================
+   DATOS — "Lo que vas a aprender" (antes "Cronograma"; renombrada para
+   no chocar con la sección "Cronograma" -acordeón- de más abajo)
+   ===================================================================== */
+.datos {
+  position: relative;
+  height: calc(757 * var(--u));
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* Mismo fondo y misma grilla reutilizados de "Información" */
+.datos .grid-texture { z-index: 0; }
+
+.datos__title {
+  position: absolute;
+  z-index: 2;
+  top: calc(126 * var(--u));
+  left: calc(472 * var(--u));
+  right: calc(472 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Grotesque Regular */
+  font-size: clamp(38px, 4.1667vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-dark);
+}
+
+/* Fila de íconos: contenedor flex centrado horizontalmente, con
+   flex-wrap para pasar a varias filas si el ancho disponible se achica
+   (en vez del padding-left + margin-left individuales por ítem que
+   fijaban una composición solo válida al ancho de referencia). Cada
+   item es ahora una columna en flujo normal (ícono + texto apilados),
+   no un ícono con el texto superpuesto vía position:absolute -eso
+   permite que el flex-wrap reparta las filas sin que el texto de una
+   fila se pise con los íconos de la fila siguiente. */
+.datos__items {
+  position: absolute;
+  z-index: 2;
+  top: calc(310 * var(--u));
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(48 * var(--u)) calc(80 * var(--u));
+  padding: 0 calc(60 * var(--u));
+}
+
+.datos__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: calc(340 * var(--u));   /* mismo tope que antes: evita que el texto
+                                         de un ítem se pase del ancho disponible */
+}
+
+.datos__icon {
+  display: block;
+  transition: transform .3s ease;    /* misma animación que .escuela__icon de la Home */
+}
+.datos__item:hover .datos__icon { transform: scale(1.08); }
+
+.datos__icon--1 { width: calc(84 * var(--u));    height: calc(84 * var(--u)); }
+.datos__icon--2 { width: calc(73.88 * var(--u)); height: calc(83.93 * var(--u)); }
+.datos__icon--3 { width: calc(84 * var(--u));    height: calc(84 * var(--u)); }
+.datos__icon--4 { width: calc(63.92 * var(--u)); height: calc(88.78 * var(--u)); }
+
+/* Título y descripción debajo del ícono, en flujo normal (ya no
+   position:absolute) para que el flex-wrap del contenedor funcione
+   sin que el texto se superponga entre filas. */
+.datos__item-text {
+  margin-top: calc(34 * var(--u));   /* ícono -> título */
+}
+
+.datos__item-title {
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-text);
+  font-weight: 500;                  /* Fustat Medium */
+  font-size: calc(23 * var(--u));
+  color: var(--color-dark);
+}
+
+.datos__item-desc {
+  margin: calc(27 * var(--u)) 0 0;   /* título -> descripción */
+  font-family: var(--font-text);
+  font-weight: 500;                  /* Fustat Medium */
+  font-size: calc(21 * var(--u));
+  line-height: 1.35;
+  color: var(--color-dark);
+}
+
+
+/* =====================================================================
+   CRONOGRAMA — "Plan de formación" (acordeón)
+   ---------------------------------------------------------------------
+   Encabezado: mismo layout que .cursos__header de la Home (kicker+título
+   a la izquierda, bajada a la derecha, alineados al final -flex-end-).
+   El color del kicker (azul #B0CEDF en la Home, específico de esa
+   sección) se reemplaza por --color-accent, y el color de título/bajada
+   por --color-bg -blanco sobre fondo oscuro-, siguiendo la paleta propia
+   de este proyecto (ver CLAUDE.md, "Pendientes").
+   Acordeón: mismo componente que .pregunta de "Preguntas" de la Home
+   (misma estructura header/answer-wrap/line, misma animación de
+   max-height y de flecha a 180°, mismo criterio de varios ítems
+   abiertos a la vez). Solo cambia el contenido de cada header (número +
+   nombre en vez de solo la pregunta).
+   ===================================================================== */
+.crono {
+  position: relative;
+  background: var(--color-dark);
+  color: var(--color-bg);
+  /* Padding lateral y superior reutilizados de .cursos (mismo header);
+     el inferior se agrega simétrico ya que el prompt solo dio la altura
+     total de referencia (1150px) y no un padding-bottom explícito -ver
+     "Pendientes" en CLAUDE.md-. La altura queda "auto" (no fija) a
+     propósito: con el accordion abierto el contenido crece, y una altura
+     fija rompería ese comportamiento. */
+  padding: calc(150 * var(--u)) calc(60 * var(--u));
+}
+
+/* Header: idéntico a .cursos__header (misma estructura .crono__intro
+   +.crono__lead, mismo flex-end/gap). Único cambio: el margin-bottom
+   pasa de 135px (valor de la Home) a 164px (medida explícita del
+   prompt: distancia título -> primer desplegable). */
+.crono__header {
+  margin: 0 0 calc(164 * var(--u));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: calc(28 * var(--u)) calc(200 * var(--u));
+}
+.crono__kicker {
+  margin: 0 0 calc(16 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;                         /* Bricolage Regular */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+.crono__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;                         /* Bricolage Medium */
+  font-size: clamp(38px, 4.1667vw, 80px);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--color-bg);
+}
+.crono__lead {
+  margin: 0 0 calc(10 * var(--u));
+  max-width: calc(845 * var(--u));          /* igual que .cursos__lead: 2 líneas */
+  font-family: var(--font-text);
+  font-weight: 500;                         /* Fustat Medium */
+  font-size: clamp(15px, 1.25vw, 24px);
+  line-height: 1.4;
+  color: var(--color-bg);
+}
+
+/* Lista de ítems: ancho fijo de 1320px centrado -mismo ancho que la
+   línea divisoria de cada ítem, para que quede centrada por herencia
+   en vez de tener que centrarla individualmente-. */
+.crono__list {
+  max-width: calc(1320 * var(--u));
+  margin: 0 auto;
+}
+
+.crono-item { margin-bottom: calc(127 * var(--u)); }
+.crono-item:last-child { margin-bottom: 0; }
+
+.crono-item__header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.crono-item__number {
+  margin-right: calc(30 * var(--u));
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: calc(80 * var(--u));
+  line-height: 1;
+  color: var(--color-bg);
+  transition: color .2s ease;
+}
+
+.crono-item__name {
+  margin-right: auto;            /* empuja la flecha al extremo derecho */
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold */
+  font-size: calc(40 * var(--u));
+  color: var(--color-bg);
+  transition: color .2s ease;
+}
+
+.crono-item__arrow {
+  flex: 0 0 auto;
+  width: calc(40 * var(--u));
+  height: calc(24.71 * var(--u));
+  fill: none;
+  stroke: var(--color-bg);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .2s ease, transform .35s ease;
+}
+
+/* Hover: mismo comportamiento que .pregunta__header:hover de la Home
+   (número/nombre/flecha pasan a un tono de acento), usando el acento
+   propio de este proyecto en vez del hex específico de la Home. */
+.crono-item__header:hover .crono-item__number,
+.crono-item__header:hover .crono-item__name,
+.crono-item__header:hover .crono-item__arrow {
+  color: var(--color-accent);
+  stroke: var(--color-accent);
+}
+
+.crono-item.is-open .crono-item__arrow { transform: rotate(180deg); }
+
+.crono-item__answer-wrap {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s ease;
+}
+
+.crono-item__answer {
+  margin: 0;
+  padding-top: calc(20 * var(--u));
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: calc(25 * var(--u));
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.crono-item__line {
+  display: block;
+  width: 100%;
+  height: calc(3 * var(--u));
+  margin-top: calc(24 * var(--u));
+  background: var(--color-bg);
+}
+
+
+/* =====================================================================
+   EQUIPAMIENTO — "Qué materiales te proveemos"
+   ---------------------------------------------------------------------
+   Encabezado: mismo componente que .equipo__header de la Home (posición
+   absoluta top/left/right, kicker+título a la izquierda, bajada a la
+   derecha, ambos bottom-aligned; mismo comportamiento responsive en
+   mobile -bloque apilado-), solo renombrado a .equip__* para no chocar
+   con la futura sección "Equipo" de esta página.
+   Items: PNGs independientes posicionados de forma absoluta dentro de
+   .equip__field, replicando la composición de la imagen de referencia.
+   No se proveyeron coordenadas numéricas exactas para cada elemento (a
+   diferencia de otras secciones): las posiciones/tamaños se estimaron
+   visualmente a partir de la captura de referencia -ver "Pendientes" en
+   CLAUDE.md-, salvo la distancia título -> mosquetón (225px, dato
+   explícito del prompt) que sí se respeta con precisión.
+   ===================================================================== */
+.equip {
+  position: relative;
+  height: calc(1080 * var(--u));
+  background: #CADDE8;
+  overflow: hidden;
+}
+
+.equip .grid-texture { z-index: 0; }
+
+.equip__header {
+  position: absolute;
+  z-index: 2;
+  top: calc(125 * var(--u));
+  left: calc(90 * var(--u));
+  right: calc(82 * var(--u));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(24 * var(--u)) calc(60 * var(--u));
+}
+
+.equip__intro { flex: 0 0 auto; }
+
+.equip__kicker {
+  margin: 0 0 calc(16 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Regular */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+
+.equip__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;              /* Bricolage Medium */
+  font-size: clamp(38px, 4.1667vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-dark);
+}
+
+.equip__lead {
+  flex: 0 0 auto;
+  margin: 0;
+  width: calc(747 * var(--u));
+  max-width: 100%;
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(14px, 1.25vw, 24px);
+  line-height: 1.4;
+  color: var(--color-dark);
+}
+
+/* Composición dispersa (flat-lay), como en la referencia: cada ítem
+   vuelve a tener su left/top absoluto propio, pero ahora relativos a
+   este `.equip__field` -que es un bloque de ancho/alto FIJO (el
+   bounding box exacto del flat-lay: 1565x468) centrado con
+   left:50%+translateX(-50%)-, en vez de relativos al borde izquierdo
+   de la sección completa. Así la composición 2D se mantiene intacta
+   tal cual estaba medida, y además se re-centra a cualquier ancho de
+   ventana (antes, con `inset:0`, quedaba pegada al borde izquierdo en
+   vez de centrarse). top del field = 545px = top del ítem más alto
+   (mosquetón/cuerda), que da ≈225px de "título → mosquetón" (ver
+   CLAUDE.md, la diferencia es redondeo). */
+.equip__field {
+  position: absolute;
+  z-index: 2;
+  top: calc(545 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(1565 * var(--u));
+  height: calc(468 * var(--u));
+}
+
+.equip-item { position: absolute; }
+.equip-item__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Posiciones/tamaños de cada elemento (estimados de la referencia),
+   left/top relativos a la esquina superior izquierda de `.equip__field`
+   (no de la sección). */
+.equip-item--piolet    { left: calc(0    * var(--u)); top: calc(45  * var(--u)); width: calc(185 * var(--u)); height: calc(336 * var(--u)); }
+.equip-item--mosqueton { left: calc(285  * var(--u)); top: calc(0   * var(--u)); width: calc(150 * var(--u)); height: calc(222 * var(--u)); }
+.equip-item--arnes     { left: calc(220  * var(--u)); top: calc(245 * var(--u)); width: calc(270 * var(--u)); height: calc(223 * var(--u)); }
+.equip-item--gafas     { left: calc(555  * var(--u)); top: calc(115 * var(--u)); width: calc(290 * var(--u)); height: calc(120 * var(--u)); }
+.equip-item--cuerda    { left: calc(915  * var(--u)); top: calc(0   * var(--u)); width: calc(190 * var(--u)); height: calc(209 * var(--u)); }
+.equip-item--crampones { left: calc(955  * var(--u)); top: calc(260 * var(--u)); width: calc(260 * var(--u)); height: calc(181 * var(--u)); }
+.equip-item--casco     { left: calc(1285 * var(--u)); top: calc(55  * var(--u)); width: calc(280 * var(--u)); height: calc(322 * var(--u)); }
+
+/* Punto interactivo: círculo 38x38, fondo claro. Posicionado en un punto
+   distintivo de cada elemento (estimado de la referencia), como % del
+   propio bounding box del item para que escale junto con el ícono. */
+.equip-item__dot {
+  position: absolute;
+  z-index: 3;
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+  margin: calc(-19 * var(--u)) 0 0 calc(-19 * var(--u)); /* centra el círculo en su punto */
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-bg);
+  box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) rgba(39, 34, 28, 0.18);
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+.equip-item__dot:hover { transform: scale(1.08); }
+
+.equip-item--piolet    .equip-item__dot { left: 42%; top: 24%; }
+.equip-item--mosqueton .equip-item__dot { left: 22%; top: 18%; }
+.equip-item--arnes     .equip-item__dot { left: 80%; top: 52%; }
+.equip-item--gafas     .equip-item__dot { left: 16%; top: 55%; }
+.equip-item--cuerda    .equip-item__dot { left: 78%; top: 32%; }
+.equip-item--crampones .equip-item__dot { left: 80%; top: 58%; }
+.equip-item--casco     .equip-item__dot { left: 66%; top: 16%; }
+
+/* Etiqueta: pill flotante, oculta por default; se despliega a 11px del
+   círculo hacia el lado indicado por la referencia (izquierda o
+   derecha). Se ancla exactamente al mismo punto left/top -en % del
+   item- que su círculo, y el offset de 11px + centrado vertical se
+   resuelven con transform (no con left/right), para no chocar en
+   especificidad con la posición individual de cada ítem. */
+.equip-item__tag {
+  position: absolute;
+  z-index: 4;
+  white-space: nowrap;
+  padding: calc(10 * var(--u)) calc(20 * var(--u));
+  border-radius: 999px;
+  background: var(--color-bg);
+  box-shadow: 0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(39, 34, 28, 0.14);
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Regular */
+  font-size: calc(22 * var(--u));
+  color: var(--color-accent);
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+}
+.equip-item.is-open .equip-item__tag {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+/* Círculo radio (19px) + gap (11px) = 30px de separación desde el
+   centro del punto hasta el borde de la etiqueta. */
+.equip-item__tag--right { transform: translate(calc(19 * var(--u) + 11 * var(--u)), -50%) scale(.92); }
+.equip-item.is-open .equip-item__tag--right { transform: translate(calc(19 * var(--u) + 11 * var(--u)), -50%) scale(1); }
+
+.equip-item__tag--left { transform: translate(calc(-100% - 19 * var(--u) - 11 * var(--u)), -50%) scale(.92); }
+.equip-item.is-open .equip-item__tag--left { transform: translate(calc(-100% - 19 * var(--u) - 11 * var(--u)), -50%) scale(1); }
+
+.equip-item--piolet    .equip-item__tag { left: 42%; top: 24%; }
+.equip-item--mosqueton .equip-item__tag { left: 22%; top: 18%; }
+.equip-item--arnes     .equip-item__tag { left: 80%; top: 52%; }
+.equip-item--gafas     .equip-item__tag { left: 16%; top: 55%; }
+.equip-item--cuerda    .equip-item__tag { left: 78%; top: 32%; }
+.equip-item--crampones .equip-item__tag { left: 80%; top: 58%; }
+.equip-item--casco     .equip-item__tag { left: 66%; top: 16%; }
+
+
+/* =====================================================================
+   EQUIPO — "Aprendé de profesionales"
+   ---------------------------------------------------------------------
+   Encabezado: mismo componente que .equip__header (Equipamiento), acá
+   sin renombrar porque esta es la sección "Equipo" real. Cards: mismo
+   componente `.miembro` de la Home (foto + botón +/− + panel que se
+   desliza desde el borde inferior), copiado 1:1 sin modificar estilos
+   ni animación — solo son 3 cards en vez de 4.
+   ===================================================================== */
+.equipo {
+  position: relative;
+  height: calc(1080 * var(--u));
+  background: #CADDE8;
+  overflow: hidden;
+}
+
+.equipo .grid-texture { z-index: 0; }
+
+.equipo__header {
+  position: absolute;
+  z-index: 2;
+  top: calc(125 * var(--u));
+  left: calc(90 * var(--u));
+  right: calc(82 * var(--u));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(24 * var(--u)) calc(60 * var(--u));
+}
+
+.equipo__intro { flex: 0 0 auto; }
+
+.equipo__kicker {
+  margin: 0 0 calc(16 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Regular */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+
+.equipo__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;              /* Bricolage Medium */
+  font-size: clamp(38px, 4.1667vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-dark);
+}
+
+.equipo__lead {
+  flex: 0 0 auto;
+  margin: 0;
+  width: calc(747 * var(--u));
+  max-width: 100%;
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(14px, 1.25vw, 24px);
+  line-height: 1.4;
+  color: var(--color-dark);
+}
+
+/* Contenedor flex centrado horizontalmente, con flex-wrap para pasar a
+   varias filas si el ancho disponible se achica (antes: left fijo en
+   165px, las cards quedaban pegadas al borde izquierdo sin centrar). */
+.equipo__grid {
+  position: absolute;
+  z-index: 2;
+  top: calc(433 * var(--u));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: calc(50 * var(--u));
+  padding: 0 calc(60 * var(--u));
+}
+
+.miembro {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(361 * var(--u));
+  height: calc(526 * var(--u));
+  border-radius: calc(37 * var(--u));
+  /* clip-path en vez de (o además de) overflow:hidden: evita el halo de
+     antialiasing que deja el recorte redondeado de overflow+border-radius */
+  clip-path: inset(0 round calc(37 * var(--u)));
+  overflow: hidden;
+  background: var(--color-dark);
+}
+
+.miembro__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Botón +/− : círculo con dos líneas (pseudo-elementos) que forman una
+   cruz; al abrir, la línea vertical se colapsa y queda el "−". */
+.miembro__btn {
+  position: absolute;
+  z-index: 3;
+  top: calc(25 * var(--u));
+  right: calc(25 * var(--u));
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(249, 247, 245, 0.65);
+  cursor: pointer;
+}
+.miembro__btn::before,
+.miembro__btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--color-dark);
+  transform: translate(-50%, -50%);
+}
+.miembro__btn::before { width: calc(14 * var(--u)); height: calc(2 * var(--u)); }
+.miembro__btn::after {
+  width: calc(2 * var(--u));
+  height: calc(14 * var(--u));
+  transition: transform .3s ease, opacity .3s ease;
+}
+.miembro.is-open .miembro__btn::after {
+  transform: translate(-50%, -50%) scaleY(0);
+  opacity: 0;
+}
+
+/* Pop-up: anclado al borde inferior de la card, se desliza desde abajo */
+.miembro__popup {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(447 * var(--u));
+  border-radius: calc(37 * var(--u));
+  background: rgba(39, 34, 28, 0.88);
+  transform: translateY(100%);
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.miembro.is-open .miembro__popup { transform: translateY(0); }
+
+.miembro__popup-inner {
+  height: 100%;
+  box-sizing: border-box;
+  padding: calc(29 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)) calc(34 * var(--u));
+  overflow: hidden;
+}
+
+.miembro__name {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 700;              /* Fustat Bold */
+  font-size: clamp(15px, 1.3542vw, 26px);
+  line-height: 1.2;
+  color: var(--color-bg);
+}
+
+.miembro__role {
+  margin: calc(6 * var(--u)) 0 0;
+  font-family: var(--font-text);
+  font-weight: 700;              /* Fustat Bold */
+  font-size: clamp(11px, 0.8333vw, 16px);
+  line-height: 1.2;
+  color: var(--color-bg);
+}
+
+.miembro__desc {
+  margin: calc(58 * var(--u)) 0 0;
+  max-width: calc(297 * var(--u));
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(12px, 0.9375vw, 18px);
+  line-height: 1.4;
+  color: var(--color-bg);
+}
+
+.miembro__cert-label {
+  margin: calc(34 * var(--u)) 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;              /* Bricolage SemiBold */
+  font-size: clamp(11px, 0.8854vw, 17px);
+  letter-spacing: 0.02em;
+  color: var(--color-bg);
+}
+
+.miembro__cert-list {
+  margin: calc(15 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.miembro__cert-list li {
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(9px, 0.78125vw, 15px);
+  line-height: 1.35;
+  color: var(--color-bg);
+}
+
+
+/* =====================================================================
+   CTA FINAL
+   ===================================================================== */
+.cta-final {
+  position: relative;
+  height: calc(448 * var(--u));
+  padding-top: calc(132 * var(--u));   /* evita el colapso de margen con el título */
+  background: var(--color-dark);
+}
+
+.cta-final__title {
+  margin: 0 auto;
+  width: calc(985 * var(--u));
+  max-width: 100%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 500;              /* Bricolage Medium */
+  font-size: clamp(26px, 2.8646vw, 55px);
+  line-height: 1.15;
+  color: var(--color-bg);
+}
+
+/* Color de acento propio de este proyecto (la Home usaba un rojo-naranja
+   #E85A3D específico de esa sección, fuera de la paleta de este proyecto). */
+.cta-final__accent { color: var(--color-accent); }
+
+/* Reutiliza el componente .cta del hero (mismo padding/radio/sombra/hover);
+   solo se sobreescribe el posicionamiento, que en el hero es absoluto y
+   acá va centrado en el flujo normal. */
+.cta-final .cta {
+  position: static;
+  display: flex;
+  width: max-content;
+  margin: calc(42 * var(--u)) auto 0;
+}
+
+/* Reveal sutil al entrar en viewport (mismo patrón que .cta-final de la
+   Home: opacidad + translateY, disparado por scroll/IntersectionObserver). */
+.cta-final__title,
+.cta-final .cta {
+  opacity: 0;
+  transform: translateY(calc(22 * var(--u)));
+  transition: opacity .8s ease, transform .8s ease, box-shadow .25s ease;
+}
+.cta-final.is-in .cta-final__title { opacity: 1; transform: translateY(0); transition-delay: .05s; }
+.cta-final.is-in .cta               { opacity: 1; transform: translateY(0); transition-delay: .22s; }
+
+
+/* NOTA: Header/Nav y Footer (desktop + tablet 1024px + mobile hamburguesa
+   768px) son componentes compartidos — ver common.css. */
+
+/* =====================================================================
+   RESPONSIVE — tablet / mobile
+   ===================================================================== */
+
+/* Mobile: el hero de esta página no tiene mockup mobile de referencia
+   todavía: se arma una versión fluida/apilada razonable, no pixel-perfect
+   (queda como pendiente a confirmar contra un mockup mobile real). */
+@media (max-width: 768px) {
+  /* --- Hero: mismo frame centrado de 414px que la nav (ver common.css),
+     para que ambos queden alineados en todo el rango 415–768px. Contenido
+     apilado en flujo normal, sin posiciones absolutas. */
+  .hero {
+    width: calc(414 * var(--hu));
+    max-width: 100%;
+    margin: 0 auto;
+    height: auto;
+    min-height: calc(700 * var(--hu));
+  }
+  .hero__bg { position: absolute; inset: 0; height: 100%; }
+
+  .hero__content {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: calc(120 * var(--hu)) 24px 48px;
+  }
+
+  .hero__title,
+  .hero__subtitle,
+  .cta--detalle {
+    position: static;
+    left: auto;
+    top: auto;
+    width: auto;
+  }
+
+  /* Tamaños en base a --hu (el frame de 414px), no vw de la ventana:
+     el contenido vive dentro del frame centrado, no del viewport completo. */
+  .hero__title { font-size: calc(38 * var(--hu)); line-height: 1.08; }
+  .hero__subtitle { font-size: calc(16 * var(--hu)); }
+  .hero__subtitle br { display: none; } /* en mobile el texto reflowea libremente */
+
+  .cta--detalle {
+    width: max-content;
+    font-size: calc(16 * var(--hu));
+    padding: calc(14 * var(--hu)) calc(26 * var(--hu));
+  }
+  .cta--detalle .cta__arrow { height: calc(14 * var(--hu)); }
+  .cta--detalle:hover .cta__arrow { width: calc(14 * var(--hu)); }
+
+  .hero__fade { height: calc(140 * var(--hu)); }
+
+  /* --- Información: bar en layout vertical + botón debajo, mismo
+     componente que desktop, solo cambia el layout/espaciado (ver imagen
+     de referencia mobile). --- */
+  .info {
+    height: auto;
+    padding: calc(64 * var(--hu)) 0;
+    text-align: center;            /* centra el botón (inline-flex) sin tocarle el display */
+  }
+
+  .info__bar {
+    position: static;
+    transform: none;      /* anula el translateX(-50%) del centrado desktop */
+    width: calc(307.68 * var(--hu));
+    height: calc(365.07 * var(--hu));
+    margin: 0 auto;
+    border-radius: calc(24 * var(--hu));
+    align-items: flex-start;
+    text-align: left;
+    padding: calc(24 * var(--hu)) 0 calc(24 * var(--hu)) calc(24 * var(--hu));
+  }
+
+  .info__list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(31 * var(--hu));
+  }
+
+  .info__label,
+  .info__value { font-size: calc(20 * var(--hu)); }
+
+  /* El botón mantiene EXACTAMENTE el mismo tamaño que en desktop (medida
+     fija, sin escalar con --hu). */
+  .curso__btn--postular {
+    position: static;
+    display: inline-flex;
+    transform: none;    /* anula el translateX(-50%) del desktop: acá centra text-align */
+    width: 226.18px;
+    height: 55.18px;
+    border-radius: 20px;
+    font-size: 20px;
+    margin-top: 44px;
+  }
+
+  /* --- Datos (antes "Cronograma"): sin mockup mobile de referencia
+     todavía; se arma una pila vertical de 1 columna, mismos componentes
+     que desktop, solo cambia el layout (ver "Pendientes" en CLAUDE.md). --- */
+  .datos {
+    height: auto;
+    padding: calc(64 * var(--hu)) 24px;
+  }
+
+  .datos__title {
+    position: static;
+    text-align: center;
+    font-size: calc(34 * var(--hu));
+    margin-bottom: calc(48 * var(--hu));
+  }
+
+  .datos__items {
+    position: static;
+    padding: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(48 * var(--hu));
+  }
+  .datos__item { max-width: calc(300 * var(--hu)); }
+
+  .datos__icon--1 { width: calc(64 * var(--hu)); height: calc(64 * var(--hu)); }
+  .datos__icon--2 { width: calc(56 * var(--hu)); height: calc(64 * var(--hu)); }
+  .datos__icon--3 { width: calc(64 * var(--hu)); height: calc(64 * var(--hu)); }
+  .datos__icon--4 { width: calc(49 * var(--hu)); height: calc(68 * var(--hu)); }
+
+  .datos__item-text { margin-top: calc(24 * var(--hu)); }
+  .datos__item-title { font-size: calc(20 * var(--hu)); white-space: normal; }
+  .datos__item-desc {
+    margin-top: calc(16 * var(--hu));
+    font-size: calc(17 * var(--hu));
+  }
+  .datos__item-desc br { display: none; } /* en mobile el texto reflowea libremente */
+
+  /* --- Cronograma (acordeón): mismo criterio mobile que .preguntas de
+     la Home (header en bloque, kicker/título apilados, línea a 100%
+     del ancho del frame) + sin mockup mobile propio todavía (ver
+     "Pendientes" en CLAUDE.md). --- */
+  .crono { padding: calc(64 * var(--hu)) 24px; }
+
+  .crono__header {
+    display: block;
+    margin-bottom: calc(48 * var(--hu));
+  }
+  .crono__kicker { font-size: 14px; }
+  .crono__title { font-size: 11vw; }
+  .crono__lead { font-size: 16px; max-width: 100%; margin-top: 18px; }
+
+  .crono__list { max-width: 100%; }
+
+  .crono-item { margin-bottom: calc(48 * var(--hu)); }
+
+  .crono-item__number {
+    margin-right: calc(16 * var(--hu));
+    font-size: calc(48 * var(--hu));
+  }
+  .crono-item__name { font-size: calc(22 * var(--hu)); }
+  .crono-item__arrow {
+    width: calc(28 * var(--hu));
+    height: calc(17.3 * var(--hu));
+  }
+
+  .crono-item__answer { font-size: calc(16 * var(--hu)); }
+  .crono-item__line { margin-top: calc(16 * var(--hu)); }
+
+  /* --- Equipamiento: header igual que .equipo de la Home en mobile
+     (bloque apilado, sin posición absoluta). El campo de items pasa de
+     composición libre (absoluta, pensada para 1920px) a una columna
+     apilada y centrada -mismo criterio que el resto de la página en
+     mobile-, conservando el aspect-ratio nativo de cada PNG. --- */
+  /* overflow-x hidden (evita que una etiqueta cerrada, aunque invisible,
+     empuje el ancho de página vía su transform) + overflow-y visible
+     (para no recortar una etiqueta abierta que sobresalga verticalmente
+     del alto de su item). */
+  .equip { height: auto; padding: calc(64 * var(--hu)) 24px calc(48 * var(--hu)); overflow-x: hidden; overflow-y: visible; }
+
+  .equip__header {
+    position: static;
+    display: block;
+    margin-bottom: calc(36 * var(--hu));
+  }
+  .equip__title { font-size: 12vw; }
+  .equip__lead { width: 100%; max-width: 100%; font-size: 16px; margin-top: 18px; }
+
+  .equip__field {
+    position: static;
+    left: auto;
+    transform: none;      /* anula el translateX(-50%) del centrado desktop */
+    /* El desktop fija width/height (calc(1565/468 * var(--u))) para el
+       flat-lay disperso. Sin resetearlos acá quedaban en ~626×187px (con
+       --u en su piso de 0.4px) — una caja mucho más ancha que el propio
+       viewport, así que el flex-column centraba los ítems respecto del
+       CENTRO DE ESA CAJA (que sobresalía a la derecha), no del viewport:
+       por eso quedaban "sueltos a la derecha" en vez de apilados y
+       centrados. auto/auto deja que el field ocupe el ancho real
+       disponible (el de `.equip`, ya acotado por su padding). */
+    width: auto;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(56 * var(--hu));
+    padding: calc(24 * var(--hu)) 0 0;
+  }
+
+  /* En mobile el item vuelve al flujo normal (columna apilada) del
+     flex-column de arriba: se anula el left/top absoluto del desktop
+     y solo se ajusta el tamaño, conservando el aspect-ratio nativo. */
+  .equip-item { position: relative; left: auto; top: auto; }
+  .equip-item--piolet    { width: calc(140 * var(--hu)); height: calc(254 * var(--hu)); }
+  .equip-item--mosqueton { width: calc(130 * var(--hu)); height: calc(192 * var(--hu)); }
+  .equip-item--arnes     { width: calc(220 * var(--hu)); height: calc(182 * var(--hu)); }
+  .equip-item--gafas     { width: calc(240 * var(--hu)); height: calc(99  * var(--hu)); }
+  .equip-item--cuerda    { width: calc(160 * var(--hu)); height: calc(176 * var(--hu)); }
+  .equip-item--crampones { width: calc(220 * var(--hu)); height: calc(153 * var(--hu)); }
+  .equip-item--casco     { width: calc(200 * var(--hu)); height: calc(230 * var(--hu)); }
+
+  /* Círculo con tamaño mínimo táctil (32px) en vez de escalar con --u
+     -que en mobile queda casi siempre en su piso de 0.5px-. */
+  .equip-item__dot {
+    width: calc(32 * var(--hu));
+    height: calc(32 * var(--hu));
+    margin: calc(-16 * var(--hu)) 0 0 calc(-16 * var(--hu));
+  }
+  .equip-item__tag {
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+  .equip-item__tag--right { transform: translate(calc(16 * var(--hu) + 8px), -50%) scale(.92); }
+  .equip-item.is-open .equip-item__tag--right { transform: translate(calc(16 * var(--hu) + 8px), -50%) scale(1); }
+  .equip-item__tag--left { transform: translate(calc(-100% - 16 * var(--hu) - 8px), -50%) scale(.92); }
+  .equip-item.is-open .equip-item__tag--left { transform: translate(calc(-100% - 16 * var(--hu) - 8px), -50%) scale(1); }
+
+  /* --- Equipo: header igual que Equipamiento en mobile; cards en
+     columna, mismo componente .miembro (foto + botón +/− + panel que
+     se desliza desde abajo), solo cambia el layout/tamaño. --- */
+  .equipo { height: auto; padding: calc(64 * var(--hu)) 24px calc(48 * var(--hu)); overflow: visible; }
+
+  .equipo__header {
+    position: static;
+    display: block;
+    margin-bottom: calc(36 * var(--hu));
+  }
+  .equipo__title { font-size: 12vw; }
+  .equipo__lead { width: 100%; max-width: 100%; font-size: 16px; margin-top: 18px; }
+
+  .equipo__grid {
+    position: static;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(28 * var(--hu));
+    padding: 0;
+  }
+  .miembro {
+    width: min(88vw, 380px);
+    height: auto;
+    aspect-ratio: 361 / 526;
+    /* mismo radio que trae horneado la foto (37px a 361px de ancho
+       nativo: 37/361 = 10.25%), escalado en la misma proporción que el
+       ancho de la card para que no asome el borde recto de la foto */
+    border-radius: min(9.02vw, 38.95px);
+    clip-path: inset(0 round min(9.02vw, 38.95px));
+  }
+  .miembro__btn {
+    width: 34px;
+    height: 34px;
+    top: 14px;
+    right: 14px;
+  }
+  .miembro__btn::before { width: 12px; height: 2px; }
+  .miembro__btn::after  { width: 2px; height: 12px; }
+
+  .miembro__popup { height: 85%; border-radius: min(9.02vw, 38.95px); }
+  .miembro__popup-inner { padding: 22px 18px 20px 24px; }
+  .miembro__name { font-size: 20px; }
+  .miembro__role { margin-top: 5px; font-size: 14px; }
+  .miembro__desc { margin-top: 24px; max-width: 100%; font-size: 15px; }
+  .miembro__cert-label { margin-top: 20px; font-size: 14px; }
+  .miembro__cert-list { margin-top: 10px; max-width: 100%; }
+  .miembro__cert-list li { font-size: 13px; }
+
+  /* --- CTA Final --- */
+  .cta-final { height: auto; padding: 60px 24px; }
+  .cta-final__title { width: 100%; margin-top: 0; font-size: 9vw; }
+  .cta-final .cta { margin-top: 28px; }
+
+  /* --- Footer: columnas apiladas ---
+     El logo y sus columnas hermanas (footer__desc, footer__list,
+     footer__socials) usan en common.css márgenes en calc(N * var(--u)).
+     Esta página nunca resetea --u en mobile (a diferencia de la Home,
+     que lo fija a 1px en su propio media query) así que --u queda en su
+     piso de 0.4px: un margen pensado como "3px a 1920px" terminaba en
+     ~1.2px, es decir prácticamente pegado — el logo y el párrafo, o el
+     título y la lista, quedaban condensados sin aire real entre sí. Se
+     fijan acá valores en px fijos, pensados para mobile. */
+  .footer { height: auto; padding: 50px 24px 30px; }
+  .footer__col { position: static; margin-bottom: 36px; }
+  .footer__logo { width: 220px; height: auto; }
+  .footer__desc { width: 100%; height: auto; margin-top: 14px; font-size: 16px; }
+  .footer__title { white-space: normal; }
+  .footer__list { margin-top: 18px; gap: 14px; }
+  .footer__list a, .footer__list li { white-space: normal; font-size: 16px; }
+  .footer__socials { margin-top: 18px; }
+  .footer__line { position: static; width: 100%; margin: 10px 0 20px; }
+  .footer__copyright { position: static; }
+}
+
+/* Respeta usuarios que prefieren menos movimiento: regla base (html) ya
+   está en common.css; esta página no tiene excepciones propias. */
