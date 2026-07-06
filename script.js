@@ -123,9 +123,11 @@
 
 
   /* ===================================================================
-     DATOS — animación "count up" de cada cifra (una sola vez, al entrar
-     en viewport). Usa rAF con timestamps (no setInterval) para que el
-     conteo sea fluido y sin saltos.
+     DATOS — animación "scramble" de cada cifra (una sola vez, al entrar
+     en viewport). Usa rAF con timestamps (no setInterval): cada dígito
+     parpadea con valores aleatorios y se va "fijando" de izquierda a
+     derecha a medida que avanza el progreso (easeOutCubic), hasta
+     mostrar el valor final exacto.
      =================================================================== */
   function initDatosCountUp() {
     const section = document.querySelector('.datos');
@@ -133,7 +135,12 @@
     if (!section || nums.length === 0) return;
 
     const DURATION = 1500; // ms
+    const SCRAMBLE_INTERVAL = 45; // ms entre refrescos de dígitos aleatorios
     let played = false;
+
+    function randomDigit() {
+      return String(Math.floor(Math.random() * 10));
+    }
 
     function animate() {
       if (played) return;
@@ -142,23 +149,35 @@
       nums.forEach(function (el) {
         const target = parseInt(el.dataset.target, 10) || 0;
         const suffix = el.dataset.suffix || '';
+        const finalDigits = String(target);
+        const len = finalDigits.length;
 
         if (reduceMotion) {
-          el.textContent = target + suffix;
+          el.textContent = finalDigits + suffix;
           return;
         }
 
+        const chars = Array.from({ length: len }, randomDigit);
         const start = performance.now();
+        let lastScramble = 0;
 
         function step(now) {
           const progress = clamp((now - start) / DURATION, 0, 1);
           const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
-          const value = Math.round(eased * target);
-          el.textContent = value + suffix;
+          const revealCount = Math.floor(eased * len);
+
+          if (now - lastScramble >= SCRAMBLE_INTERVAL) {
+            lastScramble = now;
+            for (let i = revealCount; i < len; i++) chars[i] = randomDigit();
+          }
+          for (let i = 0; i < revealCount; i++) chars[i] = finalDigits[i];
+
+          el.textContent = chars.join('') + suffix;
+
           if (progress < 1) {
             window.requestAnimationFrame(step);
           } else {
-            el.textContent = target + suffix; // valor final exacto
+            el.textContent = finalDigits + suffix; // valor final exacto
           }
         }
 

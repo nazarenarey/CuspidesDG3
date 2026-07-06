@@ -39,7 +39,7 @@
         <li><a href="index.html#equipo">Equipo</a></li>
         <li><a href="index.html#preguntas">Preguntas</a></li>
         <li><a href="index.html#escuela">Escuela</a></li>
-        <li><a href="index.html#contacto">Contacto</a></li>
+        <li><a href="index.html#contacto" class="nav__cta">Contacto</a></li>
       </ul>
 
       <button class="nav__burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMenu" id="navBurger">
@@ -51,42 +51,50 @@
   <main>
 
     <!-- =========================================================
-         HERO — página de detalle
+         HERO — página de detalle (sistema de 4 capas, igual criterio
+         que el hero del home: fondo estático, grilla, capa con parallax
+         y contenido estático por encima de todo).
          ========================================================= -->
     <section id="inicio" class="hero">
 
-      <img
-        src="assets/imagenhero.png"
-        alt="Guía de montaña liderando a un grupo hacia la cumbre nevada"
-        class="hero__bg"
-      >
+      <!-- Capa 1: fondo estático, sin parallax -->
+      <img src="assets/fondodetalle.png" alt="" class="hero__bg" aria-hidden="true">
 
-      <!-- Textura de grilla reutilizada de la Home (mismo componente) -->
-      <div class="grid-texture" aria-hidden="true"></div>
+      <!-- Capa 2: grilla de 60x60 con difuminado radial hacia el centro -->
+      <div class="hero__grid" aria-hidden="true"></div>
 
+      <!-- Capa 3: escalador, con parallax (más lento que el scroll) -->
+      <div class="hero__climber-wrap" aria-hidden="true">
+        <img src="assets/frentedetalle.png" alt="" class="hero__climber" data-parallax="0.15">
+      </div>
+
+      <!-- Capa 4: contenido estático, siempre por encima de las 3 capas anteriores -->
       <div class="hero__content">
         <h1 class="hero__title">
-          <span class="hero__title-line">CONVERTÍ TU EXPERIENCIA</span>
-          <span class="hero__title-line">EN LIDERAZGO</span>
+          <span class="hero__title-line">EXPEDICIONES DE</span>
+          <span class="hero__title-line">ALTA COMPLEJIDAD</span>
         </h1>
 
         <p class="hero__subtitle">
-          Desarrollá las habilidades técnicas, el criterio y la<br>
-          experiencia necesarios para asumir el rol de guía en<br>
-          escenarios reales de alta montaña.
+          Desarrollá las habilidades técnicas, el criterio y la experiencia
+          necesarios para asumir el rol de guía en escenarios reales de
+          alta montaña.
         </p>
 
-        <!-- Botón CTA: mismo componente .cta de la Home (estilos y
-             animación de hover sin modificar); solo cambia la posición
-             mediante el modificador .cta--detalle. -->
-        <button class="cta cta--detalle" type="button">
-          <span class="cta__text">Conocé más</span>
-          <img src="assets/flechacta.png" alt="" class="cta__arrow" aria-hidden="true">
-        </button>
-      </div>
+        <ul class="hero__info">
+          <li><span class="hero__info-label">VACANTES:</span> 16 alumnos</li>
+          <li><span class="hero__info-label">DURACIÓN:</span> 8 meses</li>
+          <li><span class="hero__info-label">NIVEL REQUERIDO:</span> Intermedio</li>
+        </ul>
 
-      <!-- Degradado de transición reutilizado de la Home -->
-      <div class="hero__fade" aria-hidden="true"></div>
+        <a href="#" class="hero__btn">Reservar mi lugar</a>
+
+        <!-- Etiqueta con scramble text sobre la imagen del escalador -->
+        <div class="hero__tag">
+          <span class="hero__tag-dot" aria-hidden="true"></span>
+          <span class="hero__tag-text" data-scramble>[ ALT. 6981M ]</span>
+        </div>
+      </div>
     </section>
 
     <!-- =========================================================
@@ -260,7 +268,7 @@
       <div class="equip__header">
         <div class="equip__intro">
           <p class="equip__kicker">[ EQUIPAMIENTO ]</p>
-          <h2 class="equip__title">QUE MATERIALES<br>TE PROVEEMOS</h2>
+          <h2 class="equip__title">LO ESCENCIAL<br>EN CADA PRÁCTICA</h2>
         </div>
         <p class="equip__lead">Todo el material utilizado durante las prácticas es proporcionado por Cúspides y cumple con los estándares necesarios para actividades de montaña.</p>
       </div>

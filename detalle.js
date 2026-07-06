@@ -9,20 +9,23 @@
 (function () {
   'use strict';
 
-  /* Flag global calculado una sola vez (no en cada handler), mismo
+  /* Flags globales calculados una sola vez (no en cada handler), mismo
      criterio que la Home: respeta prefers-reduced-motion para atenuar
-     animaciones de reveal (Cronograma no las usa, Equipo/CTA final sí). */
+     animaciones de reveal (Cronograma no las usa, Equipo/CTA final sí),
+     y desactiva el parallax pesado en mobile (≤768px, mismo breakpoint
+     que usa el hero para pasar a layout apilado). */
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobile = window.matchMedia('(max-width: 768px)').matches;
 
   /* ===================================================================
      HEADER — pasa a "sólida" apenas arranca el scroll.
-     (En la Home el umbral es "al salir del hero" porque el título/CTA
-     tienen parallax a 0.5x y tardan en llegar a la altura del header. En
-     esta página el contenido del hero no tiene parallax -viaja 1:1 con el
-     scroll-, así que con ese mismo umbral el botón "Conocé más" pasa por
-     debajo del header ANTES de que se vuelva sólido y queda pisando el
-     menú. Un umbral bajo y fijo evita el solape sin depender de dónde
-     esté posicionado el contenido del hero.)
+     (En la Home el umbral es "al salir del hero" porque el título tiene
+     parallax a 0.5x y tarda en llegar a la altura del header. En esta
+     página el CONTENIDO del hero no tiene parallax -viaja 1:1 con el
+     scroll-, solo la capa del escalador; con ese mismo umbral el botón
+     "Reservar mi lugar" pasa por debajo del header ANTES de que se
+     vuelva sólido y queda pisando el menú. Un umbral bajo y fijo evita
+     el solape sin depender de dónde esté posicionado el contenido.)
      =================================================================== */
   function initHeader() {
     const header = document.querySelector('.header');
@@ -167,10 +170,117 @@
 
 
   /* ===================================================================
+     HERO — PARALLAX de la capa del escalador (capa 3).
+     Mismo patrón que initParallax de la Home: transform vía
+     requestAnimationFrame, throttleado con un flag "ticking" para no
+     encolar más de un frame pendiente. Acá hay una sola capa (no dos),
+     con una velocidad más lenta que el scroll (data-parallax="0.15"),
+     así se mueve mucho más sutil que en el home (ahí la capa frontal va
+     a 0.5x) porque el escalador es un elemento de detalle, no el
+     protagonista central de la composición.
+     =================================================================== */
+  function initParallax() {
+    if (isMobile) return; // en mobile la capa queda fija, sin parallax
+
+    const hero = document.querySelector('.hero');
+    const layer = document.querySelector('.hero__climber');
+    if (!hero || !layer) return;
+
+    const speed = parseFloat(layer.dataset.parallax) || 0;
+    let ticking = false;
+
+    function update() {
+      const scrollY = window.scrollY;
+      const heroBottom = hero.offsetTop + hero.offsetHeight;
+
+      // Solo animamos mientras el hero está (parcialmente) en pantalla,
+      // igual que initParallax de la Home.
+      if (scrollY < heroBottom) {
+        layer.style.transform = 'translate3d(0,' + (scrollY * speed) + 'px,0)';
+      }
+      ticking = false;
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(update);
+        ticking = true;
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  }
+
+
+  /* ===================================================================
+     HERO — SCRAMBLE TEXT de la etiqueta "[ ALT. 6981M ]".
+     Al entrar en viewport (IntersectionObserver, mismo patrón que
+     initFrase/initCtaFinal de la Home), el texto final se revela
+     caracter por caracter de izquierda a derecha, mientras el resto
+     todavía no revelado cicla por caracteres al azar (efecto typewriter
+     "glitcheado"). Los espacios nunca se sortean (si no, el texto
+     "tiembla" de ancho innecesariamente).
+     =================================================================== */
+  function initScrambleTags() {
+    const CHARS = '01[]{}#%&*-=/\\?<>';
+    const DURATION = 600; // ms
+
+    const tags = Array.from(document.querySelectorAll('[data-scramble]'));
+    if (tags.length === 0) return;
+
+    function scramble(el) {
+      const final = el.textContent;
+      let start = null;
+
+      function step(ts) {
+        if (start === null) start = ts;
+        const progress = Math.min((ts - start) / DURATION, 1);
+        const revealCount = Math.floor(progress * final.length);
+
+        let out = '';
+        for (let i = 0; i < final.length; i++) {
+          if (i < revealCount || final[i] === ' ') {
+            out += final[i];
+          } else {
+            out += CHARS[Math.floor(Math.random() * CHARS.length)];
+          }
+        }
+        el.textContent = out;
+
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          el.textContent = final; // valor final exacto, sin residuo de scramble
+        }
+      }
+
+      window.requestAnimationFrame(step);
+    }
+
+    // Sin movimiento o sin IntersectionObserver: mostrar el texto final directo.
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          scramble(entry.target);
+          io.unobserve(entry.target); // una sola vez
+        }
+      });
+    }, { threshold: 0.6 });
+
+    tags.forEach(function (el) { io.observe(el); });
+  }
+
+
+  /* ===================================================================
      INIT
      =================================================================== */
   function init() {
     initHeader();
+    initParallax();
+    initScrambleTags();
     initCronograma();
     initEquipamiento();
     initEquipo();

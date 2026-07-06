@@ -6,7 +6,8 @@
    - Diseño base: artboard de 1920px de ancho. A 1920px todo coincide
      exactamente con la imagen de referencia (medidas, cantidad de líneas).
    - El botón CTA (.cta) es el mismo componente que la Home; la textura de
-     grilla (.grid-texture) y el degradado (.hero__fade) también.
+     grilla (.grid-texture) también. El hero tiene su propia grilla
+     (.hero__grid, 60x60, pensada para fondo oscuro) — ver esa sección.
    ===================================================================== */
 
 /* ---------- Variables propias de esta página ----------
@@ -33,15 +34,25 @@
 
 /* =====================================================================
    HERO — sección de detalle
+   ---------------------------------------------------------------------
+   Sistema de 4 capas (mismo criterio que el hero del home):
+   1) fondo estático (fondodetalle.png)
+   2) grilla con difuminado radial hacia el centro
+   3) escalador con parallax (más lento que el scroll, revela el fondo
+      detrás porque su PNG tiene transparencia)
+   4) contenido — siempre estático y por encima de las 3 capas anteriores
    ===================================================================== */
 .hero {
   position: relative;
-  /* A 1920px de ancho -> 1080px de alto (artboard), igual que la Home. */
+  /* A 1920px de ancho -> 1080px de alto (artboard), igual que la Home.
+     1080 es múltiplo exacto de 60 (=18 celdas), así la grilla de la
+     capa 2 no queda cortada a la mitad en el borde inferior. */
   height: calc(1080 * var(--u));
-  overflow: hidden;
+  overflow: hidden;               /* contiene el desplazamiento del parallax de la capa 3 */
   background: var(--color-bg);
 }
 
+/* ---- Capa 1: fondo estático, sin parallax ---- */
 .hero__bg {
   position: absolute;
   inset: 0;
@@ -49,11 +60,54 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+}
+
+/* ---- Capa 2: grilla 60x60, difuminada hacia el centro ----
+   Grilla propia de este hero (60px, blanco @18% opacidad) — distinta de
+   .grid-texture (90px, oscuro @6%) que usan el resto de las secciones de
+   esta página sobre fondo claro; acá el fondo es una foto oscura, así
+   que la grilla necesita ser clara para notarse. */
+.hero__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  --grid-size: calc(60 * var(--u));
+  background-image:
+    linear-gradient(to right,  rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  /* Transparente en el centro (donde está el contenido/el escalador) y
+     opaca hacia los bordes, para que la grilla enmarque sin competir con
+     el texto ni la figura. */
+  -webkit-mask-image: radial-gradient(circle at center, transparent 0%, transparent 20%, #000 60%, #000 100%);
+          mask-image: radial-gradient(circle at center, transparent 0%, transparent 20%, #000 60%, #000 100%);
+}
+
+/* ---- Capa 3: escalador, con parallax ----
+   El wrapper contiene el overflow del translateY que aplica el JS
+   (initParallax en detalle.js), así el movimiento nunca genera overflow
+   ni deja huecos en blanco en los bordes de la sección. */
+.hero__climber-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero__climber {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
 }
 
 /* Textura de grilla reutilizada de la Home: mismas líneas finas
-   difuminadas hacia los bordes (radial mask), sin cambios. */
+   difuminadas hacia los bordes (radial mask), sin cambios. Usada por
+   Información/Datos/Equipamiento/Equipo — no por el hero (ver .hero__grid
+   arriba, que es una grilla distinta pensada para fondo oscuro). */
 .grid-texture {
   position: absolute;
   inset: 0;
@@ -69,24 +123,23 @@
           mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 88%);
 }
 
-/* Envoltorio semántico del contenido de texto: en desktop no aporta
-   posicionamiento propio (cada hijo se posiciona absoluto respecto de
-   .hero, que es el ancestro posicionado); en mobile pasa a flujo normal
-   (ver bloque responsive). */
+/* ---- Capa 4: contenido — estático, por encima de las 3 capas anteriores ----
+   Envoltorio semántico sin posicionamiento propio: cada hijo se
+   posiciona absoluto respecto de .hero. */
 .hero__content { position: static; }
 
 .hero__title {
   position: absolute;
   z-index: 5;
-  left: calc(125 * var(--u));
-  top: calc(368 * var(--u));
-  width: calc(1241 * var(--u));  /* 1920 - 125(left) - 554(right) */
+  left: calc(90 * var(--u));
+  top: calc(300 * var(--u));
+  width: calc(780 * var(--u));
   margin: 0;
   color: var(--color-dark);
   font-family: var(--font-display);
-  font-weight: 400;              /* Bricolage Grotesque Regular */
-  font-size: clamp(32px, 5.2083vw, 100px);
-  line-height: 1.072;            /* 107.2px a 100px de fuente (medida de referencia) */
+  font-weight: 500;              /* Bricolage Grotesque Medium */
+  font-size: clamp(32px, 4.5833vw, 88px);
+  line-height: 1.05;
   letter-spacing: -0.01em;
 }
 .hero__title-line { display: block; }
@@ -94,19 +147,99 @@
 .hero__subtitle {
   position: absolute;
   z-index: 5;
-  left: calc(125 * var(--u));
-  top: calc(600 * var(--u));
-  width: calc(1239 * var(--u));  /* 1920 - 125(left) - 556(right) */
+  left: calc(90 * var(--u));
+  top: calc(478 * var(--u));
+  width: calc(620 * var(--u));
   margin: 0;
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(15px, 1.3021vw, 25px);
-  line-height: 1.3;
+  font-size: clamp(15px, 1.25vw, 20px);
+  line-height: 1.4;
+  color: #4A4A4A;
+}
+
+/* ---- Barra de info (Vacantes · Duración · Nivel requerido) ---- */
+.hero__info {
+  position: absolute;
+  z-index: 5;
+  left: calc(90 * var(--u));
+  top: calc(597 * var(--u));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(10 * var(--u)) calc(28 * var(--u));
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(13px, 0.9375vw, 18px);
   color: var(--color-dark);
+}
+.hero__info li { display: inline-flex; align-items: baseline; gap: calc(6 * var(--u)); }
+.hero__info li:not(:last-child)::after {
+  content: "·";
+  margin-left: calc(28 * var(--u));
+  color: #B9B9B9;
+}
+.hero__info-label {
+  font-weight: 700;              /* Fustat Bold */
+}
+
+/* ---- Botón "Reservar mi lugar": mismo look/hover que el resto de los
+   CTA naranjas del sitio (.curso__btn, .nav__cta), tamaño propio de un
+   CTA de hero (más grande que el de una card o el del nav). ---- */
+.hero__btn {
+  position: absolute;
+  z-index: 5;
+  left: calc(90 * var(--u));
+  top: calc(655 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18 * var(--u)) calc(34 * var(--u));
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold */
+  font-size: clamp(14px, 0.9375vw, 18px);
+  transition: background-color .25s ease, transform .25s ease;
+}
+.hero__btn:hover {
+  background: #F16843;
+  transform: scale(1.05);
+}
+
+/* ---- Etiqueta "[ ALT. 6981M ]" sobre la imagen del escalador ----
+   Círculo naranja + texto con scramble (ver initScrambleTags en
+   detalle.js) que se dispara al entrar en viewport. Vive en la capa de
+   CONTENIDO (estática): no se mueve con el parallax del escalador, solo
+   queda posicionada visualmente sobre él. */
+.hero__tag {
+  position: absolute;
+  z-index: 5;
+  right: calc(300 * var(--u));
+  top: calc(330 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+.hero__tag-dot {
+  flex: 0 0 auto;
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.hero__tag-text {
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold */
+  font-size: clamp(12px, 0.7292vw, 14px);
+  letter-spacing: 0.04em;
+  color: var(--color-dark);
+  white-space: nowrap;
 }
 
 /* ---- Botón CTA: componente .cta de la Home, sin cambios de estilo
-   ni animación. Solo se agrega el modificador de posición. ---- */
+   ni animación. Reutilizado por el CTA final de esta página. ---- */
 .cta {
   display: inline-flex;
   align-items: center;
@@ -144,35 +277,6 @@
   opacity: 1;
   margin-left: calc(10 * var(--u));
 }
-
-/* Posición propia de esta página (la Home ancla el botón centrado sobre
-   la montaña vía transform; acá la referencia da una caja L/T/R/B fija). */
-.cta--detalle {
-  position: absolute;
-  z-index: 5;
-  left: calc(125 * var(--u));
-  top: calc(739 * var(--u));
-}
-
-/* ---- Degradado inferior, reutilizado de la Home ----
-   Altura sin medida de referencia explícita para esta página: se usó un
-   valor prudente que no tapa el botón (ver "Pendientes" en CLAUDE.md). */
-.hero__fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  pointer-events: none;
-  height: calc(200 * var(--u));
-  background: linear-gradient(
-    to bottom,
-    rgba(249, 247, 245, 0) 0%,
-    rgba(249, 247, 245, 0.55) 42%,
-    var(--color-bg) 100%
-  );
-}
-
 
 /* =====================================================================
    INFORMACIÓN — barra de datos del curso + CTA
@@ -991,30 +1095,38 @@
 @media (max-width: 768px) {
   /* --- Hero: mismo frame centrado de 414px que la nav (ver common.css),
      para que ambos queden alineados en todo el rango 415–768px. Contenido
-     apilado en flujo normal, sin posiciones absolutas. */
+     apilado en flujo normal, sin posiciones absolutas. El fondo, la
+     grilla y el escalador se mantienen full-bleed (JS desactiva el
+     parallax en mobile, ver isMobile en detalle.js, así que la capa 3
+     queda fija, sin transform). */
   .hero {
     width: calc(414 * var(--hu));
     max-width: 100%;
     margin: 0 auto;
     height: auto;
-    min-height: calc(700 * var(--hu));
+    min-height: calc(760 * var(--hu));
   }
-  .hero__bg { position: absolute; inset: 0; height: 100%; }
+  .hero__bg,
+  .hero__climber-wrap { position: absolute; inset: 0; height: 100%; }
 
   .hero__content {
     position: relative;
     z-index: 5;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: calc(120 * var(--hu)) 24px 48px;
+    align-items: flex-start;
+    gap: calc(16 * var(--hu));
+    padding: calc(120 * var(--hu)) 24px calc(48 * var(--hu));
   }
 
   .hero__title,
   .hero__subtitle,
-  .cta--detalle {
+  .hero__info,
+  .hero__btn,
+  .hero__tag {
     position: static;
     left: auto;
+    right: auto;
     top: auto;
     width: auto;
   }
@@ -1023,17 +1135,22 @@
      el contenido vive dentro del frame centrado, no del viewport completo. */
   .hero__title { font-size: calc(38 * var(--hu)); line-height: 1.08; }
   .hero__subtitle { font-size: calc(16 * var(--hu)); }
-  .hero__subtitle br { display: none; } /* en mobile el texto reflowea libremente */
 
-  .cta--detalle {
-    width: max-content;
-    font-size: calc(16 * var(--hu));
+  .hero__info { font-size: calc(14 * var(--hu)); row-gap: calc(6 * var(--hu)); }
+  .hero__info li:not(:last-child)::after { margin-left: calc(14 * var(--hu)); }
+
+  .hero__btn {
+    margin-top: calc(4 * var(--hu));
+    font-size: calc(15 * var(--hu));
     padding: calc(14 * var(--hu)) calc(26 * var(--hu));
   }
-  .cta--detalle .cta__arrow { height: calc(14 * var(--hu)); }
-  .cta--detalle:hover .cta__arrow { width: calc(14 * var(--hu)); }
 
-  .hero__fade { height: calc(140 * var(--hu)); }
+  /* La etiqueta con scramble vuelve al flujo normal, debajo del botón
+     (sobre la imagen del escalador ya no hay espacio prolijo en mobile
+     apilado — mismo criterio que el resto de la página: sin mockup
+     mobile propio, se prioriza que no se superponga a nada). */
+  .hero__tag { margin-top: calc(4 * var(--hu)); }
+  .hero__tag-text { font-size: calc(12 * var(--hu)); }
 
   /* --- Información: bar en layout vertical + botón debajo, mismo
      componente que desktop, solo cambia el layout/espaciado (ver imagen

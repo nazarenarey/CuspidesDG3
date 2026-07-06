@@ -239,7 +239,7 @@
   text-align: center;
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(24px, 2.34375vw, 45px);
+  font-size: clamp(24px, 2.34375vw, 44px);
   line-height: 1.3;
   padding: 0 29px;
 }
@@ -257,44 +257,71 @@
 .datos {
   position: relative;
   background: var(--color-bg);
-  /* Alto fijo (772px @1920), contenido centrado en ambos ejes */
-  height: calc(772 * var(--u));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 calc(60 * var(--u));
+  /* Antes: alto fijo 772px + flex para centrar verticalmente. Se reemplaza
+     por padding (contenido en flujo normal) para que la sección quede
+     compacta, sin el aire vertical sobrante de la altura fija. */
+  padding: calc(130 * var(--u)) calc(60 * var(--u));
 }
 
 .datos__grid {
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  /* Bloques próximos entre sí (en vez de estirados a todo el ancho) */
-  gap: calc(90 * var(--u));
+  /* Bloque compacto y agrupado (antes 90px): con las líneas divisorias
+     nuevas de por medio, un gap menor da la separación pareja de la
+     referencia entre corchete-cifra-corchete | corchete-cifra-corchete. */
+  gap: calc(100 * var(--u));
 }
 
 .dato { text-align: center; }
 
+.dato__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(30 * var(--u));
+}
+
+.dato__bracket {
+  font-family: var(--font-text);
+  font-weight: 400;              /* Fustat Regular: más liviano que la cifra */
+  /* ~85% del tamaño de la cifra (antes ~36%, quedaba casi ilegible) */
+  font-size: clamp(44px, 4.8698vw, 60px);
+  line-height: 1;
+  color: var(--color-cyan);
+}
+
 .dato__num {
-  display: block;
+  display: inline-block;
   font-family: var(--font-text);
   font-weight: 700;              /* Fustat Bold */
-  font-size: clamp(45px, 4.1667vw, 80px);
+  /* Cifras más grandes que antes (máx. 80px -> 110px), proporcional a la
+     referencia. */
+  font-size: clamp(52px, 5.7292vw, 110px);
   line-height: 1;
   letter-spacing: -0.01em;
   color: var(--color-cyan);
 }
 
 .dato__caption {
-  margin: calc(12 * var(--u)) 0 0;  /* 42px número -> bajada */
+  margin: calc(16 * var(--u)) 0 0;
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
   font-size: clamp(13px, 1.3021vw, 25px);
   letter-spacing: 0.01em;
-  color: var(--color-dark);
+  color: #5C4A3A;                /* marrón cálido, distinto del --color-dark general */
   white-space: nowrap;
+}
+
+.datos__divider {
+  align-self: stretch;
+  width: 3px;
+  /* Antes usaba --color-gray (#D9D9D9) directo: quedaba casi invisible.
+     Mismo matiz gris pero más oscuro/opaco para que se note, sin
+     volverse una línea pesada. */
+  background: #B0B0B0;
 }
 
 
@@ -304,7 +331,7 @@
 .prep {
   position: relative;
   background: var(--color-bg);
-  padding-top: calc(60 * var(--u));
+  padding-top: calc(200 * var(--u));
 }
 
 /* Encabezado (alineado a la izquierda), por ENCIMA del degradado/grilla */
@@ -562,7 +589,13 @@
   );
 }
 
-/* Badge "EL MÁS ELEGIDO" (card destacada) */
+/* Badge "EL MÁS ELEGIDO" (card destacada).
+   Antes tenía un width fijo (calc(130.80 * var(--u))) independiente del
+   font-size (que escala con vw, no con --u): en anchos de card intermedios
+   esos dos ritmos de escalado se desalineaban y el texto no entraba en la
+   caja fija, quedaba recortado/partido y visualmente "descolocado". Ahora
+   el ancho es auto (con padding interno), así el badge siempre se ajusta
+   a su propio texto sin importar el tamaño de fuente resultante. */
 .curso__badge {
   position: absolute;
   top: calc(16.32 * var(--u));
@@ -571,15 +604,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(130.80 * var(--u));
-  height: calc(33.83 * var(--u));
+  width: auto;
+  height: auto;
+  padding: calc(7 * var(--u)) calc(14 * var(--u));
   border-radius: calc(12.92 * var(--u));
   background: var(--color-dark);
   color: #FFFFFF;
   font-family: var(--font-text);
   font-weight: 600;
-  font-size: clamp(13px, 0.70836vw, 13.6px);
+  font-size: clamp(11px, 0.70836vw, 13.6px);
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 /* Contenido anclado al fondo de la card: al expandir la bajada en hover,
@@ -612,14 +647,24 @@
   white-space: nowrap;
 }
 
+/* Título: antes white-space:nowrap (pensado para 1 línea a 1920px, donde
+   la card es mucho más ancha). En anchos intermedios/mobile, con la card
+   ya angosta, un nombre largo ("EXPEDICIONES DE ALTA COMPLEJIDAD") no
+   entraba en una sola línea y quedaba recortado por el overflow:hidden
+   de .curso (a veces perdiendo hasta la última letra). Se habilita el
+   wrap a 2 líneas dentro del ancho real de la card (ya tiene padding
+   lateral vía .curso__body) y se baja un poco el piso del font-size para
+   que, si igual queda justo, entre más cómodo. */
 .curso__name {
   margin: 0;
+  width: 100%;
   font-family: var(--font-text);
   font-weight: 700;                         /* Fustat Bold */
-  font-size: clamp(16px, 0.9208vw, 17.68px);
-  line-height: 1.12;
-  letter-spacing: -0.015em;                 /* ajusta para que entre en 1 línea */
-  white-space: nowrap;                      /* título en una sola línea */
+  font-size: clamp(15px, 0.9208vw, 17.68px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   color: var(--color-dark);
 }
 
@@ -1118,7 +1163,21 @@
   position: relative;
   min-height: calc(1080 * var(--u));
   background: #CADDE8;
-  padding: calc(120 * var(--u)) 0;
+  /* padding-top reducido (antes 120px, igual que el bottom): quedaba
+     demasiado aire entre el borde de la nav y el título respecto de la
+     referencia. El bottom se mantiene para no achicar la sección entera. */
+  padding: calc(64 * var(--u)) 0 calc(120 * var(--u));
+}
+
+.preguntas__kicker {
+  margin: 0 0 calc(16 * var(--u));
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Regular, mismo peso que
+                                     .equipo__kicker/.escuela__kicker */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
 }
 
 .preguntas__title {
@@ -1126,19 +1185,23 @@
   text-align: center;
   font-family: var(--font-display);
   font-weight: 500;              /* Bricolage Medium */
-  font-size: clamp(38px, 4.1667vw, 80px);
+  /* Antes clamp(38px,...,70px): con el kicker nuevo arriba, el título
+     pasa a ser más chico (jerarquía label -> título ya la aporta el
+     kicker, no hace falta un título tan grande). */
+  font-size: clamp(28px, 3.125vw, 60px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-dark);
 }
 
-/* Caja de ancho fijo (igual al ancho de .pregunta__line), centrada con
-   margin auto en vez de padding simétrico: así queda centrada de verdad
-   en pantallas más anchas que el artboard, no solo "con el mismo aire"
-   a los costados mientras el bloque crece pegado a la izquierda. */
+/* Columna centrada: tanto las preguntas como sus líneas divisorias
+   quedan contenidas acá, ver .pregunta__line más abajo. 800px (versión
+   anterior) dejaba las líneas casi del mismo ancho que el título; la
+   referencia las muestra notoriamente más anchas (~el doble), de ahí
+   el salto a 1200px. */
 .preguntas__list {
-  margin: calc(144 * var(--u)) auto 0;
-  max-width: calc(1484 * var(--u));
+  margin: calc(90 * var(--u)) auto 0;
+  max-width: calc(1200 * var(--u));
 }
 
 .pregunta { margin-bottom: calc(52 * var(--u)); }
@@ -1160,7 +1223,7 @@
 .pregunta__question {
   font-family: var(--font-text);
   font-weight: 600;              /* Fustat SemiBold */
-  font-size: clamp(18px, 1.8229vw, 30px);
+  font-size: clamp(18px, 1.8229vw, 25px);
   color: var(--color-dark);
   transition: color .2s ease;
 }
@@ -1197,14 +1260,18 @@
   max-width: calc(1100 * var(--u));
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(15px, 1.3021vw, 25px);
+  font-size: clamp(15px, 1.3021vw, 18px);
   line-height: 1.5;
   color: #6C6C6C;
 }
 
 .pregunta__line {
   display: block;
-  width: calc(1484 * var(--u));
+  /* 100% de .preguntas__list (su contenedor), no un valor fijo aparte
+     que había que mantener sincronizado a mano con el max-width de la
+     lista — así la línea siempre ocupa exactamente el ancho de la
+     columna angosta, cualquiera sea su max-width. */
+  width: 100%;
   height: calc(3 * var(--u));
   margin-top: calc(24 * var(--u));
   background: #27221C;
@@ -1437,6 +1504,8 @@
   /* --- Datos: se apilan en vertical --- */
   .datos { height: auto; padding: 70px 20px; }
   .datos__grid { flex-direction: column; align-items: center; gap: 44px; }
+  .datos__divider { display: none; } /* línea vertical no aplica apilado en columna */
+  .dato__bracket { font-size: 61px; }
   .dato__num { font-size: 72px; }
   .dato__caption { font-size: 16px; margin-top: 14px; white-space: normal; }
 
