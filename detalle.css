@@ -27,10 +27,20 @@
      fluida llega intacta hasta el propio breakpoint, donde el media
      query mobile toma el control con --hu. */
   --u: clamp(0.4px, 0.0520833vw, 1px);
+
+  /* Padding lateral de sección respecto a los bordes de la pantalla —
+     regla de diseño reusable pensada para TODAS las secciones futuras
+     de esta página, no solo Cronograma (ver spec de "Plan de
+     formación"). Por ahora solo se aplica acá; el resto de las
+     secciones existentes mantiene su padding propio sin tocar. */
+  --section-padding-desktop: 80px;
+  --section-padding-mobile: 16px;
 }
 
 /* NOTA: Header/Nav y Footer (desktop + tablet 1024px + mobile hamburguesa
-   768px) son componentes compartidos — ver common.css. */
+   768px) son componentes compartidos — ver common.css. El botón oscuro
+   "INSCRIBITE" (.nav__cta--dark) también vive ahí, compartido con la
+   Home. */
 
 /* =====================================================================
    HERO — sección de detalle
@@ -138,7 +148,7 @@
   color: var(--color-dark);
   font-family: var(--font-display);
   font-weight: 500;              /* Bricolage Grotesque Medium */
-  font-size: clamp(32px, 4.5833vw, 88px);
+  font-size: clamp(32px, 4.5833vw, 135px);
   line-height: 1.05;
   letter-spacing: -0.01em;
 }
@@ -149,11 +159,11 @@
   z-index: 5;
   left: calc(90 * var(--u));
   top: calc(478 * var(--u));
-  width: calc(620 * var(--u));
-  margin: 0;
+  width: calc(820 * var(--u));
+  margin: calc(18 * var(--u)) auto 0;
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(15px, 1.25vw, 20px);
+  font-size: clamp(15px, 1.25vw, 25px);
   line-height: 1.4;
   color: #4A4A4A;
 }
@@ -183,6 +193,66 @@
   font-weight: 700;              /* Fustat Bold */
 }
 
+/* ---- Bloque de precio (reemplaza a .hero__info): mismo slot/posición.
+   Corchetes: mismo patrón que .hero__tag-text de este hero (Fustat
+   SemiBold, letter-spacing .04em) por pedido explícito de reusar el
+   estilo de corchetes ya existente. Monto: tipografía principal
+   (--font-display) en peso alto. Sufijo "ARS": chico y gris. ---- */
+.hero__price {
+  position: absolute;
+  z-index: 5;
+  left: calc(90 * var(--u));
+  top: calc(597 * var(--u));
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--u));
+}
+.hero__price-bracket {
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold, igual que .hero__tag-text */
+  font-size: clamp(16px, 2.1458vw, 232px);
+  letter-spacing: 0.04em;
+  color: var(--color-dark);
+}
+.hero__price-amount {
+  font-family: "Fustat", sans-serif;
+  font-weight: 600;              /* Bricolage SemiBold */
+  font-size: clamp(26px, 2.6042vw, 50px);
+  letter-spacing: -0.01em;
+  color: var(--color-dark);
+  margin: calc(32 * var(--u)) auto 0;
+}
+.hero__price-suffix {
+  margin-left: calc(-2 * var(--u));
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: clamp(12px, 0.8333vw, 15px);
+  color: #9A9A9A;
+}
+
+/* ---- Degradado inferior hacia var(--color-bg) sobre la imagen del hero.
+   MISMOS valores que .hero__fade de la Home (style.css) — reusado tal
+   cual, sin recrear. ---- */
+.hero__fade {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero__fade--bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(420 * var(--u));
+  background: linear-gradient(
+    to bottom,
+    rgba(249, 247, 245, 0) 0%,
+    rgba(249, 247, 245, 0.55) 35%,
+    var(--color-bg) 65%,
+    var(--color-bg) 100%
+  );
+}
+
 /* ---- Botón "Reservar mi lugar": mismo look/hover que el resto de los
    CTA naranjas del sitio (.curso__btn, .nav__cta), tamaño propio de un
    CTA de hero (más grande que el de una card o el del nav). ---- */
@@ -194,18 +264,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: calc(18 * var(--u)) calc(34 * var(--u));
-  border-radius: 999px;
+  padding: calc(15 * var(--u)) calc(30 * var(--u));
+  border-radius: 10px;
   background: var(--color-accent);
   color: var(--color-bg);
   font-family: var(--font-text);
   font-weight: 600;              /* Fustat SemiBold */
-  font-size: clamp(14px, 0.9375vw, 18px);
-  transition: background-color .25s ease, transform .25s ease;
+  font-size: clamp(18px, 0.9375vw, 18px);
+  /* Hover igual que .curso__btn (Cursos): misma escala/duración/easing,
+     color y escala transicionan a la vez. */
+  transition: background-color .3s cubic-bezier(.22, 1, .36, 1),
+              color .3s cubic-bezier(.22, 1, .36, 1),
+              transform .3s cubic-bezier(.22, 1, .36, 1);
+  margin: calc(82 * var(--u)) auto 0;
 }
 .hero__btn:hover {
-  background: #F16843;
-  transform: scale(1.05);
+  background: #F9F7F5;
+  color: #27221C;
+  transform: scale(0.96);
 }
 
 /* ---- Etiqueta "[ ALT. 6981M ]" sobre la imagen del escalador ----
@@ -216,8 +292,8 @@
 .hero__tag {
   position: absolute;
   z-index: 5;
-  right: calc(300 * var(--u));
-  top: calc(330 * var(--u));
+  right: calc(310 * var(--u));
+  top: calc(290 * var(--u));
   display: flex;
   align-items: center;
   gap: calc(10 * var(--u));
@@ -248,15 +324,15 @@
 
   padding: calc(15 * var(--u)) calc(30 * var(--u));
   border: none;
-  border-radius: 999px;
-  background: #ffffff;
+  border-radius: 10px;
+  background: #e74f26;
   box-shadow: 0 calc(8 * var(--u)) calc(28 * var(--u)) rgba(39, 34, 28, 0.12);
   cursor: pointer;
 
   font-family: var(--font-text);
   font-weight: 600;               /* Fustat SemiBold */
-  font-size: calc(22 * var(--u));
-  color: var(--color-dark);
+  font-size: calc(18 * var(--u));
+  color: #f9f7f5;
 
   transition: box-shadow .25s ease;
 }
@@ -279,104 +355,68 @@
 }
 
 /* =====================================================================
-   INFORMACIÓN — barra de datos del curso + CTA
+   INFORMACIÓN — estadísticas del curso
+   ---------------------------------------------------------------------
+   Reemplaza la barra oscura + botón "Quiero postularme" anteriores
+   (ver historial en CLAUDE.md): ya no hay barra/botón, solo 3 datos
+   (Dificultad/Duración/Vacantes, antes 4 con "Modalidad" incluida y
+   "Nivel requerido" en vez de "Dificultad") centrados sobre el fondo
+   claro con grilla de siempre -sin contenedor oscuro-. Las líneas
+   separadoras son el mismo componente `.datos__divider` de la sección
+   "Datos" del Home (altura/grosor/color), reutilizado tal cual.
    ===================================================================== */
 .info {
   position: relative;
-  height: calc(582 * var(--u));
   background: var(--color-bg);
+  overflow: hidden;
+  /* Separación EXTRA respecto al Hero (pedido explícito: "agregar más
+     separación", sin valor exacto dado) — variable propia y separada
+     del padding base para poder afinarla fácil después de ver el
+     resultado, sin tocar el resto del padding vertical. */
+  --info-extra-top-gap: 80px;
+  padding: calc(90 * var(--u)) calc(60 * var(--u));
+  padding-top: calc(90 * var(--u) + var(--info-extra-top-gap));
 }
 
 /* Textura de grilla reutilizada de la Home (mismo componente que el hero) */
 .info .grid-texture { z-index: 0; }
 
-/* Centrada como bloque en la sección (left:50% + translateX(-50%)) en vez
-   de un left fijo (161px, casi igual al margen derecho de 162px, o sea
-   el diseño ya la pensaba centrada) — así se re-centra a cualquier ancho
-   de ventana, incluso por encima de 1920px donde --u queda clampeado. */
-.info__bar {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  transform: translateX(-50%);
-  top: calc(136 * var(--u));
-  width: calc(1597 * var(--u));
-  height: calc(118 * var(--u));
-  border-radius: calc(44 * var(--u));
-  background: var(--color-dark);
-  display: flex;
-  align-items: center;
-  justify-content: center;   /* centra el .info__list como bloque dentro de la barra */
-  padding: calc(44 * var(--u));
-}
-
-/* Contenedor flex de los 4 items: centrado horizontal entre sí y con
-   flex-wrap para que no se rompan si el ancho disponible se achica
-   (la barra en sí mantiene su ancho/posición, ya verificados). */
-.info__list {
+.info__grid {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: calc(64 * var(--u)) calc(32 * var(--u));
-  width: 100%;
+  gap: calc(120 * var(--u));
 }
 
-.info__item {
-  display: flex;
-  align-items: baseline;
-  gap: calc(8 * var(--u));
-  white-space: nowrap;
-}
-.info__item::before {
-  content: "•";
-  color: var(--color-bg);
-}
+.info__stat { text-align: center; }
 
 .info__label {
-  font-family: var(--font-text);
-  font-weight: 600;              /* Fustat SemiBold */
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;              /* Bricolage Medium, dato explícito */
   font-size: calc(30 * var(--u));
-  color: var(--color-bg);
+  color: var(--color-dark);
 }
+
 .info__value {
-  font-family: var(--font-text);
-  font-weight: 500;              /* Fustat Medium */
-  font-size: calc(30 * var(--u));
-  color: var(--color-bg);
+  margin: calc(8 * var(--u)) 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;              /* Bricolage SemiBold, dato explícito */
+  font-size: calc(45 * var(--u));
+  color: #8DAFC3;                /* mismo celeste que .dato__num/.dato__bracket del Home */
+  white-space: nowrap;           /* "20 ALUMNOS" no debe partirse en 2 líneas, ni en mobile */
 }
 
-/* ---- Botón: componente .curso__btn de la Home ("Ver curso"), reutilizado
-   sin cambiar sus estilos base (forma, tipografía, animación de hover).
-   El modificador --postular solo aporta el tamaño/color/posición propios
-   de esta sección. ---- */
-.curso__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-text);
-  font-weight: 600;               /* Fustat SemiBold */
-  background: var(--color-accent);
-  color: var(--color-bg);
-  transition: background-color .25s ease, transform .25s ease;
-}
-.curso__btn:hover {
-  background: #F16843;
-  /* "scale" (no "transform: scale()") para no pisar el translateX(-50%)
-     que usa .curso__btn--postular para quedar centrado. */
-  scale: 1.05;
-}
-
-.curso__btn--postular {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: calc(307 * var(--u));
-  transform: translateX(-50%);
-  width: calc(226.18 * var(--u));
-  height: calc(55.18 * var(--u));
-  border-radius: calc(20 * var(--u));
-  font-size: calc(20 * var(--u));
+/* Reutilizado tal cual de .datos__divider (Home, sección "Datos" de
+   3 cifras) — misma altura/grosor/color, recalculados con el --u
+   propio de ESTA página (no es el mismo --u que el de la Home). */
+.info__divider {
+  height: calc(70 * var(--u));
+  width: 3px;
+  background: #B0B0B0;
 }
 
 
@@ -394,6 +434,28 @@
 /* Mismo fondo y misma grilla reutilizados de "Información" */
 .datos .grid-texture { z-index: 0; }
 
+/* Eyebrow — mismos valores (tipografía/color/letter-spacing) que el resto
+   de los kickers del sitio (.registros__kicker/.equip__kicker), ajustado
+   acá a position:absolute + centrado para calzar con el layout de
+   .datos__title (título único centrado por left/right, sin wrapper de
+   header). Gap top-a-top de 35px respecto del título, mismo criterio ya
+   usado entre .crono__kicker/.crono__header y .equip__kicker/.equip__header
+   en esta misma página (top:125 -> header top:160). */
+.datos__kicker {
+  position: absolute;
+  z-index: 2;
+  top: calc(91 * var(--u));
+  left: calc(472 * var(--u));
+  right: calc(472 * var(--u));
+  margin: 0 0 calc(16 * var(--u));
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Regular */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+
 .datos__title {
   position: absolute;
   z-index: 2;
@@ -403,8 +465,8 @@
   margin: 0;
   text-align: center;
   font-family: var(--font-display);
-  font-weight: 400;              /* Bricolage Grotesque Regular */
-  font-size: clamp(38px, 4.1667vw, 80px);
+  font-weight: 500;              /* Bricolage Grotesque Regular */
+  font-size: clamp(38px, 4.1667vw, 70px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-dark);
@@ -448,7 +510,7 @@
 .datos__item:hover .datos__icon { transform: scale(1.08); }
 
 .datos__icon--1 { width: calc(84 * var(--u));    height: calc(84 * var(--u)); }
-.datos__icon--2 { width: calc(73.88 * var(--u)); height: calc(83.93 * var(--u)); }
+.datos__icon--2 { width: calc(166 * var(--u)); height: calc(83.93 * var(--u)); }
 .datos__icon--3 { width: calc(84 * var(--u));    height: calc(84 * var(--u)); }
 .datos__icon--4 { width: calc(63.92 * var(--u)); height: calc(88.78 * var(--u)); }
 
@@ -479,159 +541,297 @@
 
 
 /* =====================================================================
-   CRONOGRAMA — "Plan de formación" (acordeón)
+   CRONOGRAMA — "Plan de formación" (cards apilables con scroll)
    ---------------------------------------------------------------------
    Encabezado: mismo layout que .cursos__header de la Home (kicker+título
-   a la izquierda, bajada a la derecha, alineados al final -flex-end-).
-   El color del kicker (azul #B0CEDF en la Home, específico de esa
-   sección) se reemplaza por --color-accent, y el color de título/bajada
-   por --color-bg -blanco sobre fondo oscuro-, siguiendo la paleta propia
-   de este proyecto (ver CLAUDE.md, "Pendientes").
-   Acordeón: mismo componente que .pregunta de "Preguntas" de la Home
-   (misma estructura header/answer-wrap/line, misma animación de
-   max-height y de flecha a 180°, mismo criterio de varios ítems
-   abiertos a la vez). Solo cambia el contenido de cada header (número +
-   nombre en vez de solo la pregunta).
+   a la izquierda, bajada a la derecha, alineados al final -flex-end-),
+   sin cambios respecto a la versión anterior de esta sección.
+   Cuerpo: reemplaza al acordeón de 4 ítems. Ahora son 4 cards de tamaño
+   fijo (.crono-card) que se apilan mientras se scrollea -GSAP +
+   ScrollTrigger, ver initCronograma en detalle.js-: toda la sección
+   queda pineada durante la animación, las cards 02/03/04 arrancan
+   ocultas debajo del contenedor y se trasladan (translateY) hasta tapar
+   el cuerpo de la card anterior, dejando visible solo su franja
+   superior (el número). Sin GSAP/ScrollTrigger o con
+   prefers-reduced-motion, fallback estático: las 4 cards se muestran
+   apiladas en flujo normal (ver .crono__stack--static).
    ===================================================================== */
 .crono {
   position: relative;
   background: var(--color-dark);
   color: var(--color-bg);
-  /* Padding lateral y superior reutilizados de .cursos (mismo header);
-     el inferior se agrega simétrico ya que el prompt solo dio la altura
-     total de referencia (1150px) y no un padding-bottom explícito -ver
-     "Pendientes" en CLAUDE.md-. La altura queda "auto" (no fija) a
-     propósito: con el accordion abierto el contenido crece, y una altura
-     fija rompería ese comportamiento. */
-  padding: calc(150 * var(--u)) calc(60 * var(--u));
+  /* Padding lateral: variable global reusable (ver :root,
+     --section-padding-desktop). Vertical reutilizado de .cursos (mismo
+     header), sin cambios respecto a la versión anterior. */
+  padding: calc(150 * var(--u)) var(--section-padding-desktop);
 }
 
 /* Header: idéntico a .cursos__header (misma estructura .crono__intro
    +.crono__lead, mismo flex-end/gap). Único cambio: el margin-bottom
    pasa de 135px (valor de la Home) a 164px (medida explícita del
    prompt: distancia título -> primer desplegable). */
+.crono__kicker {
+  position: absolute;
+  z-index: 2;
+  top: calc(125 * var(--u));
+  left: calc(90 * var(--u));
+
+  margin: 0;
+
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: #b0cedf;
+}
+
 .crono__header {
-  margin: 0 0 calc(164 * var(--u));
+  position: absolute;
+  z-index: 2;
+  top: calc(160 * var(--u));
+  left: calc(90 * var(--u));
+  right: calc(82 * var(--u));
+
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: flex-start;
-  gap: calc(28 * var(--u)) calc(200 * var(--u));
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(24 * var(--u)) calc(60 * var(--u));
 }
-.crono__kicker {
+
+.crono__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(38px, 4.1667vw, 70px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #f9f7f5;
+}
+
+.crono__lead {
+  margin: 0;
+  width: calc(810 * var(--u));
+  max-width: 100%;
+
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: clamp(14px, 1.25vw, 24px);
+  line-height: 1.4;
+  color: #f9f7f5;
+}
+
+/* Contenedor de las 4 cards apiladas.
+   IMPORTANTE — a pedido explícito, la card mantiene la MISMA jerarquía
+   tipográfica (font-size/line-height/font-weight/padding/spacing) en
+   desktop, tablet y mobile: esos valores están en px LITERALES más
+   abajo (no `calc(N*var(--u))`), así nunca cambian con el viewport. Lo
+   ÚNICO que responde al ancho de pantalla es el ancho de la card
+   (`max-width` acá abajo, capado en 510px pero fluido por debajo de
+   eso) y su posición (centrada, sin cambios). Por eso no existe -ni
+   hace falta- ninguna media query para `.crono-card`: al angostarse el
+   contenedor, el texto (a tamaño fijo) simplemente wrappea a más
+   líneas y la card crece de alto -ver `min-height` más abajo, no
+   `height` fija-, sin que la tipografía se vea afectada.
+   El alto/ancho de acá abajo son solo un FALLBACK antes de que corra
+   el JS (evita un salto de layout perceptible); initCronograma
+   (detalle.js) recalcula todo en runtime midiendo el DOM real (franja
+   de header + alto real de card, que ya incluye el efecto de este
+   wrap), así no hay que mantener a mano una proporción "número +
+   padding" duplicada acá. overflow:hidden además garantiza que las
+   cards 02/03/04, mientras están "ocultas" debajo del contenedor, no
+   generen scroll horizontal ni asomen un borde. */
+.crono__stack {
+  position: relative;
+  width: 100%;
+  max-width: 510px;
+  height: 701px;
+  margin: calc(140 * var(--u)) auto 0;
+  overflow: hidden;
+}
+
+.crono-card {
+  position: absolute;
+  /* Sin "bottom" a propósito -inset:0 estiraría la card al alto
+     completo del contenedor (top:0 + bottom:0 fuerzan ese cálculo)-.
+     Sin bottom, el alto queda "auto" (se ajusta solo al contenido:
+     padding + texto), con min-height como piso -no como valor fijo-,
+     así una card más angosta (menos ancho -> texto en más líneas)
+     crece de alto en vez de recortar el contenido. */
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  min-height: 341px;
+  padding: 42px;
+  border-radius: 15px;
+  box-sizing: border-box;
+  color: var(--color-dark);
+  will-change: transform;
+}
+
+/* Fondos de cada card, según la referencia (01/04 off-white, 02
+   celeste -mismo hex que las cards laterales de "Cursos"-, 03 con el
+   acento naranja del proyecto). */
+.crono-card--01,
+.crono-card--04 { background: var(--color-bg); }
+.crono-card--02 { background: #D8E5EC; }
+.crono-card--03 { background: var(--color-accent); }
+
+.crono-card__number {
+  display: block;
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: 70px;
+  line-height: 1;
+}
+
+.crono-card__title {
+  margin: 30px 0 0;
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold */
+  font-size: 35px;
+  line-height: 1.2;
+}
+
+.crono-card__months {
+  margin: 10px 0 0;
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: 22px;
+  opacity: .7;
+}
+
+.crono-card__desc {
+  margin: 15px 0 0;
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Fallback estático: sin GSAP/ScrollTrigger disponible o con
+   prefers-reduced-motion, initCronograma agrega esta clase en vez de
+   animar -las 4 cards se muestran en flujo normal, todas completamente
+   legibles, sin depender del scroll-jacking. */
+.crono__stack.crono__stack--static {
+  height: auto;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.crono__stack--static .crono-card {
+  position: relative;
+  inset: auto;
+  min-height: 341px;
+}
+
+
+/* =====================================================================
+   REGISTROS DEL PROCESO — galería marquee infinita
+   ---------------------------------------------------------------------
+   Header (kicker+título) CENTRADO -a diferencia del resto de headers de
+   esta página, alineados a la izquierda-, con el mismo padding lateral
+   que el resto del sitio (--section-padding-*, ver :root arriba). La
+   fila de imágenes es FULL-BLEED (edge-to-edge): vive fuera del wrapper
+   con padding, y como `.registros` no tiene padding horizontal propio,
+   ya ocupa el 100% del viewport sin necesidad de ningún truco de
+   "breakout" con márgenes negativos.
+   Loop infinito 100% CSS, sin JS: el track duplica una vez el set de 8
+   imágenes (16 en total) y se anima con @keyframes a
+   `translateX(-50%)` -mueve exactamente el ancho de UN set, ya que el
+   track mide 2 sets vía `width:max-content`-, así el loop es
+   matemáticamente perfecto sin medir nada en JS ni depender de anchos
+   calculados en runtime. Un solo set (609px + gap ×8 ≈ 5200px @1920)
+   ya cubre con margen cualquier viewport real -incluso 4K/5K-, así que
+   duplicar una sola vez alcanza (no hace falta un tercer set).
+   Pausa en hover vía `animation-play-state:paused` (comportamiento
+   nativo del navegador: retoma desde el mismo punto exacto, no hace
+   falta JS para esto tampoco). Reduced motion: ver media query al pie.
+   ===================================================================== */
+.registros {
+  position: relative;
+  overflow: hidden;              /* contiene .grid-texture (el overflow-x ya está cubierto por el overflow-x:clip global de html/body) */
+  background: var(--color-bg);
+  /* Padding vertical PROPIO de esta sección -no --section-padding-desktop,
+     que es solo para el gutter horizontal y es compartida con el resto
+     del sitio-. El valor original (100px, igual al horizontal) dejaba
+     demasiado aire arriba/abajo respecto a la referencia; se redujo acá
+     sin tocar la variable global. Escala con var(--u) -mismo criterio
+     que el resto de la sección-, así se mantiene proporcional en
+     cualquier breakpoint sin necesitar un override mobile aparte. */
+  padding-top: calc(150 * var(--u));
+  padding-bottom: calc(150 * var(--u));
+}
+
+.registros .grid-texture { z-index: 0; }
+
+.registros__header {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 calc(70 * var(--u));
+  padding: 0 var(--section-padding-desktop);
+  text-align: center;
+}
+
+.registros__kicker {
   margin: 0 0 calc(16 * var(--u));
   font-family: var(--font-display);
-  font-weight: 400;                         /* Bricolage Regular */
+  font-weight: 400;               /* Bricolage Regular, mismo criterio que el resto de los kickers */
   font-size: clamp(14px, 1.0417vw, 20px);
   letter-spacing: 0.02em;
   color: var(--color-accent);
 }
-.crono__title {
+
+.registros__title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;                         /* Bricolage Medium */
-  font-size: clamp(38px, 4.1667vw, 80px);
-  line-height: 1.0;
+  font-weight: 500;               /* Bricolage SemiBold -pedido explícito; el resto de los títulos de esta página usa 500/Medium- */
+  font-size: clamp(38px, 4.1667vw, 70px);
+  line-height: 1.05;
   letter-spacing: -0.02em;
-  color: var(--color-bg);
-}
-.crono__lead {
-  margin: 0 0 calc(10 * var(--u));
-  max-width: calc(845 * var(--u));          /* igual que .cursos__lead: 2 líneas */
-  font-family: var(--font-text);
-  font-weight: 500;                         /* Fustat Medium */
-  font-size: clamp(15px, 1.25vw, 24px);
-  line-height: 1.4;
-  color: var(--color-bg);
+  color: var(--color-dark);
 }
 
-/* Lista de ítems: ancho fijo de 1320px centrado -mismo ancho que la
-   línea divisoria de cada ítem, para que quede centrada por herencia
-   en vez de tener que centrarla individualmente-. */
-.crono__list {
-  max-width: calc(1320 * var(--u));
-  margin: 0 auto;
-}
-
-.crono-item { margin-bottom: calc(127 * var(--u)); }
-.crono-item:last-child { margin-bottom: 0; }
-
-.crono-item__header {
-  display: flex;
-  align-items: center;
+/* "Viewport" del marquee: recorta el track (que mide el doble del
+   ancho visible, dos sets) y queda por encima de la grilla de fondo. */
+.registros__marquee {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-}
-
-.crono-item__number {
-  margin-right: calc(30 * var(--u));
-  font-family: var(--font-text);
-  font-weight: 500;              /* Fustat Medium */
-  font-size: calc(80 * var(--u));
-  line-height: 1;
-  color: var(--color-bg);
-  transition: color .2s ease;
-}
-
-.crono-item__name {
-  margin-right: auto;            /* empuja la flecha al extremo derecho */
-  font-family: var(--font-text);
-  font-weight: 600;              /* Fustat SemiBold */
-  font-size: calc(40 * var(--u));
-  color: var(--color-bg);
-  transition: color .2s ease;
-}
-
-.crono-item__arrow {
-  flex: 0 0 auto;
-  width: calc(40 * var(--u));
-  height: calc(24.71 * var(--u));
-  fill: none;
-  stroke: var(--color-bg);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke .2s ease, transform .35s ease;
-}
-
-/* Hover: mismo comportamiento que .pregunta__header:hover de la Home
-   (número/nombre/flecha pasan a un tono de acento), usando el acento
-   propio de este proyecto en vez del hex específico de la Home. */
-.crono-item__header:hover .crono-item__number,
-.crono-item__header:hover .crono-item__name,
-.crono-item__header:hover .crono-item__arrow {
-  color: var(--color-accent);
-  stroke: var(--color-accent);
-}
-
-.crono-item.is-open .crono-item__arrow { transform: rotate(180deg); }
-
-.crono-item__answer-wrap {
-  max-height: 0;
   overflow: hidden;
-  transition: max-height .4s ease;
 }
 
-.crono-item__answer {
-  margin: 0;
-  padding-top: calc(20 * var(--u));
-  font-family: var(--font-text);
-  font-weight: 500;              /* Fustat Medium */
-  font-size: calc(25 * var(--u));
-  line-height: 1.5;
-  color: var(--color-muted);
+.registros__track {
+  display: flex;
+  align-items: flex-start;        /* top-aligned: genera el escalón de las imágenes pares (más bajas) */
+  width: max-content;             /* = ancho real de las 16 imágenes -necesario para que -50% equivalga a exactamente 1 set- */
+  gap: calc(45 * var(--u));
+  will-change: transform;
+  animation: registros-marquee 30s linear infinite;
 }
 
-.crono-item__line {
+.registros__marquee:hover .registros__track { animation-play-state: paused; }
+
+@keyframes registros-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.registros__img {
+  flex: 0 0 auto;
   display: block;
-  width: 100%;
-  height: calc(3 * var(--u));
-  margin-top: calc(24 * var(--u));
-  background: var(--color-bg);
+  width: calc(609 * var(--u));
+  max-width: none;                /* anula el img{max-width:100%} global de common.css */
+  border-radius: calc(15 * var(--u));
+  object-fit: cover;
+}
+.registros__img--tall  { height: calc(500 * var(--u)); }
+.registros__img--short { height: calc(449 * var(--u)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .registros__track { animation: none; }
 }
 
 
@@ -660,47 +860,53 @@
 
 .equip .grid-texture { z-index: 0; }
 
-.equip__header {
+.equip__kicker {
   position: absolute;
   z-index: 2;
   top: calc(125 * var(--u));
   left: calc(90 * var(--u));
-  right: calc(82 * var(--u));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: calc(24 * var(--u)) calc(60 * var(--u));
-}
 
-.equip__intro { flex: 0 0 auto; }
-
-.equip__kicker {
   margin: 0 0 calc(16 * var(--u));
+
   font-family: var(--font-display);
-  font-weight: 400;              /* Bricolage Regular */
+  font-weight: 400;
   font-size: clamp(14px, 1.0417vw, 20px);
   letter-spacing: 0.02em;
   color: var(--color-accent);
 }
 
+.equip__header {
+  position: absolute;
+  z-index: 2;
+  top: calc(160 * var(--u));
+  left: calc(90 * var(--u));
+  right: calc(82 * var(--u));
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(24 * var(--u)) calc(60 * var(--u));
+}
+
 .equip__title {
   margin: 0;
+  width: calc(700 * var(--u));
   font-family: var(--font-display);
-  font-weight: 500;              /* Bricolage Medium */
-  font-size: clamp(38px, 4.1667vw, 80px);
+  font-weight: 500;
+  font-size: clamp(38px, 4.1667vw, 70px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-dark);
 }
 
 .equip__lead {
-  flex: 0 0 auto;
   margin: 0;
-  width: calc(747 * var(--u));
+  width: calc(810 * var(--u));
   max-width: 100%;
+
   font-family: var(--font-text);
-  font-weight: 500;              /* Fustat Medium */
+  font-weight: 500;
   font-size: clamp(14px, 1.25vw, 24px);
   line-height: 1.4;
   color: var(--color-dark);
@@ -785,7 +991,7 @@
   z-index: 4;
   white-space: nowrap;
   padding: calc(10 * var(--u)) calc(20 * var(--u));
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--color-bg);
   box-shadow: 0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(39, 34, 28, 0.14);
   font-family: var(--font-display);
@@ -823,16 +1029,30 @@
 /* =====================================================================
    EQUIPO — "Aprendé de profesionales"
    ---------------------------------------------------------------------
+   Reposicionada: ahora va inmediatamente después de "Registros del
+   proceso" (antes, después de "Equipamiento") — ver orden de
+   `<section>` en detalle.html, este bloque de CSS no se movió porque
+   el orden en el CSS no importa, solo el del HTML.
+   Fondo: pasa de `#CADDE8` (azulado, inconsistente con el resto del
+   sitio) a `var(--color-bg)` + `.grid-texture` -mismo fondo claro con
+   grilla que usa "Registros del proceso" y el resto de las secciones
+   claras de esta página-.
    Encabezado: mismo componente que .equip__header (Equipamiento), acá
-   sin renombrar porque esta es la sección "Equipo" real. Cards: mismo
-   componente `.miembro` de la Home (foto + botón +/− + panel que se
-   desliza desde el borde inferior), copiado 1:1 sin modificar estilos
-   ni animación — solo son 3 cards en vez de 4.
+   sin renombrar porque esta es la sección "Equipo" real. Título forzado
+   a 2 líneas ("APRENDÉ DE" / "PROFESIONALES", antes 1 sola línea).
+   Cards: mismo componente `.miembro`, TOGGLE reutilizado sin cambios
+   (initEquipo() en detalle.js). Rediseño de card: nombre siempre
+   visible (`.miembro__scrim`/`.miembro__label`, antes vivía dentro del
+   panel) en vez de recién aparecer al expandir; panel sin
+   certificaciones (se eliminaron `.miembro__cert-label`/`__cert-list`);
+   radio unificado card/foto/panel a 15px (antes 37px); botón +/- movido
+   de la esquina superior a la inferior derecha de la foto, con 15px de
+   margen (antes 25px, arriba).
    ===================================================================== */
 .equipo {
   position: relative;
   height: calc(1080 * var(--u));
-  background: #CADDE8;
+  background: var(--color-bg);
   overflow: hidden;
 }
 
@@ -846,7 +1066,7 @@
   right: calc(82 * var(--u));
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: calc(24 * var(--u)) calc(60 * var(--u));
 }
@@ -866,16 +1086,19 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;              /* Bricolage Medium */
-  font-size: clamp(38px, 4.1667vw, 80px);
+  font-size: clamp(38px, 4.1667vw, 70px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-dark);
 }
 
+/* margin-top: alinea el borde superior del párrafo con el borde
+   superior del TÍTULO (no con el del kicker, que está más arriba) —
+   mismo criterio y mismo valor ya usado para este ajuste en la Home. */
 .equipo__lead {
   flex: 0 0 auto;
-  margin: 0;
-  width: calc(747 * var(--u));
+  margin: calc(38 * var(--u)) 0 0;
+  width: calc(810 * var(--u));
   max-width: 100%;
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
@@ -905,10 +1128,10 @@
   flex: 0 0 auto;
   width: calc(361 * var(--u));
   height: calc(526 * var(--u));
-  border-radius: calc(37 * var(--u));
+  border-radius: calc(15 * var(--u));
   /* clip-path en vez de (o además de) overflow:hidden: evita el halo de
      antialiasing que deja el recorte redondeado de overflow+border-radius */
-  clip-path: inset(0 round calc(37 * var(--u)));
+  clip-path: inset(0 round calc(15 * var(--u)));
   overflow: hidden;
   background: var(--color-dark);
 }
@@ -921,13 +1144,46 @@
   object-fit: cover;
 }
 
+/* Scrim + label del nombre: SIEMPRE visibles (antes el nombre vivía
+   dentro de .miembro__popup, oculto hasta expandir). Alto del scrim
+   estimado -sin medida exacta de referencia-: cubre lo suficiente para
+   dar contraste al texto sin taponar media card. */
+.miembro__scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: calc(140 * var(--u));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+}
+
+.miembro__label {
+  position: absolute;
+  z-index: 2;
+  top: calc(20 * var(--u));
+  left: calc(20 * var(--u));
+  right: calc(60 * var(--u));   /* deja lugar al botón +/- -ahora abajo, pero el nombre igual puede ser largo- */
+  margin: 0 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage SemiBold, mismo criterio que el resto de los labels entre corchetes */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: var(--color-bg);
+}
+
 /* Botón +/− : círculo con dos líneas (pseudo-elementos) que forman una
-   cruz; al abrir, la línea vertical se colapsa y queda el "−". */
+   cruz; al abrir, la línea vertical se colapsa y queda el "−". Movido
+   a la esquina INFERIOR derecha de la foto (antes: superior derecha,
+   cerca del nombre), margen 15px respecto a los bordes de la foto
+   (antes 25px). z-index por encima del panel: sigue visible/clickeable
+   con la card expandida. */
 .miembro__btn {
   position: absolute;
   z-index: 3;
-  top: calc(25 * var(--u));
-  right: calc(25 * var(--u));
+  bottom: calc(15 * var(--u));
+  right: calc(15 * var(--u));
   width: calc(40 * var(--u));
   height: calc(40 * var(--u));
   padding: 0;
@@ -956,15 +1212,24 @@
   opacity: 0;
 }
 
-/* Pop-up: anclado al borde inferior de la card, se desliza desde abajo */
+/* Pop-up: sin margen respecto a los bordes de la card (ocupa el ancho
+   completo, tal cual antes). Border-radius SOLO en las esquinas
+   inferiores (0 arriba): las de arriba flotan en la mitad de la foto
+   -cuadradas, como un "telón" que sube-, las de abajo coinciden con el
+   borde inferior de la card y deben redondearse igual (15px) para no
+   sobresalir del contorno redondeado de la foto. Alto reducido de
+   447px (pensado para nombre+cargo+certificaciones) a 45% de la card
+   (~237px): ahora el panel solo tiene cargo+descripción, mucho más
+   corto, y debe seguir dejando la foto visible arriba. */
 .miembro__popup {
   position: absolute;
   z-index: 2;
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(447 * var(--u));
-  border-radius: calc(37 * var(--u));
+  height: 45%;
+  border-radius: calc(15 * var(--u));
+   overflow: hidden;
   background: rgba(39, 34, 28, 0.88);
   transform: translateY(100%);
   transition: transform .5s cubic-bezier(.22, 1, .36, 1);
@@ -975,30 +1240,26 @@
 .miembro__popup-inner {
   height: 100%;
   box-sizing: border-box;
-  padding: calc(29 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)) calc(34 * var(--u));
+  padding: calc(32 * var(--u)) calc(32 * var(--u)) calc(32 * var(--u)) calc(32 * var(--u));
   overflow: hidden;
 }
 
-.miembro__name {
+/* .miembro__role ahora es el PRIMER elemento del panel (el nombre se
+   sacó de acá, ver .miembro__label) — margin-top pasa a 0. */
+.miembro__role {
   margin: 0;
   font-family: var(--font-text);
   font-weight: 700;              /* Fustat Bold */
-  font-size: clamp(15px, 1.3542vw, 26px);
+  font-size: clamp(22px, 0.8333vw, 20px);
   line-height: 1.2;
   color: var(--color-bg);
 }
 
-.miembro__role {
-  margin: calc(6 * var(--u)) 0 0;
-  font-family: var(--font-text);
-  font-weight: 700;              /* Fustat Bold */
-  font-size: clamp(11px, 0.8333vw, 16px);
-  line-height: 1.2;
-  color: var(--color-bg);
-}
-
+/* margin-top reducido de 58px a 14px: ese valor asumía nombre+cargo
+   arriba (el nombre ya no vive acá), un cargo de una sola línea
+   necesita mucho menos aire antes de la descripción. */
 .miembro__desc {
-  margin: calc(58 * var(--u)) 0 0;
+  margin: calc(14 * var(--u)) 0 0;
   max-width: calc(297 * var(--u));
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
@@ -1007,30 +1268,365 @@
   color: var(--color-bg);
 }
 
-.miembro__cert-label {
-  margin: calc(34 * var(--u)) 0 0;
+/* Puntitos indicadores del carrusel mobile — ocultos en desktop/tablet,
+   el media query mobile los muestra (ver initEquipoDots() en detalle.js). */
+.equipo__dots { display: none; }
+
+
+/* =====================================================================
+   TESTIMONIOS — carrusel de 2 columnas (foto + panel oscuro)
+   ---------------------------------------------------------------------
+   Imagen (906×885 @1920, dato explícito) a la izquierda con radio SOLO
+   en las esquinas derechas (las izquierdas quedan rectas, pegadas al
+   borde izquierdo del viewport); panel oscuro (`#27221C`, mismo
+   `var(--color-dark)` del resto del sitio) FLUIDO a la derecha, sin
+   ancho fijo -crece o se achica con lo que sobra del viewport-.
+   `.testimonios__inner` acota el contenido a un ancho de lectura
+   razonable (`max-width`, dato NO especificado en el pedido -solo se
+   dio el margen izquierdo de 87px-, estimado de la proporción visual
+   de las 4 capturas de referencia; confirmar si aparece un valor
+   exacto) y aplica el margen izquierdo de 87px pedido para TODOS los
+   elementos del panel (label/comillas/testimonio/nombre/flechas).
+   Flechas: `.exp__arrow` reutilizado tal cual del Home (círculo 46px,
+   borde `#B0CEDF`) — el fondo de este panel ya es el mismo
+   `var(--color-dark)` contra el que ese componente funciona en el
+   Home, así que no hizo falta adaptar ningún color.
+   Contenido dinámico (imagen/testimonio/nombre) manejado por
+   `initTestimonios()` (detalle.js): la imagen cambia con corte seco
+   (sin transición propia, ver `.testimonios__img` -sin `transition`-);
+   el testimonio y el nombre se reconstruyen en líneas
+   (`.testimonios__line`/`.testimonios__line-inner`, generadas en JS
+   porque el salto de línea real depende del ancho renderizado, no se
+   puede hardcodear) que animan con `translateY` dentro de un
+   `overflow:hidden` -clip, no fade-, escalonadas por línea.
+   ===================================================================== */
+.testimonios {
+  display: flex;
+  align-items: stretch;
+  background: var(--color-dark);
+}
+
+.testimonios__media {
+  flex: 0 0 auto;
+  width: calc(906 * var(--u));
+  height: calc(885 * var(--u));
+}
+
+.testimonios__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Solo esquinas DERECHAS -las izquierdas quedan pegadas/rectas contra
+     el borde izquierdo del viewport, tal como muestra la referencia. */
+  border-radius: 0 calc(15 * var(--u)) calc(15 * var(--u)) 0;
+}
+
+.testimonios__panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;         /* centra el bloque de contenido verticalmente dentro del alto de la imagen */
+}
+
+/* Ancho de lectura del contenido -ESTIMADO, no especificado en el
+   pedido (solo se dio el margen izquierdo)-: 900px @1920 (deja ~813px
+   de ancho real de texto tras el padding-left de 87px), medido
+   proporcionalmente de las 4 capturas de referencia contando
+   caracteres por línea (~38-40 por línea a 45px Fustat SemiBold; un
+   primer intento de 750px daba solo ~25, visiblemente más angosto que
+   la referencia). El margen izquierdo de 87px pedido se logra con el
+   padding-left de acá, que aplica por igual a
+   label/comillas/testimonio/nombre/flechas -todos hijos directos o
+   indirectos de este wrapper-. */
+.testimonios__inner {
+  width: 100%;
+  max-width: calc(900 * var(--u));
+  padding-left: calc(87 * var(--u));
+  box-sizing: border-box;
+}
+
+.testimonios__kicker {
+  margin: 0 0 calc(32 * var(--u));
   font-family: var(--font-display);
-  font-weight: 600;              /* Bricolage SemiBold */
-  font-size: clamp(11px, 0.8854vw, 17px);
+  font-weight: 400;              /* Bricolage Regular, mismo criterio que el resto de los kickers */
+  font-size: clamp(14px, 1.0417vw, 20px);
   letter-spacing: 0.02em;
+  color: #b0cedf;
+}
+
+/* Comillas grandes de apertura -tamaño estimado, no especificado en
+   el pedido-: glifo tipográfico simple (no ícono/SVG), Fustat Bold
+   para que se vea "grueso"/gráfico como en la referencia. */
+.testimonios__mark {
+  margin: 0 0 calc(24 * var(--u));
+  font-family: "Cabinet Grotesk", var(--font-text);
+  font-weight: 700;              /* Fustat Bold */
+  font-size: calc(220 * var(--u));
+  line-height: 1;
+  height: calc(90 * var(--u));
+  margin-left: calc(-10 * var(--u));
   color: var(--color-bg);
 }
 
-.miembro__cert-list {
-  margin: calc(15 * var(--u)) 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--u));
+.testimonios__content { position: relative; }
+
+.testimonios__quote {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold, dato explícito */
+  font-size: calc(45 * var(--u));
+  line-height: 1.25;
+  color: var(--color-bg);
 }
 
-.miembro__cert-list li {
+/* Glifo de cierre de comillas: única parte del texto en Cabinet
+   Grotesk (pedido explícito) -mismo tamaño/color que el resto del
+   testimonio-. Fallback a Fustat si la fuente externa no llega a
+   cargar (no rompe el layout, solo cambia el glifo). */
+.testimonios__quote-close {
+  font-family: "Cabinet Grotesk", var(--font-text);
+  font-weight: 700;
+}
+
+.testimonios__divider {
+  display: block;
+  width: calc(125 * var(--u));   /* dato explícito */
+  height: calc(3 * var(--u));    /* mismo grosor que .pregunta__line del Home */
+  margin: calc(28 * var(--u)) 0;
+  /* Color CLARO -no el #27221C de .pregunta__line del Home-: ese hex
+     es literalmente el fondo de ESTE panel, sería invisible acá. Se
+     adapta al contexto oscuro con var(--color-bg), mismo criterio ya
+     usado para el hover de "Preguntas" de esta página. */
+  background: var(--color-bg);
+}
+
+.testimonios__author {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 400;              /* Fustat Regular, dato explícito */
+  font-size: calc(26 * var(--u));
+  line-height: 1.3;
+  color: var(--color-bg);
+}
+
+/* Líneas de reveal (testimonio y nombre comparten el mismo mecanismo,
+   generado por buildLines() en detalle.js): .testimonios__line clippea
+   (overflow:hidden), .testimonios__line-inner es el que se traslada
+   -así el texto "entra" recortado desde abajo, no con un simple fade-. */
+.testimonios__line { display: block; overflow: hidden; }
+.testimonios__line-inner {
+  display: block;
+  transform: translateY(110%);
+  transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+.testimonios__line-inner.is-revealed { transform: translateY(0); }
+
+.testimonios__nav {
+  display: flex;
+  gap: calc(24 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+
+/* .exp__arrow/.exp__arrow svg: copiado 1:1 de "Algunos resultados" del
+   Home (style.css) -esta página NO importa style.css, así que la clase
+   no existe acá a menos que se copie el CSS, no solo el nombre-. Sin
+   cambios de color: el fondo de este panel ya es el mismo
+   var(--color-dark) contra el que este componente funciona en el Home. */
+.exp__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(46 * var(--u));
+  height: calc(46 * var(--u));
+  padding: 0;
+  background: transparent;
+  border: calc(2 * var(--u)) solid #B0CEDF;
+  border-radius: 50%;
+  color: #B0CEDF;
+  cursor: pointer;
+  transition: background-color .25s ease, color .25s ease;
+}
+.exp__arrow svg {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.exp__arrow:hover {
+  background: #B0CEDF;
+  color: var(--color-dark);
+}
+.exp__arrow:disabled {
+  opacity: .5;
+  cursor: default;
+  pointer-events: none;
+}
+
+
+/* =====================================================================
+   PREGUNTAS — "Sobre el programa"
+   ---------------------------------------------------------------------
+   Layout de 2 columnas -a diferencia de "Preguntas" de la Home, que es
+   1 columna centrada-: izquierda (kicker+título+bajada) y derecha (el
+   acordeón, alineado al borde derecho). Fondo celeste + grilla, mismo
+   patrón que "Equipamiento" (`#CADDE8` + `.grid-texture`).
+   El COMPONENTE del acordeón (`.pregunta`/`.pregunta__header`/
+   `.pregunta__question`/`.pregunta__arrow`/`.pregunta__answer-wrap`/
+   `.pregunta__line`) es 1:1 el mismo de `.pregunta` en la Home -misma
+   lógica de apertura independiente, mismo ícono de flecha SVG, misma
+   animación de `max-height`-, copiado sin modificar salvo dos colores
+   puntuales adaptados a la paleta de ESTA página (no de la Home): el
+   hover usa `var(--color-accent)` en vez del hex suelto `#DE472A` que
+   tiene la Home, y la respuesta usa `var(--color-muted)` (`#ABABAB`,
+   ya usado en esta página) en vez del `#6C6C6C` de la Home.
+   Ancho de columna derecha (794px) es un dato explícito del pedido.
+   Padding lateral vía `--section-padding-desktop` -el pedido decía
+   "100px", pero la variable ya existente en este archivo vale
+   **80px** (mismo desfasaje ya detectado y flagueado en la sesión de
+   "Registros del proceso"; se reusa la variable tal cual está, sin
+   tocarla, en vez de hardcodear 100px). El ancho de la columna
+   izquierda y el gap entre columnas NO vinieron especificados: se
+   derivaron de despejar la ecuación 1920 = 80(pad) + anchoIzq + gap +
+   794(col.derecha) + 80(pad) con un gap de 90px (misma celda de
+   grilla que usa el resto del sitio), dando anchoIzq≈876px —
+   confirmar contra el archivo de diseño real si aparece uno, ver
+   "Pendientes" en CLAUDE.md.
+   ===================================================================== */
+.preguntas {
+  position: relative;
+  z-index: 0;
+  background: #CADDE8;
+  padding: calc(350 * var(--u)) 0;
+  overflow: hidden;
+}
+
+.preguntas .grid-texture { z-index: 0; }
+
+.preguntas__row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 var(--section-padding-desktop);
+  gap: calc(90 * var(--u));
+}
+
+.preguntas__intro {
+  flex: 1 1 auto;
+  max-width: calc(876 * var(--u));
+  min-width: 0;
+}
+
+.preguntas__kicker {
+  margin: 0 0 calc(16 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;              /* Bricolage Regular, mismo criterio que el resto de los kickers */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+
+.preguntas__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;              /* Bricolage Medium */
+  font-size: clamp(38px, 4.1667vw, 70px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-dark);
+}
+
+.preguntas__lead {
+  margin: calc(24 * var(--u)) 0 0;
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(9px, 0.78125vw, 15px);
-  line-height: 1.35;
-  color: var(--color-bg);
+  font-size: clamp(14px, 1.25vw, 24px);
+  line-height: 1.4;
+  color: var(--color-dark);
+}
+
+/* Columna derecha: ancho fijo (794px, dato explícito del pedido). El
+   margin-top alinea la PRIMERA pregunta con el borde superior del
+   TÍTULO -no del kicker, que está más arriba- (mismo criterio y mismo
+   valor ya usado para este ajuste en "Equipo"). */
+.preguntas__list {
+  flex: 0 0 auto;
+  width: calc(794 * var(--u));
+  max-width: 100%;
+  margin-top: calc(38 * var(--u));
+}
+
+.pregunta { margin-bottom: calc(52 * var(--u)); }
+.pregunta:last-child { margin-bottom: 0; }
+
+.pregunta__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pregunta__question {
+  font-family: var(--font-text);
+  font-weight: 600;              /* Fustat SemiBold */
+  font-size: clamp(18px, 1.8229vw, 25px);
+  color: var(--color-dark);
+  transition: color .2s ease;
+}
+
+.pregunta__arrow {
+  flex: 0 0 auto;
+  width: calc(30 * var(--u));
+  height: calc(21 * var(--u));
+  fill: none;
+  stroke: var(--color-dark);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .2s ease, transform .35s ease;
+}
+
+.pregunta__header:hover .pregunta__question,
+.pregunta__header:hover .pregunta__arrow {
+  color: var(--color-accent);
+  stroke: var(--color-accent);
+}
+
+.pregunta.is-open .pregunta__arrow { transform: rotate(180deg); }
+
+.pregunta__answer-wrap {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s ease;
+}
+
+.pregunta__answer {
+  margin: 0;
+  padding-top: calc(20 * var(--u));
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(15px, 1.3021vw, 18px);
+  line-height: 1.5;
+  color: #767171;
+}
+
+.pregunta__line {
+  display: block;
+  width: 100%;
+  height: calc(3 * var(--u));
+  margin-top: calc(24 * var(--u));
+  background: var(--color-dark);
 }
 
 
@@ -1062,7 +1658,11 @@
 
 /* Reutiliza el componente .cta del hero (mismo padding/radio/sombra/hover);
    solo se sobreescribe el posicionamiento, que en el hero es absoluto y
-   acá va centrado en el flujo normal. */
+   acá va centrado en el flujo normal. A diferencia de ".cta" en style.css
+   (Home), esta página no tiene un hero con botón anclado por
+   transform:translate(-50%,-50%) -el hero de esta página usa ".hero__btn",
+   no ".cta"-, así que ".cta" acá nunca tuvo ese transform residual y no
+   hace falta resetearlo. */
 .cta-final .cta {
   position: static;
   display: flex;
@@ -1071,59 +1671,156 @@
 }
 
 /* Reveal sutil al entrar en viewport (mismo patrón que .cta-final de la
-   Home: opacidad + translateY, disparado por scroll/IntersectionObserver). */
+   Home: opacidad + translate, disparado por scroll/IntersectionObserver).
+   Usa "translate" (propiedad standalone) en vez de "transform" a
+   propósito -mismo fix ya aplicado en style.css (Home)-: así "transform"
+   queda libre para el hover (scale) de acá abajo sin que las dos
+   transiciones (entrada a 0.8s / hover a 0.3s) compitan por la misma
+   propiedad. */
 .cta-final__title,
 .cta-final .cta {
   opacity: 0;
-  transform: translateY(calc(22 * var(--u)));
-  transition: opacity .8s ease, transform .8s ease, box-shadow .25s ease;
+  translate: 0 calc(22 * var(--u));
+  transition: opacity .8s ease, translate .8s ease, box-shadow .25s ease;
 }
-.cta-final.is-in .cta-final__title { opacity: 1; transform: translateY(0); transition-delay: .05s; }
-.cta-final.is-in .cta               { opacity: 1; transform: translateY(0); transition-delay: .22s; }
+.cta-final.is-in .cta-final__title { opacity: 1; translate: 0 0; transition-delay: .05s; }
+.cta-final.is-in .cta               { opacity: 1; translate: 0 0; transition-delay: .22s; }
+
+/* Hover: MISMOS valores exactos que ".cta-final .cta:hover" de la Home
+   (style.css) — fondo/texto invertidos, scale(0.96), .3s
+   cubic-bezier(.22,1,.36,1) para color y transform. Este botón NO lleva
+   ".cta__arrow" en el HTML (a propósito) — se anula también el
+   corrimiento de ".cta__text" que trae la regla genérica
+   ".cta:hover .cta__text" (pensada para "abrir espacio" a una flecha que
+   acá no existe). */
+.cta-final .cta {
+  transition: opacity .8s ease,
+              translate .8s ease,
+              box-shadow .25s ease,
+              background-color .3s cubic-bezier(.22, 1, .36, 1),
+              color .3s cubic-bezier(.22, 1, .36, 1),
+              transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.cta-final .cta:hover {
+  background: #F9F7F5;
+  color: #27221C;
+  transform: scale(0.96);
+}
+.cta-final .cta:hover .cta__text { transform: none; }
 
 
 /* NOTA: Header/Nav y Footer (desktop + tablet 1024px + mobile hamburguesa
    768px) son componentes compartidos — ver common.css. */
 
+/* Footer — datos de entrega, alineados con .footer__line (common.css);
+   mismas reglas que .footer__bottom/.footer__student-info de style.css
+   (Home), duplicadas acá porque esta página usa detalle.css, no style.css. */
+.footer__bottom {
+  position: absolute;
+  left: calc(106 * var(--u));
+  bottom: calc(25 * var(--u));
+  width: calc(1715 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer__copyright {
+  position: static;
+  margin: 0;
+  font-size: 14px;
+}
+.footer__bib-link {
+  font-size: 14px;
+}
+.footer__student-info {
+  font-size: 14px;
+  color: #7D7D7D;
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
 /* =====================================================================
    RESPONSIVE — tablet / mobile
    ===================================================================== */
 
-/* Mobile: el hero de esta página no tiene mockup mobile de referencia
-   todavía: se arma una versión fluida/apilada razonable, no pixel-perfect
-   (queda como pendiente a confirmar contra un mockup mobile real). */
+/* Mobile: el hero de esta página ya NO reusa el sistema de capas de
+   escritorio (fondo + grilla + escalador con parallax) — se reemplaza por
+   una sola foto full-bleed (imagenherodetallemobile.jpg, USADA
+   ÚNICAMENTE en este breakpoint) como background-image de .hero, con el
+   contenido superpuesto y alineado hacia el borde inferior. */
 @media (max-width: 768px) {
   /* --- Hero: mismo frame centrado de 414px que la nav (ver common.css),
-     para que ambos queden alineados en todo el rango 415–768px. Contenido
-     apilado en flujo normal, sin posiciones absolutas. El fondo, la
-     grilla y el escalador se mantienen full-bleed (JS desactiva el
-     parallax en mobile, ver isMobile en detalle.js, así que la capa 3
-     queda fija, sin transform). */
+     para que ambos queden alineados en todo el rango 415–768px.
+     min-height subido de 760 a 820: .hero__content está anclado al
+     borde inferior (bottom:0, ver más abajo), así que la altura total
+     del hero es lo único que controla cuánta imagen queda visible ARRIBA
+     del bloque de texto -no hay padding-top/margin-top/transform propio
+     en .hero__content que se pueda subir en su lugar-. Medido en el
+     navegador: a 390×844 (iPhone estándar) el gap imagen→título pasa de
+     ~375px a ~432px (+15%) y el botón sigue con ~116px de margen debajo
+     del viewport (antes ~173px) — sin scroll. En el dispositivo más bajo
+     probado (375×667, iPhone SE) el botón queda ~33px por debajo del
+     borde del viewport (antes visible sin scroll, con solo ~22px de
+     margen ya de por sí) — un scroll menor, no "excesivo", pero es el
+     límite real: subir más este valor empieza a sacar el botón de forma
+     más notoria en pantallas bajas. */
   .hero {
     width: calc(414 * var(--hu));
     max-width: 100%;
     margin: 0 auto;
     height: auto;
-    min-height: calc(760 * var(--hu));
+    min-height: calc(820 * var(--hu));
+    background-image: url('assets/imagenherodetallemobile.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
   }
+
+  /* Capas del hero de escritorio (fondo estático, grilla y escalador con
+     parallax) ocultas en mobile — reemplazadas por el background-image
+     de .hero de arriba. .hero__fade--bottom NO se oculta: sigue
+     cumpliendo su función de degradar el borde inferior de la foto hacia
+     var(--color-bg), igual que en escritorio. */
   .hero__bg,
-  .hero__climber-wrap { position: absolute; inset: 0; height: 100%; }
+  .hero__grid,
+  .hero__climber-wrap { display: none; }
+
+  /* Bug real: la altura de .hero__fade--bottom (regla base, compartida
+     con escritorio) usa calc(420*var(--u)) — pero --u nunca se resetea
+     en mobile en esta página (a diferencia de --hu) y queda clavada en
+     su piso de 0.4px en todo este rango, así que el degradado terminaba
+     en apenas ~168px de alto. Con un bloque de texto (título+bajada+
+     precio+botón) de ~350-360px, el título arrancaba muy por ENCIMA del
+     degradado -sobre la foto sin ningún velo-, pegado/pisando la imagen.
+     Fix: mismo valor numérico (420) que la regla de escritorio, pero
+     con --hu (la unidad calibrada al frame de 414px, la misma que ya
+     usan el resto de los overrides de este bloque) en vez de --u -no es
+     un número nuevo, es la unidad correcta para este rango-. */
+  .hero__fade--bottom { height: calc(420 * var(--hu)); }
 
   .hero__content {
-    position: relative;
+    position: absolute;
     z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: calc(16 * var(--hu));
-    padding: calc(120 * var(--hu)) 24px calc(48 * var(--hu));
+    /* Contenido anclado al borde inferior de .hero (sobre la zona más
+       clara/nevada de la foto mobile, ya con el degradado de arriba
+       detrás), con el mismo margen lateral de 24px que ya usaba este
+       bloque. */
+    padding: 0 24px calc(48 * var(--hu));
   }
 
   .hero__title,
   .hero__subtitle,
   .hero__info,
-  .hero__btn,
-  .hero__tag {
+  .hero__price,
+  .hero__btn {
     position: static;
     left: auto;
     right: auto;
@@ -1139,61 +1836,46 @@
   .hero__info { font-size: calc(14 * var(--hu)); row-gap: calc(6 * var(--hu)); }
   .hero__info li:not(:last-child)::after { margin-left: calc(14 * var(--hu)); }
 
+  .hero__price-bracket { font-size: calc(16 * var(--hu)); }
+  .hero__price-amount { font-size: calc(30 * var(--hu)); }
+  .hero__price-suffix { font-size: calc(12 * var(--hu)); }
+
   .hero__btn {
+    /* Full-width: ocupa todo el ancho disponible dentro del padding
+       lateral de 24px de .hero__content, sin ancho fijo. */
+    width: 100%;
     margin-top: calc(4 * var(--hu));
     font-size: calc(15 * var(--hu));
     padding: calc(14 * var(--hu)) calc(26 * var(--hu));
   }
 
-  /* La etiqueta con scramble vuelve al flujo normal, debajo del botón
-     (sobre la imagen del escalador ya no hay espacio prolijo en mobile
-     apilado — mismo criterio que el resto de la página: sin mockup
-     mobile propio, se prioriza que no se superponga a nada). */
-  .hero__tag { margin-top: calc(4 * var(--hu)); }
-  .hero__tag-text { font-size: calc(12 * var(--hu)); }
+  /* Miscelánea ("[ ALT. 3491M ]") oculta en mobile — mismo criterio ya
+     aplicado en index.html (ahí .grid-marker se oculta con
+     display:none en su media query mobile): en este ancho no se
+     muestran misceláneas de coordenadas/altitud en ninguna sección. */
+  .hero__tag { display: none; }
 
   /* --- Información: bar en layout vertical + botón debajo, mismo
      componente que desktop, solo cambia el layout/espaciado (ver imagen
      de referencia mobile). --- */
   .info {
-    height: auto;
-    padding: calc(64 * var(--hu)) 0;
-    text-align: center;            /* centra el botón (inline-flex) sin tocarle el display */
+    padding: calc(64 * var(--hu)) 24px;
+    padding-top: calc(64 * var(--hu) + var(--info-extra-top-gap));
   }
 
-  .info__bar {
-    position: static;
-    transform: none;      /* anula el translateX(-50%) del centrado desktop */
-    width: calc(307.68 * var(--hu));
-    height: calc(365.07 * var(--hu));
-    margin: 0 auto;
-    border-radius: calc(24 * var(--hu));
-    align-items: flex-start;
-    text-align: left;
-    padding: calc(24 * var(--hu)) 0 calc(24 * var(--hu)) calc(24 * var(--hu));
-  }
-
-  .info__list {
+  /* Los 3 bloques se apilan (antes fila) — mismo criterio que el resto
+     de la página en mobile. */
+  .info__grid {
     flex-direction: column;
-    align-items: flex-start;
-    gap: calc(31 * var(--hu));
+    gap: calc(86 * var(--hu));
   }
 
-  .info__label,
-  .info__value { font-size: calc(20 * var(--hu)); }
+  /* Línea vertical no aplica apilado en columna (mismo criterio que
+     .datos__divider del Home en mobile). */
+  .info__divider { display: none; }
 
-  /* El botón mantiene EXACTAMENTE el mismo tamaño que en desktop (medida
-     fija, sin escalar con --hu). */
-  .curso__btn--postular {
-    position: static;
-    display: inline-flex;
-    transform: none;    /* anula el translateX(-50%) del desktop: acá centra text-align */
-    width: 226.18px;
-    height: 55.18px;
-    border-radius: 20px;
-    font-size: 20px;
-    margin-top: 44px;
-  }
+  .info__label { font-size: 18px; }
+  .info__value { font-size: clamp(24px, 8vw, 34px); } /* clamp, no un tamaño fijo: "20 ALUMNOS" no debe partirse en 2 líneas en ningún ancho */
 
   /* --- Datos (antes "Cronograma"): sin mockup mobile de referencia
      todavía; se arma una pila vertical de 1 columna, mismos componentes
@@ -1202,6 +1884,14 @@
     height: auto;
     padding: calc(64 * var(--hu)) 24px;
   }
+
+  /* Mismo criterio que ".crono__kicker"/".equip__kicker" en este mismo
+     breakpoint: pasa a position:static (si no, quedaría flotando sobre
+     el título ya puesto en flujo normal) + margin-bottom en vez del
+     gap-a-top absoluto de desktop. text-align:center explícito (acá no
+     hay wrapper de header que lo herede, a diferencia de
+     ".registros__kicker"). */
+  .datos__kicker { position: static; text-align: center; margin: 0 0 12px; font-size: 14px; }
 
   .datos__title {
     position: static;
@@ -1220,7 +1910,7 @@
   .datos__item { max-width: calc(300 * var(--hu)); }
 
   .datos__icon--1 { width: calc(64 * var(--hu)); height: calc(64 * var(--hu)); }
-  .datos__icon--2 { width: calc(56 * var(--hu)); height: calc(64 * var(--hu)); }
+  .datos__icon--2 { width: calc(130 * var(--hu)); height: calc(64 * var(--hu)); }
   .datos__icon--3 { width: calc(64 * var(--hu)); height: calc(64 * var(--hu)); }
   .datos__icon--4 { width: calc(49 * var(--hu)); height: calc(68 * var(--hu)); }
 
@@ -1232,36 +1922,56 @@
   }
   .datos__item-desc br { display: none; } /* en mobile el texto reflowea libremente */
 
-  /* --- Cronograma (acordeón): mismo criterio mobile que .preguntas de
-     la Home (header en bloque, kicker/título apilados, línea a 100%
-     del ancho del frame) + sin mockup mobile propio todavía (ver
-     "Pendientes" en CLAUDE.md). --- */
-  .crono { padding: calc(64 * var(--hu)) 24px; }
+  /* --- Cronograma ("Plan de formación"): causa real del solapamiento —
+     ".crono__kicker" y ".crono__header" son position:absolute en la
+     base (pensados para 1920px, top:125u/160u), y esta regla nunca los
+     reseteaba a flujo normal: ".crono__kicker" no tenía NINGÚN override
+     mobile (seguía absoluto) y ".crono__header" solo tenía
+     `display:block`/`margin-bottom`, que no sacan a un elemento
+     absoluto del flujo. Como ".crono__stack" (las cards) SÍ está en
+     flujo normal desde la base, terminaba renderizando pegado arriba de
+     la sección mientras kicker/título/bajada flotaban encima —de ahí
+     que las cards taparan el texto-. Fix: ambos pasan a position:static
+     (entran al flujo en el orden real del DOM: kicker → header →
+     stack). */
+  .crono { padding: calc(64 * var(--hu)) var(--section-padding-mobile); }
 
+  .crono__kicker { position: static; margin: 0 0 12px; font-size: 14px; }
   .crono__header {
+    position: static;
     display: block;
     margin-bottom: calc(48 * var(--hu));
   }
-  .crono__kicker { font-size: 14px; }
   .crono__title { font-size: 11vw; }
   .crono__lead { font-size: 16px; max-width: 100%; margin-top: 18px; }
 
-  .crono__list { max-width: 100%; }
+  /* Cards: a diferencia de la nota histórica de arriba (tipografía
+     idéntica en todos los breakpoints, por pedido explícito de una
+     sesión anterior), ahora se pide explícitamente lo contrario para
+     mobile — se achica tipografía/padding/alto de la card, SOLO acá
+     adentro de max-width:768px; desktop/tablet (que usan la regla base
+     de más arriba, sin tocar) siguen con los valores originales. */
+  .crono__stack { height: 420px; }
+  .crono-card { padding: 24px; min-height: 220px; }
+  .crono__stack--static .crono-card { min-height: 220px; }
+  .crono-card__number { font-size: 40px; }
+  .crono-card__title { margin-top: 16px; font-size: 20px; }
+  .crono-card__months { margin-top: 6px; font-size: 14px; }
+  .crono-card__desc { margin-top: 10px; font-size: 13px; line-height: 1.45; }
 
-  .crono-item { margin-bottom: calc(48 * var(--hu)); }
-
-  .crono-item__number {
-    margin-right: calc(16 * var(--hu));
-    font-size: calc(48 * var(--hu));
-  }
-  .crono-item__name { font-size: calc(22 * var(--hu)); }
-  .crono-item__arrow {
-    width: calc(28 * var(--hu));
-    height: calc(17.3 * var(--hu));
-  }
-
-  .crono-item__answer { font-size: calc(16 * var(--hu)); }
-  .crono-item__line { margin-top: calc(16 * var(--hu)); }
+  /* --- Registros del proceso: SOLO el padding lateral del header pasa
+     de --section-padding-desktop a --section-padding-mobile (las dos
+     variables son valores fijos, no fluidos -no hay forma de que un
+     media query no intervenga acá-). Kicker/título quedan con el mismo
+     tratamiento -literal 14px / 11vw- que el resto de los títulos de
+     esta página en mobile (mismo criterio que .crono__title arriba).
+     La fila de imágenes (.registros__track/.registros__img) NO tiene
+     overrides: ya es fluida en cualquier breakpoint vía var(--u) -sin
+     necesidad de duplicar valores acá-, y sigue siendo full-bleed
+     porque `.registros` no tiene padding horizontal propio. --- */
+  .registros__header { padding: 0 var(--section-padding-mobile); }
+  .registros__kicker { font-size: 14px; }
+  .registros__title { font-size: 11vw; }
 
   /* --- Equipamiento: header igual que .equipo de la Home en mobile
      (bloque apilado, sin posición absoluta). El campo de items pasa de
@@ -1273,6 +1983,15 @@
      (para no recortar una etiqueta abierta que sobresalga verticalmente
      del alto de su item). */
   .equip { height: auto; padding: calc(64 * var(--hu)) 24px calc(48 * var(--hu)); overflow-x: hidden; overflow-y: visible; }
+
+  /* Causa real de la ruptura del label naranja: ".equip__kicker" (el
+     "[ EQUIPAMIENTO ]") es position:absolute en la base (top:125u,
+     pensado para 1920px) y no tenía NINGÚN override mobile -a
+     diferencia de ".equip__header", que sí ya se reseteaba acá-, así
+     que quedaba flotando sobre el título/bajada ya puestos en flujo
+     normal. No dependía de que Testimonios cambiara de alto: pasa
+     siempre, con cualquier testimonio activo. */
+  .equip__kicker { position: static; margin: 0 0 12px; }
 
   .equip__header {
     position: static;
@@ -1331,58 +2050,217 @@
   .equip-item__tag--left { transform: translate(calc(-100% - 16 * var(--hu) - 8px), -50%) scale(.92); }
   .equip-item.is-open .equip-item__tag--left { transform: translate(calc(-100% - 16 * var(--hu) - 8px), -50%) scale(1); }
 
-  /* --- Equipo: header igual que Equipamiento en mobile; cards en
-     columna, mismo componente .miembro (foto + botón +/− + panel que
-     se desliza desde abajo), solo cambia el layout/tamaño. --- */
-  .equipo { height: auto; padding: calc(64 * var(--hu)) 24px calc(48 * var(--hu)); overflow: visible; }
+  /* Corrimiento puntual SOLO en mobile de 3 puntos/etiquetas (mosquetón,
+     gafas, crampones): el left% del punto/etiqueta de cada item es el
+     MISMO que usa escritorio (reglas base más arriba, ".equip-item--X
+     .equip-item__dot/__tag"; pensado para un .equip__field de 1565px)
+     — en mobile cada item queda centrado dentro de un field mucho más
+     angosto (~366px de contenido, .equip con 24px de padding lateral),
+     así que esos % puntuales quedaban demasiado cerca del borde propio
+     del item y la card de texto (que se abre hacia el lado opuesto,
+     ver .equip-item__tag--left/--right arriba) terminaba pisando o
+     cortándose contra el padding lateral de la sección. Se corrige acá
+     -y SOLO acá, escritorio no se toca- moviendo el punto y su
+     etiqueta (mismo % en ambos, para que la etiqueta quede anclada
+     exactamente al punto, igual que hace escritorio) lo mínimo
+     necesario para que la card completa entre dentro del margen:
+     mosquetón 22%→48% y gafas 16%→34% (etiqueta a la izquierda, se
+     corren hacia la derecha); crampones 80%→51% (etiqueta a la
+     derecha, se corre hacia la izquierda). El resto de los items
+     (piolet, arnés, cuerda, casco) ya entraban dentro del margen sin
+     cortarse, no se tocaron. */
+  .equip-item--mosqueton .equip-item__dot,
+  .equip-item--mosqueton .equip-item__tag { left: 48%; }
+  .equip-item--gafas .equip-item__dot,
+  .equip-item--gafas .equip-item__tag { left: 34%; }
+  .equip-item--crampones .equip-item__dot,
+  .equip-item--crampones .equip-item__tag { left: 51%; }
+
+  /* --- Equipo: header igual que Equipamiento en mobile. Cards en
+     carrusel con scroll-snap NATIVO (antes columna apilada) — esta
+     página no tiene un componente de carrusel propio del que copiar,
+     así que se replica acá el mismo mecanismo genérico que usa
+     .cursos__grid en la Home (overflow-x:auto + scroll-snap-type:x
+     mandatory + cards a 88vw + dots generados en JS, ver
+     initEquipoDots() en detalle.js), pedido explícito para mantener
+     el mismo comportamiento responsive del rediseño. Radio 37→15px
+     (formula recalculada: 15/361=4.16%), popup sin certificaciones
+     (45% de alto en vez de 85%), botón abajo-derecha en vez de
+     arriba-derecha — mismo rediseño que en desktop. --- */
+  .equipo { height: auto; padding: calc(64 * var(--hu)) 0 calc(48 * var(--hu)); overflow: visible; }
 
   .equipo__header {
     position: static;
     display: block;
     margin-bottom: calc(36 * var(--hu));
+    padding: 0 24px;
   }
   .equipo__title { font-size: 12vw; }
   .equipo__lead { width: 100%; max-width: 100%; font-size: 16px; margin-top: 18px; }
 
   .equipo__grid {
     position: static;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: calc(28 * var(--hu));
-    padding: 0;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 16px;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 6vw;
+    scrollbar-width: none;         /* Firefox */
   }
+  .equipo__grid::-webkit-scrollbar { display: none; }  /* Chrome/Safari */
   .miembro {
-    width: min(88vw, 380px);
+    flex: 0 0 88vw;
+    scroll-snap-align: center;
+    max-width: none;
+    width: auto;
     height: auto;
     aspect-ratio: 361 / 526;
-    /* mismo radio que trae horneado la foto (37px a 361px de ancho
-       nativo: 37/361 = 10.25%), escalado en la misma proporción que el
+    /* mismo radio que trae horneado la foto (15px a 361px de ancho
+       nativo: 15/361 = 4.16%), escalado en la misma proporción que el
        ancho de la card para que no asome el borde recto de la foto */
-    border-radius: min(9.02vw, 38.95px);
-    clip-path: inset(0 round min(9.02vw, 38.95px));
+    border-radius: min(3.66vw, 15.79px);
+    clip-path: inset(0 round min(3.66vw, 15.79px));
   }
+  .miembro__scrim { height: 27%; }
+  .miembro__label { top: 16px; left: 16px; right: 44px; font-size: 20px; }
   .miembro__btn {
     width: 34px;
     height: 34px;
-    top: 14px;
-    right: 14px;
+    bottom: 15px;
+    right: 15px;
   }
   .miembro__btn::before { width: 12px; height: 2px; }
   .miembro__btn::after  { width: 2px; height: 12px; }
 
-  .miembro__popup { height: 85%; border-radius: min(9.02vw, 38.95px); }
+  /* Puntitos indicadores del carrusel (mismo patrón que .cursos__dot
+     de la Home): circulitos chicos, uno por card, el activo en
+     --color-accent. El toggle de .is-active lo hace initEquipoDots()
+     en detalle.js según qué card está más centrada en el viewport
+     visible del carrusel. pointer-events:none: son puramente
+     indicativos, no navegables. */
+  .equipo__dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    pointer-events: none;
+  }
+  .equipo__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(39, 34, 28, 0.25);
+    transition: background-color .3s ease, transform .3s ease;
+  }
+  .equipo__dot.is-active {
+    background: var(--color-accent);
+    transform: scale(1.25);
+  }
+
+  /* Popup: solo esquinas inferiores redondeadas (mismo criterio que
+     desktop), 45% de alto (antes 85%, pensado para nombre+certs). */
+  .miembro__popup { height: 45%;  border-radius: min(3.66vw, 15.79px); }
   .miembro__popup-inner { padding: 22px 18px 20px 24px; }
-  .miembro__name { font-size: 20px; }
-  .miembro__role { margin-top: 5px; font-size: 14px; }
-  .miembro__desc { margin-top: 24px; max-width: 100%; font-size: 15px; }
-  .miembro__cert-label { margin-top: 20px; font-size: 14px; }
-  .miembro__cert-list { margin-top: 10px; max-width: 100%; }
-  .miembro__cert-list li { font-size: 13px; }
+  .miembro__role { font-size: 22px; }
+  .miembro__desc { margin-top: 14px; max-width: 100%; font-size: 18px; }
+
+  /* --- Testimonios: layout apilado (imagen arriba, panel debajo) —
+     sin mockup mobile de referencia (las 4 capturas son todas
+     desktop), criterio razonable: mismo orden de elementos
+     (label→comillas→testimonio→línea→nombre→flechas), margen lateral
+     con --section-padding-mobile (16px, la misma variable ya usada en
+     el resto de la página) en vez de los 87px fijos de desktop.
+     Radio de imagen: al pasar de lado-a-lado a apilado, el borde
+     "libre" (antes izquierdo, contra el viewport) pasa a ser el de
+     ARRIBA, y el que toca el panel (antes derecho) pasa a ser el de
+     ABAJO -mismo criterio geométrico, solo rotado 90°-. --- */
+  .testimonios { flex-direction: column; }
+  .testimonios__media { width: 100%; height: auto; aspect-ratio: 906 / 885; }
+  .testimonios__img { border-radius: 0 0 15px 15px; }
+  /* Altura fija de la sección en mobile: causa real de la variación era
+     que ".testimonios__panel" no tenía altura propia (solo padding:40px
+     0), así que su alto -y por lo tanto el de toda la sección, apilada
+     en columna- dependía 100% del largo del blockquote actual. Fix:
+     ".testimonios__panel" pasa a una altura FIJA; adentro,
+     ".testimonios__inner" se vuelve flex-column de esa misma altura y
+     SOLO ".testimonios__content" (el bloque que envuelve la cita + la
+     línea + el nombre, el único que cambia de tamaño entre testimonios)
+     scrollea internamente si el texto no entra — kicker/comillas
+     arriba y flechas de navegación abajo quedan siempre fijos en su
+     lugar, nunca se mueven ni se recortan. */
+  .testimonios__panel { height: 480px; padding: 40px 0; overflow: hidden; }
+  .testimonios__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: 100%;
+    padding-left: var(--section-padding-mobile);
+    padding-right: var(--section-padding-mobile);
+    box-sizing: border-box;
+  }
+  .testimonios__kicker { flex: 0 0 auto; margin-bottom: 20px; }
+  .testimonios__mark { flex: 0 0 auto; margin-bottom: 16px; font-size: 100px; }
+  .testimonios__content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .testimonios__quote { font-size: 22px; line-height: 1.3; }
+  .testimonios__divider { width: 90px; margin: 20px 0; }
+  .testimonios__author { font-size: 16px; }
+  .testimonios__nav { flex: 0 0 auto; margin-top: 28px; }
+  .exp__arrow { width: 42px; height: 42px; }
+  .exp__arrow svg { width: 18px; height: 18px; }
+
+  /* --- Preguntas: layout de 2 columnas pasa a apilado (bloque
+     único), mismo criterio que el resto de la página en mobile. El
+     acordeón (.pregunta*) usa los MISMOS overrides que "Preguntas" de
+     la Home en mobile (17px/24×15px/16px/100%), pixel-idénticos. --- */
+  .preguntas { padding: calc(64 * var(--hu)) 0; }
+  .preguntas__row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 24px;
+    gap: calc(36 * var(--hu));
+  }
+  .preguntas__intro { max-width: 100%; }
+  .preguntas__title { font-size: 11vw; }
+  .preguntas__lead { font-size: 16px; }
+
+  /* margin-top:0 -el offset de alineación con el título solo aplica
+     al layout de 2 columnas lado a lado; apilado, el acordeón ya sigue
+     directo después de la bajada en flujo normal-. */
+  .preguntas__list { width: 100%; max-width: 100%; margin-top: 0; }
+
+  .pregunta__question { font-size: 17px; }
+  .pregunta__arrow { width: 24px; height: 15px; }
+  .pregunta__answer { font-size: 16px; max-width: 100%; }
+  .pregunta__line { width: 100%; }
 
   /* --- CTA Final --- */
   .cta-final { height: auto; padding: 60px 24px; }
   .cta-final__title { width: 100%; margin-top: 0; font-size: 9vw; }
-  .cta-final .cta { margin-top: 28px; }
+  /* Causa real del botón chico: ".cta-final .cta" no tenía padding ni
+     font-size propios en mobile, así que heredaba los de la regla base
+     de ".cta" (calc(15/30*var(--u)), calc(18*var(--u))) — con --u en su
+     piso de 0.4px en todo este rango, eso da ~6px/12px de padding y
+     ~7px de fuente, prácticamente ilegible. ".hero__btn" sí tenía un
+     override mobile propio (con --hu, no --u). Se replican acá esos
+     mismos valores exactos, tal como se pidió. */
+  .cta-final .cta {
+    /* Full-width: mismo criterio que .hero__btn, ocupa todo el ancho
+       disponible dentro del padding lateral de 24px de .cta-final. */
+    width: 100%;
+    margin-top: 28px;
+    padding: calc(14 * var(--hu)) calc(26 * var(--hu));
+    font-size: calc(15 * var(--hu));
+  }
 
   /* --- Footer: columnas apiladas ---
      El logo y sus columnas hermanas (footer__desc, footer__list,
@@ -1403,6 +2281,8 @@
   .footer__socials { margin-top: 18px; }
   .footer__line { position: static; width: 100%; margin: 10px 0 20px; }
   .footer__copyright { position: static; }
+  .footer__bottom { position: static; width: 100%; flex-direction: column; gap: 12px; text-align: center; }
+  .footer__student-info { text-align: center; white-space: normal; }
 }
 
 /* Respeta usuarios que prefieren menos movimiento: regla base (html) ya

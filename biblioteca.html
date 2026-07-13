@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca UI — Cúspides</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Mismas tipografías que el resto del sitio (Home + Detalle combinadas:
+       Bricolage 400/500/600, Fustat 400/500/600/700), para que cada
+       componente se vea exactamente igual que en su página de origen. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Fustat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Cabinet Grotesk: usada únicamente por el glifo de cierre de comillas
+       en "Testimonios" (detalle.html) — se documenta en Tipografías. -->
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700&display=swap">
+
+  <!-- Estilos del sitio (sin tocar): esta página no define ningún
+       componente propio, solo los cataloga. biblioteca.css carga al
+       final y agrega ÚNICAMENTE el andamiaje de esta página (sidebar,
+       grillas de muestra) + un puñado de excepciones puntuales y
+       comentadas para incrustar componentes pensados para vivir en un
+       canvas de 1920px (ver cabecera de ese archivo). -->
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="detalle.css">
+  <link rel="stylesheet" href="biblioteca.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       TOPBAR MOBILE — solo visible ≤900px (ver biblioteca.css)
+       ========================================================= -->
+  <div class="bib-topbar">
+    <span class="bib-topbar__brand">Biblioteca UI</span>
+    <button class="bib-menu-toggle" type="button" id="bibMenuToggle" aria-label="Abrir índice" aria-expanded="false" aria-controls="bibSidebar">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="bib-overlay" id="bibOverlay" aria-hidden="true"></div>
+
+  <div class="bib-shell">
+
+    <!-- =========================================================
+         SIDEBAR — navegación interna de la biblioteca (no es el
+         componente .header/.nav del sitio: ese se documenta como
+         muestra dentro de la sección 4, no se usa como chrome propio
+         de esta página).
+         ========================================================= -->
+    <aside class="bib-sidebar" id="bibSidebar" data-lenis-prevent>
+      <div class="bib-sidebar__brand">
+        <img src="assets/logocuspides.svg" alt="Cúspides">
+      </div>
+      <p class="bib-sidebar__tag">Biblioteca UI</p>
+      <nav class="bib-sidebar__list" aria-label="Índice de la biblioteca">
+        <a href="#colores"><span>01</span> Colores</a>
+        <a href="#tipografias"><span>02</span> Tipografías</a>
+        <a href="#botones"><span>03</span> Botones</a>
+        <a href="#cards"><span>06</span> Cards</a>
+        <a href="#animados"><span>08</span> Elementos animados</a>
+        <a href="#miscelanea"><span>09</span> Misceláneas</a>
+        <a href="#iconografia"><span>10</span> Iconografía</a>
+        <a href="#imagen"><span>11</span> Tratamiento de imagen</a>
+        <a href="#espaciado"><span>12</span> Espaciado</a>
+      </nav>
+    </aside>
+
+    <main class="bib-main">
+
+      <div class="bib-intro">
+        <p class="bib-intro__eyebrow">[ DESIGN SYSTEM ]</p>
+        <h1 class="bib-intro__title">Biblioteca UI de Cúspides</h1>
+        <p class="bib-intro__lead">
+          Catálogo visual de los componentes ya construidos en <code class="bib-code">index.html</code>
+          y <code class="bib-code">detalle.html</code>. Cada muestra de esta página reutiliza las
+          mismas clases, variables (<code class="bib-code">--u</code>, <code class="bib-code">--color-*</code>,
+          <code class="bib-code">--font-*</code>) y hojas de estilo del sitio (<code class="bib-code">common.css</code>,
+          <code class="bib-code">style.css</code>, <code class="bib-code">detalle.css</code>) — no define
+          componentes nuevos, solo los documenta. Es solo documentación visual: no forma parte de la
+          navegación pública del sitio.
+        </p>
+      </div>
+
+
+      <!-- =========================================================
+           01 — COLORES
+           ========================================================= -->
+      <section class="bib-section" id="colores">
+        <div class="bib-section__head">
+          <span class="bib-section__num">01 — Colores</span>
+          <h2 class="bib-section__title">Paleta</h2>
+          <p class="bib-section__desc">Variables definidas en <code class="bib-code">common.css</code>, <code class="bib-code">style.css</code> y <code class="bib-code">detalle.css</code>. Click sobre una muestra para copiar su hex.</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Paleta compartida (common.css)</h3>
+          <div class="bib-grid">
+            <div class="bib-swatch" data-hex="#F9F7F5">
+              <div class="bib-swatch__fill" style="background:#F9F7F5;border-bottom:1px solid var(--bib-border)"></div>
+              <div class="bib-swatch__meta">
+                <p class="bib-swatch__name">--color-bg</p>
+                <p class="bib-swatch__hex">#F9F7F5</p>
+                <p class="bib-swatch__role">Fondo base / crema</p>
+              </div>
+            </div>
+            <div class="bib-swatch" data-hex="#27221C">
+              <div class="bib-swatch__fill" style="background:#27221C"></div>
+              <div class="bib-swatch__meta">
+                <p class="bib-swatch__name">--color-dark</p>
+                <p class="bib-swatch__hex">#27221C</p>
+                <p class="bib-swatch__role">Texto principal / fondos oscuros</p>
+              </div>
+            </div>
+            <div class="bib-swatch" data-hex="#E74F26">
+              <div class="bib-swatch__fill" style="background:#E74F26"></div>
+              <div class="bib-swatch__meta">
+                <p class="bib-swatch__name">--color-accent</p>
+                <p class="bib-swatch__hex">#E74F26</p>
+                <p class="bib-swatch__role">Acento — kickers, CTAs, marcadores</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Variables propias de cada página (mismo nombre, valor distinto)</h3>
+          <div class="bib-grid">
+            <div class="bib-swatch" data-hex="#A19484">
+              <div class="bib-swatch__fill" style="background:#A19484"></div>
+              <div class="bib-swatch__meta">
+                <p class="bib-swatch__name">--color-muted (Home)</p>
+                <p class="bib-swatch__hex">#A19484</p>
+                <p class="bib-swatch__role">style.css — texto de transición "Nosotros"</p>
+              </div>
+            </div>
+            <div class="bib-swatch" data-hex="#ABABAB">
+              <div class="bib-swatch__fill" style="background:#ABABAB"></div>
+              <div class="bib-swatch__meta">
+                <p class="bib-swatch__name">--color-muted (Detalle)</p>
+                <p class="bib-swatch__hex">#ABABAB</p>
+                <p class="bib-swatch__role">detalle.css — respuestas del acordeón</p>
+              </div>
+            </div>
+            <div class="bib-swatch" data-hex="#8DAFC3">
+              <div class="bib-swatch__fill" style="background:#8DAFC3"></div>
+              <div class="bib-swatch__meta">
+                <p class="bib-swatch__name">--color-cyan</p>
+                <p class="bib-swatch__hex">#8DAFC3</p>
+                <p class="bib-swatch__role">style.css — cifras de "Datos" / conectores</p>
+              </div>
+            </div>
+            <div class="bib-swatch" data-hex="#D9D9D9">
+              <div class="bib-swatch__fill" style="background:#D9D9D9"></div>
+              <div class="bib-swatch__meta">
+                <p class="bib-swatch__name">--color-gray</p>
+                <p class="bib-swatch__hex">#D9D9D9</p>
+                <p class="bib-swatch__role">style.css — conectores de "Preparación"</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Colores secundarios (uso puntual, no son variables)</h3>
+          <div class="bib-grid">
+            <div class="bib-swatch" data-hex="#B0CEDF">
+              <div class="bib-swatch__fill" style="background:#B0CEDF"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Celeste kicker</p><p class="bib-swatch__hex">#B0CEDF</p><p class="bib-swatch__role">Kicker "Cursos" / .exp__arrow / footer__title</p></div>
+            </div>
+            <div class="bib-swatch" data-hex="#F16843">
+              <div class="bib-swatch__fill" style="background:#F16843"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Naranja hover</p><p class="bib-swatch__hex">#F16843</p><p class="bib-swatch__role">Hover de botones de acento</p></div>
+            </div>
+            <div class="bib-swatch" data-hex="#D8E5EC">
+              <div class="bib-swatch__fill" style="background:#D8E5EC"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Celeste card</p><p class="bib-swatch__hex">#D8E5EC</p><p class="bib-swatch__role">Cards laterales "Cursos" / crono-card 02</p></div>
+            </div>
+            <div class="bib-swatch" data-hex="#CADDE8">
+              <div class="bib-swatch__fill" style="background:#CADDE8"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Celeste sección</p><p class="bib-swatch__hex">#CADDE8</p><p class="bib-swatch__role">Fondo "Equipamiento"/"Preguntas" (detalle)</p></div>
+            </div>
+            <div class="bib-swatch" data-hex="#E85A3D">
+              <div class="bib-swatch__fill" style="background:#E85A3D"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Acento CTA (Home)</p><p class="bib-swatch__hex">#E85A3D</p><p class="bib-swatch__role">.cta-final__accent en index.html</p></div>
+            </div>
+            <div class="bib-swatch" data-hex="#7B7B7B">
+              <div class="bib-swatch__fill" style="background:#7B7B7B"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Gris texto</p><p class="bib-swatch__hex">#7B7B7B</p><p class="bib-swatch__role">Meta de cursos / sufijo "ARS"</p></div>
+            </div>
+            <div class="bib-swatch" data-hex="#B7B7B7">
+              <div class="bib-swatch__fill" style="background:#B7B7B7"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Gris footer</p><p class="bib-swatch__hex">#B7B7B7</p><p class="bib-swatch__role">footer__desc</p></div>
+            </div>
+            <div class="bib-swatch" data-hex="#35302B">
+              <div class="bib-swatch__fill" style="background:#35302B"></div>
+              <div class="bib-swatch__meta"><p class="bib-swatch__name">Línea footer</p><p class="bib-swatch__hex">#35302B</p><p class="bib-swatch__role">footer__line</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           02 — TIPOGRAFÍAS
+           ========================================================= -->
+      <section class="bib-section" id="tipografias">
+        <div class="bib-section__head">
+          <span class="bib-section__num">02 — Tipografías</span>
+          <h2 class="bib-section__title">Escala tipográfica</h2>
+          <p class="bib-section__desc"><code class="bib-code">--font-display</code> (Bricolage Grotesque) para títulos, <code class="bib-code">--font-text</code> (Fustat) para el resto. Los tamaños escalan con <code class="bib-code">--u</code>/<code class="bib-code">clamp()</code>, tal como en el sitio.</p>
+        </div>
+
+        <div class="bib-demo bib-demo--pad0" style="padding:8px 32px;">
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>Eyebrow</strong>
+              <p>.cursos__kicker</p>
+              <p>Bricolage Regular · clamp(14–20px)</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <p class="cursos__kicker" style="margin:0;color:#8FA9B8;">[ FORMACIÓN ]</p>
+            </div>
+          </div>
+
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>H1</strong>
+              <p>.hero__title</p>
+              <p>Bricolage Regular/Medium · hasta 125px</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <h1 class="hero__title" style="position:static;">
+                <span class="hero__title-line hero__title-line--1">SOÑAR NO ALCANZA,</span>
+                <span class="hero__title-line hero__title-line--2">PREPARARSE SÍ</span>
+              </h1>
+            </div>
+          </div>
+
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>H2</strong>
+              <p>.cursos__title</p>
+              <p>Bricolage Medium · clamp(38–70px)</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <div class="bib-demo bib-demo--dark" style="padding:24px;">
+                <h2 class="cursos__title">UNA FORMACIÓN<br>PARA CADA OBJETIVO</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>H3</strong>
+              <p>.card__title (Preparación)</p>
+              <p>Fustat SemiBold · clamp(28–40px)</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <h3 class="card__title" style="text-align:left;white-space:normal;">FORMACIÓN TÉCNICA</h3>
+            </div>
+          </div>
+
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>Texto de párrafo</strong>
+              <p>.prep__subtitle</p>
+              <p>Fustat Medium · clamp(16–25px)</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <p class="prep__subtitle" style="max-width:520px;">Llevamos a cabo un sistema progresivo de evaluación, entrenamiento y formación diseñado para cada objetivo.</p>
+            </div>
+          </div>
+
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>Texto pequeño</strong>
+              <p>.curso__meta</p>
+              <p>Fustat SemiBold · clamp(13–16px)</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <div class="bib-demo bib-demo--dark" style="padding:16px 24px;">
+                <p class="curso__meta" style="margin:0;">DURACIÓN: 3 meses <span class="curso__meta-sep">|</span> DIFICULTAD: Leve</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>Botones</strong>
+              <p>.cta__text / .curso__btn</p>
+              <p>Fustat SemiBold · 18px</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <button class="cta" type="button"><span class="cta__text">CONOCÉ MÁS</span></button>
+            </div>
+          </div>
+
+          <div class="bib-type-row">
+            <div class="bib-type-row__meta">
+              <strong>Glifo especial</strong>
+              <p>.testimonios__quote-close</p>
+              <p>Cabinet Grotesk 700 (solo el cierre de comillas)</p>
+            </div>
+            <div class="bib-type-row__sample">
+              <span style="font-family:'Cabinet Grotesk', var(--font-text);font-weight:700;font-size:32px;">”</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           03 — BOTONES
+           ========================================================= -->
+      <section class="bib-section" id="botones">
+        <div class="bib-section__head">
+          <span class="bib-section__num">03 — Botones</span>
+          <h2 class="bib-section__title">Variantes</h2>
+          <p class="bib-section__desc">Todas las variantes reutilizan el mismo componente base <code class="bib-code">.cta</code> o los botones de card/sección — mismos radios, mismo criterio de hover (scale + color). Pasá el mouse para ver el hover real del sitio.</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Botón principal — .cta</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <!-- Reutiliza 1:1 ".cta-final .cta" (ver style.css/detalle.css), no
+                 una copia suelta: ".is-in" va fijo en el markup (acá no corre
+                 initCta()/IntersectionObserver, que es lo que agrega esa clase
+                 en las páginas reales) para que el reveal de entrada arranque
+                 ya resuelto en vez de quedar en su estado inicial opacity:0. -->
+            <div class="cta-final is-in" style="position:static;height:auto;padding-top:0;background:transparent;">
+              <button class="cta" type="button">
+                <span class="cta__text">CONOCÉ MÁS</span>
+              </button>
+            </div>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Hover: se achica ligeramente (<code class="bib-code">scale(0.96)</code>) y se invierten los colores — fondo <code class="bib-code">#E74F26 → #F9F7F5</code>, texto <code class="bib-code">#F9F7F5 → #27221C</code>. Sin ícono de flecha. Reutilizado en el CTA final de index.html y detalle.html.</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Botón de nav — .nav__cta</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <!-- El único botón de nav real del sitio (index.html/detalle.html)
+                 combina SIEMPRE .nav__cta + .nav__cta--dark, dentro de un
+                 <ul class="nav__menu">: su hover está definido como
+                 ".nav__menu .nav__cta--dark:hover" (common.css), scoped a ese
+                 ancestro — sin el <ul>, el selector no matchea y el hover no
+                 corre (esto era lo que pasaba acá antes). -->
+            <ul class="nav__menu">
+              <li><a class="nav__cta nav__cta--dark" href="#" onclick="return false;">CONTACTO</a></li>
+            </ul>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Hover: fondo se oscurece a <code class="bib-code">#3A332A</code>. Mismo componente y comportamiento que "CONTACTO" en la nav real de ambas páginas.</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Botón de card — .curso__btn</h3>
+          <div class="bib-demo bib-demo--dark" style="max-width:320px;">
+            <a class="curso__btn" href="#" onclick="return false;">EXPLORAR CURSO</a>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Botón secundario claro — .certificaciones__btn / .resultados__btn</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <a class="certificaciones__btn" href="#" onclick="return false;">VER TODAS LAS CERTIFICACIONES</a>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Mismo estilo exacto que <code class="bib-code">.resultados__btn</code> ("VER MÁS RESULTADOS") — pill clara sobre fondo oscuro.</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Botón de curso (detalle) — .hero__btn</h3>
+          <div class="bib-demo bib-demo--flex">
+            <a class="hero__btn" href="#" onclick="return false;" style="position:static;">RESERVAR MI LUGAR</a>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Botones ícono</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <div class="exp__nav" style="display:flex;gap:12px;">
+              <button class="exp__arrow exp__arrow--prev" type="button" aria-label="Anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg>
+              </button>
+              <button class="exp__arrow exp__arrow--next" type="button" aria-label="Siguiente" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg>
+              </button>
+            </div>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;"><code class="bib-code">.exp__arrow</code>: normal, hover (fondo celeste sólido) y <code class="bib-code">:disabled</code> (opacidad .5, el botón derecho de este par).</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           06 — CARDS
+           ========================================================= -->
+      <section class="bib-section" id="cards">
+        <div class="bib-section__head">
+          <span class="bib-section__num">06 — Cards</span>
+          <h2 class="bib-section__title">Cards reutilizables</h2>
+          <p class="bib-section__desc">Las 4 familias de card del sitio: cursos (Home), miembro de equipo (Detalle — clickeable), tarjeta de proceso (Preparación) y card apilable (Cronograma, Detalle).</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Card de curso — .curso</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex" style="align-items:flex-start;">
+            <article class="curso" style="position:static;">
+              <div class="curso__media">
+                <img class="curso__img" src="assets/cardcursoalpinismo.png" alt="Alpinista ascendiendo una ladera nevada">
+              </div>
+              <div class="curso__body">
+                <h3 class="curso__name">[ FORMACIÓN TÉCNICA<br>EN ALPINISMO&nbsp;]</h3>
+                <p class="curso__desc">Aprendé las técnicas fundamentales de progresión, uso del equipo y seguridad en nieve y glaciar.</p>
+                <p class="curso__price"><span class="curso__price-amount">$450.000</span><span class="curso__price-suffix">ARS</span></p>
+                <p class="curso__meta">DURACIÓN: 3 meses <span class="curso__meta-sep">|</span> DIFICULTAD: Leve</p>
+                <a class="curso__btn" href="#" onclick="return false;">EXPLORAR CURSO</a>
+              </div>
+            </article>
+            <article class="curso curso--featured" style="position:static;">
+              <div class="curso__media">
+                <img class="curso__img" src="assets/cardexpedicioncurso.png" alt="Campamento de alta montaña sobre la nieve">
+                <span class="curso__badge">EL MÁS ELEGIDO</span>
+              </div>
+              <div class="curso__body">
+                <h3 class="curso__name">[ EXPEDICIONES DE<br>ALTA COMPLEJIDAD&nbsp;]</h3>
+                <p class="curso__desc">Desarrollá autonomía, planificación y criterio para afrontar las condiciones más exigentes.</p>
+                <p class="curso__price"><span class="curso__price-amount">$910.000</span><span class="curso__price-suffix">ARS</span></p>
+                <p class="curso__meta">DURACIÓN: 5 meses <span class="curso__meta-sep">|</span> DIFICULTAD: Media</p>
+                <a class="curso__btn" href="#" onclick="return false;">EXPLORAR CURSO</a>
+              </div>
+            </article>
+            <p class="bib-caption" style="color:#B7B7B7;width:100%;">.curso / .curso--featured (variante destacada, fondo claro) — reutilizadas en <code class="bib-code">#cursos</code> de index.html.</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Card de equipo — .miembro (clickeable)</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex" style="align-items:flex-start;">
+            <article class="miembro">
+              <img class="miembro__img" src="assets/cardequipo1.png" alt="Santiago Ferrer">
+              <div class="miembro__scrim" aria-hidden="true"></div>
+              <p class="miembro__label">[ SANTIAGO FERRER ]</p>
+              <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Santiago Ferrer"></button>
+              <div class="miembro__popup">
+                <div class="miembro__popup-inner">
+                  <p class="miembro__role">Director Técnico</p>
+                  <p class="miembro__desc">| Responsable de la formación en gestión del riesgo, navegación y toma de decisiones en terreno.</p>
+                </div>
+              </div>
+            </article>
+            <p class="bib-caption" style="color:#B7B7B7;">Click en el botón <code class="bib-code">+</code>: togglea <code class="bib-code">.is-open</code> (mismo mecanismo que <code class="bib-code">initEquipo()</code> en detalle.js). Reutilizada en <code class="bib-code">#equipo</code> de detalle.html.</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Card apilable — .crono-card (Cronograma)</h3>
+          <div class="bib-demo bib-demo--flex" style="justify-content:center;">
+            <div class="crono__stack crono__stack--static" style="max-width:420px;">
+              <article class="crono-card crono-card--01">
+                <span class="crono-card__number">[01]</span>
+                <h3 class="crono-card__title">Diseño de expediciones</h3>
+                <p class="crono-card__months">Meses 1-2</p>
+                <p class="crono-card__desc">Definí objetivos, analizá rutas e interpretá pronósticos climáticos.</p>
+              </article>
+              <article class="crono-card crono-card--02">
+                <span class="crono-card__number">[02]</span>
+                <h3 class="crono-card__title">Logísitica y operación</h3>
+                <p class="crono-card__months">Meses 3-4</p>
+                <p class="crono-card__desc">Organizá una expedición de varios días y coordiná al equipo.</p>
+              </article>
+            </div>
+            <p class="bib-caption" style="width:100%;">Usa el fallback nativo del componente (<code class="bib-code">.crono__stack--static</code>, ya definido en detalle.css para cuando GSAP no carga) en vez del pin animado — acá se muestran apiladas en flujo normal.</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           08 — ELEMENTOS ANIMADOS
+           ========================================================= -->
+      <section class="bib-section" id="animados">
+        <div class="bib-section__head">
+          <span class="bib-section__num">08 — Elementos animados</span>
+          <h2 class="bib-section__title">Componentes interactivos</h2>
+          <p class="bib-section__desc">Todos usan el mismo mecanismo que en el sitio real: toggle de clase <code class="bib-code">is-open</code>/<code class="bib-code">is-active</code> + transición CSS.</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Flechas circulares — .exp__arrow</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <button class="exp__arrow" type="button" aria-label="Ejemplo"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg></button>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Hover: fondo se llena de celeste. Reutilizada en Preparación (mobile), Algunos resultados y Testimonios.</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Círculos blancos tocables — .equip-item__dot</h3>
+          <div class="bib-demo bib-equip-demo" style="min-height:220px;" data-lenis-prevent>
+            <div class="equip__field" style="position:relative;top:0;left:0;transform:none;width:460px;height:170px;">
+              <div class="equip-item equip-item--piolet" style="left:0;top:0;width:90px;height:150px;">
+                <img class="equip-item__img" src="assets/piolet 1.png" alt="Piolet">
+                <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Piolet"></button>
+                <span class="equip-item__tag equip-item__tag--left">[ PIOLET ]</span>
+              </div>
+              <div class="equip-item equip-item--mosqueton" style="left:150px;top:0;width:90px;height:130px;">
+                <img class="equip-item__img" src="assets/mosqueton 1.png" alt="Mosquetón">
+                <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Mosquetón"></button>
+                <span class="equip-item__tag equip-item__tag--right">[ MOSQUETÓN ]</span>
+              </div>
+              <div class="equip-item equip-item--casco" style="left:300px;top:0;width:120px;height:140px;">
+                <img class="equip-item__img" src="assets/casco 1.png" alt="Casco">
+                <button class="equip-item__dot" type="button" aria-expanded="false" aria-label="Casco"></button>
+                <span class="equip-item__tag equip-item__tag--right">[ CASCO ]</span>
+              </div>
+            </div>
+          </div>
+          <p class="bib-caption" style="padding:0 4px;">Click en el círculo blanco: despliega la etiqueta con el nombre del ítem, de forma independiente entre sí. Mismo componente de <code class="bib-code">#equipamiento</code> en detalle.html (posiciones reescaladas solo para esta muestra chica).</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Indicadores naranjas — .cursos__dot / .equipo__dot</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex bib-dots-demo">
+            <div data-bib-dots><div class="cursos__dots"><span class="cursos__dot"></span><span class="cursos__dot"></span><span class="cursos__dot"></span></div></div>
+            <div data-bib-dots><div class="equipo__dots"><span class="equipo__dot"></span><span class="equipo__dot"></span><span class="equipo__dot"></span></div></div>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;width:100%;">En el sitio real solo se ven ≤768px y siguen el scroll del carrusel — acá se fuerzan visibles y se puede click para ver el estado <code class="bib-code">.is-active</code> (naranja, <code class="bib-code">var(--color-accent)</code>).</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Hovers reutilizables</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <div class="escuela__item" style="position:relative;">
+              <img class="escuela__icon" src="assets/iconoitem1.png" alt="">
+            </div>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">.escuela__item:hover → escala el ícono ×1.1 (misma curva "premium" <code class="bib-code">cubic-bezier(0.16,1,0.3,1)</code> que usan las cards de Cursos).</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Acordeón — .pregunta</h3>
+          <div class="bib-demo">
+            <div class="pregunta">
+              <button class="pregunta__header" type="button" aria-expanded="false">
+                <span class="pregunta__question">¿Necesito experiencia previa para ingresar?</span>
+                <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+              </button>
+              <div class="pregunta__answer-wrap">
+                <p class="pregunta__answer">Depende del programa. La evaluación inicial nos permite conocer tu nivel y determinar el recorrido más adecuado.</p>
+              </div>
+              <span class="pregunta__line" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p class="bib-caption" style="padding:0 4px;">Mismo componente en <code class="bib-code">#preguntas</code> de ambas páginas — togglea <code class="bib-code">is-open</code> y anima <code class="bib-code">max-height</code> según el alto real de la respuesta.</p>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           09 — MISCELÁNEAS SOBRE IMÁGENES
+           ========================================================= -->
+      <section class="bib-section" id="miscelanea">
+        <div class="bib-section__head">
+          <span class="bib-section__num">09 — Misceláneas sobre imágenes</span>
+          <h2 class="bib-section__title">Marcadores y overlays</h2>
+          <p class="bib-section__desc">Elementos gráficos que se apoyan sobre imágenes: el marcador de coordenadas con scramble, badges y scrims.</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Marcador de coordenadas — .grid-marker (con scramble)</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex" style="min-height:90px;">
+            <div class="grid-marker grid-marker--dot-first hero__marker" style="position:static;">
+              <span class="grid-marker__dot" aria-hidden="true"></span>
+              <span class="grid-marker__label" data-scramble>[ ALT. 6961 M ]</span>
+            </div>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Círculo naranja (<code class="bib-code">.grid-marker__dot</code>) + texto que se "descifra" al entrar en viewport — scrolleá esta tarjeta a la vista para verlo. Mismo componente del Hero ("[ ALT. 6961 M ]") y de Frase ("[ LAT. -32.6533° ]").</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Corchetes decorativos — .resultados__bracket</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex" style="min-height:90px;">
+            <span class="resultados__bracket resultados__bracket--l" aria-hidden="true"></span>
+            <span class="resultados__bracket resultados__bracket--r" aria-hidden="true"></span>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Miscelánea decorativa tipo corchete, usada a los costados de imágenes/números. Mismo componente <code class="bib-code">.resultados__bracket--l</code>/<code class="bib-code">--r</code>, sin imagen adentro.</p>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Etiqueta sobre imagen — .curso__badge</h3>
+          <div class="bib-demo" style="max-width:280px;">
+            <div class="curso__media" style="position:relative;aspect-ratio:16/9;">
+              <img class="curso__img" src="assets/cardexpedicioncurso.png" alt="Campamento de alta montaña">
+              <span class="curso__badge">EL MÁS ELEGIDO</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Overlay superior — .miembro__scrim</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <div style="position:relative;width:180px;height:240px;border-radius:15px;overflow:hidden;">
+              <img src="assets/cardequipo1.png" alt="" style="width:100%;height:100%;object-fit:cover;">
+              <div class="miembro__scrim" aria-hidden="true"></div>
+              <p style="position:absolute;top:14px;left:14px;margin:0;color:#F9F7F5;font-family:var(--font-display);font-size:13px;">[ NOMBRE ]</p>
+            </div>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Degradado negro→transparente que garantiza legibilidad del nombre sobre la foto, sin necesitar abrir la card.</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           10 — ICONOGRAFÍA
+           ========================================================= -->
+      <section class="bib-section" id="iconografia">
+        <div class="bib-section__head">
+          <span class="bib-section__num">10 — Iconografía</span>
+          <h2 class="bib-section__title">Íconos del sitio</h2>
+          <p class="bib-section__desc">Todos los PNG/SVG usados como ícono (no como foto/ilustración de fondo) en Home y Detalle.</p>
+        </div>
+
+        <div class="bib-grid">
+          <div class="bib-icon-tile"><img src="assets/logocuspides.svg" alt="Logo"><span>Logo (marca)</span></div>
+          <div class="bib-icon-tile"><img src="assets/instagram.png" alt="Instagram"><span>instagram.png</span></div>
+          <div class="bib-icon-tile"><img src="assets/tiktok.png" alt="TikTok"><span>tiktok.png</span></div>
+          <div class="bib-icon-tile"><img src="assets/facebook.png" alt="Facebook"><span>facebook.png</span></div>
+          <div class="bib-icon-tile"><img src="assets/iconoitem1.png" alt=""><span>Escuela — item 1</span></div>
+          <div class="bib-icon-tile"><img src="assets/iconoitem2.png" alt=""><span>Escuela — item 2</span></div>
+          <div class="bib-icon-tile"><img src="assets/iconoitem3.png" alt=""><span>Escuela — item 3</span></div>
+          <div class="bib-icon-tile"><img src="assets/iconoitemdetalle1.png" alt=""><span>Datos (detalle) — 1</span></div>
+          <div class="bib-icon-tile"><img src="assets/iconoitemdetalle2.png" alt=""><span>Datos (detalle) — 2</span></div>
+          <div class="bib-icon-tile"><img src="assets/iconoitemdetalle3.png" alt=""><span>Datos (detalle) — 3</span></div>
+          <div class="bib-icon-tile"><img src="assets/iconoitem4.png" alt=""><span>Datos (detalle) — 4</span></div>
+        </div>
+
+        <div class="bib-block" style="margin-top:36px;">
+          <h3 class="bib-block__title">Íconos de equipamiento — .equip-item__img</h3>
+          <div class="bib-grid">
+            <div class="bib-icon-tile"><img src="assets/piolet 1.png" alt="Piolet"><span>Piolet</span></div>
+            <div class="bib-icon-tile"><img src="assets/mosqueton 1.png" alt="Mosquetón"><span>Mosquetón</span></div>
+            <div class="bib-icon-tile"><img src="assets/arnes 1.png" alt="Arnés"><span>Arnés</span></div>
+            <div class="bib-icon-tile"><img src="assets/gafas 1.png" alt="Gafas"><span>Gafas</span></div>
+            <div class="bib-icon-tile"><img src="assets/cuerda 1.png" alt="Cuerda"><span>Cuerda</span></div>
+            <div class="bib-icon-tile"><img src="assets/crampones 1.png" alt="Crampones"><span>Crampones</span></div>
+            <div class="bib-icon-tile"><img src="assets/casco 1.png" alt="Casco"><span>Casco</span></div>
+          </div>
+        </div>
+
+        <div class="bib-block" style="margin-top:36px;">
+          <h3 class="bib-block__title">Íconos SVG inline (chevrons)</h3>
+          <div class="bib-demo bib-demo--dark bib-demo--flex">
+            <svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#F9F7F5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg>
+            <svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#F9F7F5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg>
+            <svg class="pregunta__arrow" viewBox="0 0 34 21" style="width:34px;stroke:#F9F7F5;" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+            <p class="bib-caption" style="margin:0;color:#B7B7B7;">Usados en <code class="bib-code">.exp__arrow</code> (prev/next) y <code class="bib-code">.pregunta__arrow</code> (acordeón).</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           11 — TRATAMIENTO DE IMAGEN
+           ========================================================= -->
+      <section class="bib-section" id="imagen">
+        <div class="bib-section__head">
+          <span class="bib-section__num">11 — Tratamiento de imagen</span>
+          <h2 class="bib-section__title">Texturas, overlays y degradados</h2>
+          <p class="bib-section__desc">
+            El proyecto no tiene una textura de "ruido"/grano fotográfico: la textura reutilizada en todo
+            el sitio es una <strong>grilla de líneas</strong> (<code class="bib-code">.grid-texture</code>),
+            no un noise filter. Se documenta tal cual existe en el código, sin inventar un tratamiento que
+            no está implementado.
+          </p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Textura de grilla — .grid-texture (opacidad 0.15)</h3>
+          <div class="bib-texture-box">
+            <div class="grid-texture" aria-hidden="true"></div>
+          </div>
+          <p class="bib-caption">Líneas de <code class="bib-code">rgba(39,34,28,0.15)</code> cada 90px, atenuadas hacia los bordes con un <code class="bib-code">mask-image</code> radial. Reutilizada como fondo de Nosotros, Datos, Preparación, Preguntas, Información y Equipamiento (detalle).</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Textura superior — .hero__grid</h3>
+          <div class="bib-texture-box bib-texture-box--dark">
+            <div class="hero__grid" aria-hidden="true" style="position:absolute;inset:0;"></div>
+          </div>
+          <p class="bib-caption">Grilla de 60×60px, generada por CSS (no es imagen), que se desvanece hacia el centro del Hero — funciona como capa superior fija que no participa del parallax.</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Overlay — .miembro__scrim</h3>
+          <div class="bib-texture-box bib-texture-box--dark" style="position:relative;">
+            <img src="assets/cardequipo1.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <div class="miembro__scrim" aria-hidden="true"></div>
+          </div>
+          <p class="bib-caption"><code class="bib-code">linear-gradient(to bottom, rgba(0,0,0,.55), transparent)</code> — garantiza contraste para el nombre sobre la foto.</p>
+        </div>
+
+        <div class="bib-block">
+          <h3 class="bib-block__title">Degradado — .hero__fade</h3>
+          <div class="bib-texture-box">
+            <div class="hero__fade" aria-hidden="true" style="position:absolute;height:100%;"></div>
+          </div>
+          <p class="bib-caption"><code class="bib-code">linear-gradient</code> de transparente a <code class="bib-code">--color-bg</code> — funde el Hero con la sección siguiente.</p>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           12 — ESPACIADO
+           ========================================================= -->
+      <section class="bib-section" id="espaciado">
+        <div class="bib-section__head">
+          <span class="bib-section__num">12 — Espaciado</span>
+          <h2 class="bib-section__title">Sistema de espaciado fluido</h2>
+          <p class="bib-section__desc">
+            Todo el espaciado del sitio se expresa como <code class="bib-code">calc(N * var(--u))</code>, donde
+            <code class="bib-code">--u</code> vale 1px a 1920px de ancho y se achica proporcionalmente por
+            debajo (piso 0.5px en Home, 0.4px en Detalle). Las barras siguientes usan valores reales tomados
+            del código, a la escala de <code class="bib-code">--u</code> vigente en esta página.
+          </p>
+        </div>
+
+        <div class="bib-demo">
+          <div class="bib-space-row"><span class="bib-space-row__label">8px — gap interno (bullet→etiqueta)</span><div class="bib-space-row__bar" style="width:calc(8*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">14px — .grid-marker gap</span><div class="bib-space-row__bar" style="width:calc(14*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">18px — .nosotros padding-bottom (mobile)</span><div class="bib-space-row__bar" style="width:calc(18*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">24px — .nav__menu padding (mobile)</span><div class="bib-space-row__bar" style="width:calc(24*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">32px — .curso__body padding lateral</span><div class="bib-space-row__bar" style="width:calc(32*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">40px — .nav__menu gap (desktop)</span><div class="bib-space-row__bar" style="width:calc(40*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">60px — .nav padding lateral (desktop)</span><div class="bib-space-row__bar" style="width:calc(60*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">90px — celda de .grid-texture</span><div class="bib-space-row__bar" style="width:calc(90*var(--u));"></div></div>
+          <div class="bib-space-row"><span class="bib-space-row__label">100px — .cursos padding (desktop)</span><div class="bib-space-row__bar" style="width:calc(100*var(--u));"></div></div>
+        </div>
+        <p class="bib-caption" style="padding:0 4px;">Redimensioná la ventana: las barras se achican junto con <code class="bib-code">--u</code>, igual que cualquier medida del sitio real.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Lenis: smooth scroll global (ver initLenis() en common.js). Versión
+       fijada, mismo criterio que GSAP en detalle.html. -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js"></script>
+  <script src="common.js"></script>
+  <script src="biblioteca.js"></script>
+</body>
+</html>

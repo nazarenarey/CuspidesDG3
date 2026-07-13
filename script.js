@@ -12,10 +12,12 @@
 (function () {
   'use strict';
 
-  // ¿Mobile? -> desactivamos los efectos pesados (los maneja el CSS)
-  const isMobile = window.matchMedia('(max-width: 720px)').matches;
-  // El hero tiene su propio breakpoint mobile (≤768px, ver styles.css)
-  const isHeroMobile = window.matchMedia('(max-width: 768px)').matches;
+  // ¿Mobile? -> desactivamos los efectos pesados (los maneja el CSS).
+  // Umbral alineado al esquema de style.css/common.css: MOBILE ≤768px
+  // inclusive (antes ≤767px — 768px pasó a ser mobile/hamburguesa) /
+  // DESKTOP puro ≥1025px, con fixes puntuales propios en 769-1024px que
+  // no dependen de este flag (ver initPrep()).
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Helper de clamp numérico
@@ -24,17 +26,38 @@
 
   /* ===================================================================
      1) PARALLAX DEL HERO
-     =================================================================== */
+     ---------------------------------------------------------------------
+     Antes había un `isHeroMobile` calculado UNA sola vez al cargar la
+     página, que servía para decidir si enganchar el scroll listener. El
+     problema: eso no sirve para un resize en vivo (ej. al arrastrar el
+     panel de dispositivo de las devtools) -si la página cargaba en
+     desktop, el listener quedaba "pegado" en modo desktop y le seguía
+     escribiendo transform inline a .hero__layer--back, .hero__layer--front
+     y .cta aunque el viewport ya hubiera cruzado a mobile (donde esos
+     elementos deben quedar fijos, controlados por CSS) -eso "rompía"
+     visualmente el fondo/CTA al achicar/agrandar-.
+     Por eso ahora se usa un MediaQueryList propio con 'change', que sí
+     dispara en cada cruce del breakpoint sin recargar la página. */
   function initParallax() {
-    if (isHeroMobile) return; // en mobile el hero va fijo, sin parallax (ver hero__img--*-mobile)
-
     const layers = Array.from(document.querySelectorAll('.hero [data-parallax]'));
     const hero = document.querySelector('.hero');
     if (!hero || layers.length === 0) return;
 
+    // Mismo umbral de mobile (768px inclusive) que isMobile.
+    const mqHeroMobile = window.matchMedia('(max-width: 768px)');
     let ticking = false;
 
     function update() {
+      // En mobile el hero va fijo (mismas imágenes que desktop,
+      // .hero__img--back/--front, pero posicionadas por CSS en un canvas
+      // propio): no tocar el transform, que en ese modo lo controla el CSS
+      // (position/left/top, ver style.css). De 768px hacia arriba usa el
+      // parallax normal de escritorio, sin ningún tratamiento intermedio.
+      if (mqHeroMobile.matches) {
+        ticking = false;
+        return;
+      }
+
       const scrollY = window.scrollY;
       const heroBottom = hero.offsetTop + hero.offsetHeight;
 
@@ -63,7 +86,37 @@
       }
     }
 
+    // Al cruzar el breakpoint en vivo: si se entra a mobile, limpia
+    // cualquier transform inline que haya quedado del modo desktop (para
+    // que el CSS -position:absolute/left/top- vuelva a mandar sin
+    // pelearse con un translate3d viejo); si se vuelve a desktop, recalcula
+    // ya mismo en vez de esperar al próximo scroll. No depende de leer
+    // e.matches: así sirve tanto para el 'change' del MediaQueryList como
+    // para 'resize' (se engancha a los dos porque, según el navegador,
+    // alguno de los dos puede no disparar en ciertos casos de resize).
+    function reconcileMode() {
+      if (mqHeroMobile.matches) {
+        layers.forEach((layer) => { layer.style.transform = ''; });
+      } else {
+        update();
+      }
+    }
+
+    let resizeTicking = false;
+    function onResize() {
+      if (!resizeTicking) {
+        window.requestAnimationFrame(() => { reconcileMode(); resizeTicking = false; });
+        resizeTicking = true;
+      }
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    if (typeof mqHeroMobile.addEventListener === 'function') {
+      mqHeroMobile.addEventListener('change', reconcileMode);
+    } else if (typeof mqHeroMobile.addListener === 'function') {
+      mqHeroMobile.addListener(reconcileMode); // Safari viejo
+    }
     update();
   }
 
@@ -123,81 +176,103 @@
 
 
   /* ===================================================================
-     DATOS — animación "scramble" de cada cifra (una sola vez, al entrar
-     en viewport). Usa rAF con timestamps (no setInterval): cada dígito
+     DATOS — animación "scramble" de cada cifra, REPETIBLE cada vez que
+     la sección entra en viewport (antes corría una sola vez con un flag
+     `played`). Usa rAF con timestamps (no setInterval): cada dígito
      parpadea con valores aleatorios y se va "fijando" de izquierda a
      derecha a medida que avanza el progreso (easeOutCubic), hasta
-     mostrar el valor final exacto.
+     mostrar el valor final exacto. Un token por elemento invalida el
+     loop de rAF anterior si la animación se reinicia antes de terminar
+     (reingreso rápido a la sección).
      =================================================================== */
   function initDatosCountUp() {
-    const section = document.querySelector('.datos');
     const nums = Array.from(document.querySelectorAll('.dato__num'));
-    if (!section || nums.length === 0) return;
+    if (nums.length === 0) return;
 
     const DURATION = 1500; // ms
     const SCRAMBLE_INTERVAL = 45; // ms entre refrescos de dígitos aleatorios
-    let played = false;
+    const tokens = new WeakMap();
 
     function randomDigit() {
       return String(Math.floor(Math.random() * 10));
     }
 
-    function animate() {
-      if (played) return;
-      played = true;
-
-      nums.forEach(function (el) {
-        const target = parseInt(el.dataset.target, 10) || 0;
-        const suffix = el.dataset.suffix || '';
-        const finalDigits = String(target);
-        const len = finalDigits.length;
-
-        if (reduceMotion) {
-          el.textContent = finalDigits + suffix;
-          return;
-        }
-
-        const chars = Array.from({ length: len }, randomDigit);
-        const start = performance.now();
-        let lastScramble = 0;
-
-        function step(now) {
-          const progress = clamp((now - start) / DURATION, 0, 1);
-          const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
-          const revealCount = Math.floor(eased * len);
-
-          if (now - lastScramble >= SCRAMBLE_INTERVAL) {
-            lastScramble = now;
-            for (let i = revealCount; i < len; i++) chars[i] = randomDigit();
-          }
-          for (let i = 0; i < revealCount; i++) chars[i] = finalDigits[i];
-
-          el.textContent = chars.join('') + suffix;
-
-          if (progress < 1) {
-            window.requestAnimationFrame(step);
-          } else {
-            el.textContent = finalDigits + suffix; // valor final exacto
-          }
-        }
-
-        window.requestAnimationFrame(step);
-      });
+    function setScrambled(el, len, suffix) {
+      el.textContent = Array.from({ length: len }, randomDigit).join('') + suffix;
     }
 
-    // Reveal por scroll (sin IntersectionObserver, ver .cta-final para el
-    // motivo): se chequea directamente en el evento, con red de seguridad.
-    function check() {
-      const rect = section.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.75 && rect.bottom > 0) {
-        animate();
-        window.removeEventListener('scroll', check);
+    function animate(el) {
+      const target = parseInt(el.dataset.target, 10) || 0;
+      const suffix = el.dataset.suffix || '';
+      const finalDigits = String(target);
+      const len = finalDigits.length;
+
+      const myToken = (tokens.get(el) || 0) + 1;
+      tokens.set(el, myToken);
+
+      // Red de seguridad ante fuentes sin tabular-nums (ver .dato__num en
+      // style.css): se ancla el ancho de la caja al valor FINAL antes de
+      // arrancar el scramble, así los dígitos random de ancho de glifo
+      // distinto no empujan a los .dato__bracket/.datos__divider vecinos.
+      el.textContent = finalDigits + suffix;
+      el.style.minWidth = el.getBoundingClientRect().width + 'px';
+      setScrambled(el, len, suffix);
+
+      const chars = Array.from({ length: len }, randomDigit);
+      const start = performance.now();
+      let lastScramble = 0;
+
+      function step(now) {
+        if (tokens.get(el) !== myToken) return; // se reinició/reseteó: abortar
+
+        const progress = clamp((now - start) / DURATION, 0, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+        const revealCount = Math.floor(eased * len);
+
+        if (now - lastScramble >= SCRAMBLE_INTERVAL) {
+          lastScramble = now;
+          for (let i = revealCount; i < len; i++) chars[i] = randomDigit();
+        }
+        for (let i = 0; i < revealCount; i++) chars[i] = finalDigits[i];
+
+        el.textContent = chars.join('') + suffix;
+
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          el.textContent = finalDigits + suffix; // valor final exacto
+        }
       }
+
+      window.requestAnimationFrame(step);
     }
 
-    window.addEventListener('scroll', check, { passive: true });
-    check();
-    setTimeout(animate, 4000);
+    // Al salir de la sección: invalida el loop en curso y vuelve al estado
+    // "scrambleado" (pre-animación), listo para reproducirse de nuevo.
+    function reset(el) {
+      tokens.set(el, (tokens.get(el) || 0) + 1);
+      const target = parseInt(el.dataset.target, 10) || 0;
+      setScrambled(el, String(target).length, el.dataset.suffix || '');
+    }
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      nums.forEach(function (el) {
+        el.textContent = (parseInt(el.dataset.target, 10) || 0) + (el.dataset.suffix || '');
+      });
+      return;
+    }
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animate(entry.target);
+        } else {
+          reset(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+
+    nums.forEach(function (el) { io.observe(el); });
   }
 
 
@@ -210,7 +285,10 @@
     const cards = Array.from(document.querySelectorAll('#prepCards .card'));
     if (!track || !cardsEl || cards.length === 0) return;
 
-    // En mobile pasa a scroll horizontal manual (CSS); no calculamos nada.
+    // En mobile pasa a scroll horizontal manual (CSS, ver .prep__sticky
+    // en style.css); no calculamos nada. De 768px hacia arriba corre el
+    // scroll-jacking con JS normal de escritorio (ya no existe un rango
+    // "tablet" intermedio con su propio tratamiento).
     if (isMobile) return;
 
     // Conectores animados entre cards (uno por cada transición)
@@ -308,6 +386,81 @@
 
 
   /* ===================================================================
+     PREPARACIÓN — flechas de navegación SOLO mobile (ver .prep__nav en
+     style.css, display:none fuera de max-width:599px). No reemplazan el
+     scroll táctil nativo con scroll-snap que ya usa .prep__sticky ahí
+     (ver el bloque mobile de initPrep() más arriba, que se desentiende
+     por completo del carrusel en ese rango) — solo lo CONTROLAN
+     además: cada click desplaza el scroll nativo a la card
+     anterior/siguiente vía scrollIntoView() (respeta el
+     scroll-snap-align:center que ya tiene .card), y un listener de
+     scroll mantiene sincronizado cuál es el "índice actual" para el
+     estado disabled de los bordes -mismo swipe de siempre, más un
+     control alternativo con flechas-.
+     Mismo componente que "Algunos resultados" (initExperiencias() más
+     abajo) y "Testimonios" (detalle.html): acá .exp__arrow:disabled se
+     reutiliza para los extremos de la lista (primer/último ítem) en
+     vez de "mientras dura una transición" -esta sección no tiene, es
+     scroll nativo sin animación propia que bloquear-, pero es la MISMA
+     regla CSS, sin crear ningún estado nuevo. */
+  function initPrepMobileNav() {
+    const sticky = document.querySelector('.prep__sticky');
+    const cards = Array.from(document.querySelectorAll('#prepCards .card'));
+    const prevBtn = document.getElementById('prepPrev');
+    const nextBtn = document.getElementById('prepNext');
+    if (!sticky || cards.length === 0 || !prevBtn || !nextBtn) return;
+
+    const N = cards.length;
+    let index = 0;
+    let ticking = false;
+
+    function updateDisabled() {
+      prevBtn.disabled = index <= 0;
+      nextBtn.disabled = index >= N - 1;
+    }
+
+    function go(dir) {
+      index = clamp(index + dir, 0, N - 1);
+      cards[index].scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        inline: 'center',
+        block: 'nearest'
+      });
+      updateDisabled();
+    }
+
+    // Sincroniza el índice con el swipe táctil (scroll nativo, sin
+    // tocarlo): la card cuyo centro queda más cerca del centro del
+    // contenedor visible es la "actual", igual criterio que usa el
+    // navegador para decidir dónde hace snap.
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        const stickyRect = sticky.getBoundingClientRect();
+        const center = stickyRect.left + stickyRect.width / 2;
+        let closest = 0;
+        let minDist = Infinity;
+        cards.forEach(function (card, i) {
+          const r = card.getBoundingClientRect();
+          const dist = Math.abs((r.left + r.width / 2) - center);
+          if (dist < minDist) { minDist = dist; closest = i; }
+        });
+        index = closest;
+        updateDisabled();
+        ticking = false;
+      });
+    }
+
+    prevBtn.addEventListener('click', function () { go(-1); });
+    nextBtn.addEventListener('click', function () { go(1); });
+    sticky.addEventListener('scroll', onScroll, { passive: true });
+
+    updateDisabled();
+  }
+
+
+  /* ===================================================================
      HEADER — transparente sobre el hero, crema sobre el resto
      =================================================================== */
   function initHeader() {
@@ -342,109 +495,173 @@
 
 
   /* ===================================================================
-     EXPERIENCIAS — carrusel manual con flechas (foto central se agranda)
+     ALGUNOS RESULTADOS — carrusel manual con flechas: 1 imagen visible a
+     la vez, con su texto de ubicación (imagen y texto cambian juntos).
+     Crossfade al cambiar de foto: fade-out (opacity 1->0, ~300ms, ver
+     transition en .resultados__img/.resultados__cap), recién ahí se
+     reemplaza src/alt/texto, y fade-in de vuelta. Las flechas quedan
+     deshabilitadas (.exp__arrow:disabled) mientras dura la transición
+     para que un click repetido no la interrumpa a mitad de camino.
      =================================================================== */
   function initExperiencias() {
-    const track = document.getElementById('expTrack');
-    const stage = track && track.querySelector('.exp__stage');
-    const items = Array.from(document.querySelectorAll('#expStrip .exp__item'));
-    if (!track || !stage || items.length === 0) return;
+    const img = document.getElementById('resultadosImg');
+    const cap = document.getElementById('resultadosCap');
+    if (!img || !cap) return;
 
-    const N = items.length;                 // 5 fotos en anillo (loop)
-    // Posición (px de diseño @1920) del centro de cada slot según |rel|
-    const SLOT = [0, 500.6, 804.6];          // centro, ±1, ±2
-    // Cuántos vecinos a cada lado quedan visibles: 1 en desktop (3 fotos
-    // en total), 0 en mobile (solo la foto activa, según la referencia).
-    const VISIBLE_REL = isMobile ? 0 : 1;
-    let center = -999;
+    const RESULTADOS = [
+      { src: 'assets/fotoaconcagua.png', alt: 'Cumbre del Cerro Aconcagua', cap: '| Cerro Aconcagua, Mendoza; 6,981m SNM' },
+      { src: 'assets/fotofitzroy.png',   alt: 'Monte Fitz Roy',             cap: '| Monte Fitz Roy, Santa Cruz; 3,405m SNM' },
+      { src: 'assets/fototupungato.png', alt: 'Volcán Tupungato',           cap: '| Volcán Tupungato, Mendoza; 6,570m SNM' },
+      { src: 'assets/fototorre.png',     alt: 'Cerro Torre',                cap: '| Cerro Torre, Santa Cruz; 3,128m SNM' },
+      { src: 'assets/fototronador.png',  alt: 'Cerro Tronador',             cap: '| Cerro Tronador, Río Negro; 3,491m SNM' }
+    ];
+    const N = RESULTADOS.length;
+    const FADE_MS = 300;
+    // Reveal del dato de coordenadas/altitud: MISMO mecanismo, palabra
+    // por palabra agrupada en líneas reales, que usan el testimonio Y
+    // el nombre+edad de "Testimonios" en detalle.html (buildLines() +
+    // revealLines() dentro de initTestimonios(), ver ese archivo) — acá
+    // portado tal cual (mismas constantes/mismo algoritmo), no la
+    // versión simplificada de un solo bloque de antes. Reemplaza al
+    // crossfade de opacity que .cap compartía antes con .img; la imagen
+    // sigue con SU propio fade (FADE_MS), sin tocar.
+    const STAGGER_MS = 80;   // igual que STAGGER_MS en detalle.js
+    const DURATION_MS = 600; // igual que DURATION_MS en detalle.js — debe coincidir con .resultados__cap-line-inner en style.css
+    let index = 0;
+    let animating = false;
 
-    // Mide el valor real de --u (no se puede leer el clamp() resuelto):
-    // un elemento de prueba con width: calc(1000 * var(--u)).
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;left:-9999px;top:0;height:0;width:calc(1000 * var(--u));';
-    let u = 1;
-    function measureU() {
-      document.body.appendChild(probe);
-      u = (probe.getBoundingClientRect().width / 1000) || 1;
-      probe.remove();
-    }
-    measureU();
-    // rel ∈ {-2,-1,0,1,2}: distancia circular al centro
-    function relOf(i, c) {
-      const d = ((i - c) % N + N) % N;
-      return d <= 2 ? d : d - N;
-    }
-    function place(it, rel, u) {
-      const x = SLOT[Math.abs(rel)] * (rel < 0 ? -1 : 1) * u;
-      it.style.transform = 'translate(-50%, -50%) translateX(' + x + 'px)';
-      it.classList.toggle('is-active', rel === 0);
-      it.style.zIndex = (rel === 0) ? 5 : (2 - Math.abs(rel));
-      // Solo se muestran la activa y (en desktop) sus vecinas inmediatas;
-      // el resto del anillo sigue existiendo para el loop, pero invisible.
-      const visible = Math.abs(rel) <= VISIBLE_REL;
-      it.style.opacity = visible ? '' : '0';
-      it.style.pointerEvents = visible ? '' : 'none';
-    }
-    function setCenter(c) {
-      if (c === center) return;
-      const old = center;
-      center = c;
-      items.forEach(function (it, i) {
-        const relNew = relOf(i, c);
-        const relOld = (old <= -999) ? relNew : relOf(i, old);
-        // La foto que "da la vuelta" (de un extremo al otro) salta sin
-        // transición, para que no cruce la pantalla. La visibilidad final
-        // la decide place() (oculta si sigue fuera del rango visible).
-        if (Math.abs(relNew - relOld) > 1) {
-          it.style.transition = 'none';
-          it.style.opacity = '0';
-          place(it, relNew, u);
-          void it.offsetWidth;             // reflow
-          it.style.transition = '';
-        } else {
-          it.style.transition = '';
-          place(it, relNew, u);
-        }
-      });
-    }
-    // Reposiciona sin animación (en resize cambia --u)
-    function relayout() {
-      measureU();
-      items.forEach(function (it, i) { it.style.transition = 'none'; place(it, relOf(i, center), u); });
-      void stage.offsetWidth;
-      items.forEach(function (it) { it.style.transition = ''; });
-    }
-
-    // Avance manual por las flechas: el centro recorre el anillo (loop)
-    function go(dir) {
-      setCenter(((center + dir) % N + N) % N);
-    }
     const prevBtn = document.getElementById('expPrev');
     const nextBtn = document.getElementById('expNext');
+
+    function setSwapped() {
+      const item = RESULTADOS[index];
+      img.src = item.src;
+      img.alt = item.alt;
+      cap.textContent = item.cap;
+    }
+
+    // Copia 1:1 de buildLines() (detalle.js, initTestimonios): separa el
+    // texto en palabras (<span> por palabra), las deja caer en flujo
+    // normal dentro de "container" para que el navegador las reparta en
+    // líneas reales, agrupa esos spans por su offsetTop (misma línea =
+    // mismo offsetTop) y reconstruye el contenido como una lista de
+    // líneas clippeadas (.resultados__cap-line > .resultados__cap-line-
+    // inner). Sin la lógica de comilla de cierre de los testimonios
+    // -este texto no la tiene-, el resto es idéntico.
+    function buildCapLines(container, text) {
+      container.textContent = '';
+      const words = text.split(' ');
+
+      const wordEls = words.map(function (word, i) {
+        const span = document.createElement('span');
+        span.textContent = word;
+        container.appendChild(span);
+        if (i < words.length - 1) container.appendChild(document.createTextNode(' '));
+        return span;
+      });
+
+      const lines = [];
+      let currentTop = null;
+      wordEls.forEach(function (span) {
+        const top = span.offsetTop;
+        if (currentTop === null || Math.abs(top - currentTop) > 1) {
+          lines.push([]);
+          currentTop = top;
+        }
+        lines[lines.length - 1].push(span);
+      });
+
+      container.textContent = '';
+      return lines.map(function (lineWords) {
+        const clip = document.createElement('span');
+        clip.className = 'resultados__cap-line';
+        const inner = document.createElement('span');
+        inner.className = 'resultados__cap-line-inner';
+        lineWords.forEach(function (span, i) {
+          inner.appendChild(span);
+          if (i < lineWords.length - 1) inner.appendChild(document.createTextNode(' '));
+        });
+        clip.appendChild(inner);
+        container.appendChild(clip);
+        return inner;
+      });
+    }
+
+    // Copia 1:1 de revealLines() (detalle.js): escalona cada línea por
+    // STAGGER_MS vía transition-delay, fuerza reflow para que el
+    // navegador registre el estado sin revelar antes de disparar la
+    // transición, y agrega ".is-revealed" en el próximo frame.
+    function revealCapLines(lineInners) {
+      lineInners.forEach(function (inner, i) {
+        inner.style.transitionDelay = (i * STAGGER_MS) + 'ms';
+      });
+      if (lineInners[0]) void lineInners[0].offsetHeight;
+      window.requestAnimationFrame(function () {
+        lineInners.forEach(function (inner) { inner.classList.add('is-revealed'); });
+      });
+    }
+
+    // Construye + revela, y devuelve cuánto tarda en terminar la línea
+    // más lenta -mismo cálculo que "quoteTotal"/"authorTotal" en
+    // render() (detalle.js)-, para saber cuánto mantener los botones
+    // deshabilitados.
+    function setCapAnimated(text) {
+      const lines = buildCapLines(cap, text);
+      revealCapLines(lines);
+      return (lines.length - 1) * STAGGER_MS + DURATION_MS;
+    }
+
+    function setButtonsDisabled(disabled) {
+      if (prevBtn) prevBtn.disabled = disabled;
+      if (nextBtn) nextBtn.disabled = disabled;
+    }
+
+    function go(dir) {
+      if (animating) return; // ignora clicks repetidos durante la transición
+      index = (index + dir + N) % N;
+
+      if (reduceMotion) {
+        setSwapped();
+        return;
+      }
+
+      animating = true;
+      setButtonsDisabled(true);
+
+      let swapped = false;
+      function onFadeOutEnd(e) {
+        if (e && e.propertyName !== 'opacity') return;
+        if (swapped) return;
+        swapped = true;
+        img.removeEventListener('transitionend', onFadeOutEnd);
+
+        const item = RESULTADOS[index];
+        img.src = item.src;
+        img.alt = item.alt;
+        const capTotalMs = setCapAnimated(item.cap);
+
+        // Fade-in de la imagen: fuerza reflow para que el navegador
+        // registre opacity:0 antes de volver a opacity:1, si no, no hay
+        // transición que animar.
+        void img.offsetWidth;
+        img.style.opacity = '1';
+
+        window.setTimeout(function () {
+          animating = false;
+          setButtonsDisabled(false);
+        }, Math.max(FADE_MS, capTotalMs));
+      }
+
+      img.addEventListener('transitionend', onFadeOutEnd);
+      // Red de seguridad: si transitionend no llega a dispararse (ej. el
+      // elemento no era visible), igual se completa el swap.
+      window.setTimeout(onFadeOutEnd, FADE_MS + 100);
+
+      img.style.opacity = '0';
+    }
+
     if (prevBtn) prevBtn.addEventListener('click', function () { go(-1); });
     if (nextBtn) nextBtn.addEventListener('click', function () { go(1); });
-
-    setCenter(0);                            // estado inicial = Aconcagua centrado
-    window.addEventListener('resize', relayout);
-  }
-
-
-  /* ===================================================================
-     EQUIPO — pop-up de credenciales (desliza desde abajo de la card)
-     =================================================================== */
-  function initEquipo() {
-    const cards = Array.from(document.querySelectorAll('.miembro'));
-    if (cards.length === 0) return;
-
-    cards.forEach(function (card) {
-      const btn = card.querySelector('.miembro__btn');
-      if (!btn) return;
-
-      btn.addEventListener('click', function () {
-        const isOpen = card.classList.toggle('is-open');
-        btn.setAttribute('aria-expanded', String(isOpen));
-      });
-    });
   }
 
 
@@ -485,7 +702,9 @@
 
 
   /* ===================================================================
-     FRASE — aparición sutil de la cita al entrar en viewport
+     FRASE — aparición sutil de la cita, REPETIBLE cada vez que la
+     sección entra/sale del viewport (antes quedaba fija con unobserve
+     tras la primera vez).
      =================================================================== */
   function initFrase() {
     const section = document.querySelector('.frase');
@@ -499,14 +718,206 @@
 
     const io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          section.classList.add('is-in');
-          io.unobserve(entry.target);       // una sola vez
-        }
+        section.classList.toggle('is-in', entry.isIntersecting);
       });
     }, { threshold: 0.35 });
 
     io.observe(section);
+  }
+
+
+  /* ===================================================================
+     CURSOS — reveal escalonado, REPETIBLE cada vez que la sección entra/
+     sale del viewport (mismo patrón que initFrase(): IntersectionObserver
+     puro + toggle de clase .is-in, sin timeout ciego). La card destacada
+     aparece primero, las laterales un instante después (el delay lo da
+     el CSS, ver .cursos__grid.is-in en style.css).
+     =================================================================== */
+  function initCursosReveal() {
+    const grid = document.querySelector('.cursos__grid');
+    if (!grid) return;
+
+    // Sin movimiento o sin IntersectionObserver: mostrar directo.
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      grid.classList.add('is-in');
+      return;
+    }
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        grid.classList.toggle('is-in', entry.isIntersecting);
+      });
+    }, { threshold: 0.3 });
+
+    io.observe(grid);
+  }
+
+
+  /* ===================================================================
+     CURSOS — puntitos indicadores del carrusel mobile (ver .cursos__dots
+     en index.html/style.css). Genera dinámicamente un <span
+     class="cursos__dot"> por cada .curso REAL que haya (no hardcodeado a
+     3), y togglea .is-active en el que corresponde a la card más
+     centrada del viewport visible del carrusel a medida que se
+     scrollea — throttleado con requestAnimationFrame, mismo patrón que
+     usan initParallax()/initNosotros()/initPrep() en este archivo. Solo
+     tiene efecto en mobile (el carrusel con scroll-snap solo existe
+     ahí); usa una MediaQueryList propia -mismo patrón que el
+     `mqHeroMobile` de initParallax()- para no quedar "pegado" a un modo
+     si el viewport cruza el breakpoint en vivo sin recargar.
+     =================================================================== */
+  function initCursosDots() {
+    const grid = document.querySelector('.cursos__grid');
+    const dotsWrap = document.getElementById('cursosDots');
+    const cards = Array.from(document.querySelectorAll('.cursos__grid .curso'));
+    if (!grid || !dotsWrap || cards.length === 0) return;
+
+    // Un punto por card real — el <div> arranca vacío en el HTML a propósito.
+    dotsWrap.innerHTML = '';
+    const dots = cards.map(function () {
+      const dot = document.createElement('span');
+      dot.className = 'cursos__dot';
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    const mqMobile = window.matchMedia('(max-width: 768px)');
+    let ticking = false;
+    let activeIndex = -1;
+
+    function setActive(index) {
+      if (index === activeIndex) return;
+      if (dots[activeIndex]) dots[activeIndex].classList.remove('is-active');
+      if (dots[index]) dots[index].classList.add('is-active');
+      activeIndex = index;
+    }
+
+    function update() {
+      ticking = false;
+      if (!mqMobile.matches) return;
+
+      // Card más centrada respecto del centro del VIEWPORT VISIBLE del
+      // carrusel (no del documento completo), por si .cursos__grid no
+      // ocupa el ancho entero de la ventana.
+      const gridRect = grid.getBoundingClientRect();
+      const gridCenter = gridRect.left + gridRect.width / 2;
+
+      let closestIndex = 0;
+      let closestDistance = Infinity;
+      cards.forEach(function (card, i) {
+        const rect = card.getBoundingClientRect();
+        const cardCenter = rect.left + rect.width / 2;
+        const distance = Math.abs(cardCenter - gridCenter);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = i;
+        }
+      });
+      setActive(closestIndex);
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(update);
+        ticking = true;
+      }
+    }
+
+    grid.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', update);
+    update(); // estado inicial: primera card activa al cargar (scrollLeft:0)
+  }
+
+
+  /* ===================================================================
+     CURSOS — altura de la card 3 ("Guía Profesional de Montaña") igualada
+     a la card 1 ("Formación Técnica en Alpinismo") por MEDICIÓN REAL del
+     DOM, no por un número fijo en CSS (mismo criterio que initCronograma()
+     en detalle.js: "medir el DOM real en vez de hardcodear una proporción").
+     Motivo: la única diferencia de alto entre ambas cards es cuántas
+     líneas ocupa su bajada (.curso__desc, sin cantidad de líneas forzada,
+     a diferencia del título) — y el texto de la card 1 cae justo en el
+     límite entre 2 y 3 líneas según el ancho/hinting exacto con el que
+     renderice el navegador, así que un min-height fijo en CSS (ensayado
+     antes) queda bien para UN estado puntual y se desincroniza apenas
+     card 1 cambia de línea. Midiendo en vivo, quedan siempre idénticas
+     sin importar cuántas líneas use la bajada de cada una. Solo aplica
+     en desktop/tablet (donde las 3 cards están en fila, una al lado de
+     la otra) — en mobile, .cursos__grid es un carrusel horizontal con
+     scroll-snap y cada card tiene su propio alto natural (flex:0 0 88vw;
+     height:auto en style.css), no hay fila que igualar.
+     =================================================================== */
+  function initCursosEqualHeight() {
+    const first = document.querySelector('.cursos__grid .curso:nth-child(1)');
+    const third = document.querySelector('.cursos__grid .curso:nth-child(3)');
+    if (!first || !third) return;
+
+    const mqMobile = window.matchMedia('(max-width: 768px)');
+
+    function sync() {
+      if (mqMobile.matches) {
+        // Carrusel mobile: cada card conserva su alto natural.
+        third.style.height = '';
+        return;
+      }
+      // Se resetea antes de medir: si quedó una altura forzada de una
+      // medición previa, no debe influir en la medición de la card 1
+      // (que de todos modos es independiente de la card 3, pero así la
+      // función queda correcta también si en el futuro se reusara para
+      // un par de cards que sí pudieran influirse entre sí).
+      third.style.height = '';
+      const targetHeight = first.getBoundingClientRect().height;
+      third.style.height = targetHeight + 'px';
+    }
+
+    sync();
+
+    // Los tamaños de fuente reales (Fustat) recién están garantizados
+    // después de document.fonts.ready -antes, el navegador mide con la
+    // fuente de fallback, que puede wrapear la bajada a otra cantidad de
+    // líneas- así que se vuelve a sincronizar apenas terminan de cargar,
+    // igual que hace preloader.js para el criterio de "página lista".
+    if (window.document && document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(sync);
+    }
+
+    // Recalcula ante cualquier cambio de ancho (debounced, mismo patrón
+    // que el resize de initCronograma() en detalle.js) y ante un cruce
+    // en vivo del breakpoint mobile (mismo motivo que mqHeroMobile en
+    // initParallax(): resize y el "change" del MediaQueryList no siempre
+    // disparan juntos de forma confiable en todos los navegadores).
+    let resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(sync, 200);
+    });
+    mqMobile.addEventListener('change', sync);
+  }
+
+
+  /* ===================================================================
+     ESCUELA DE GUÍAS — cascada de aparición de los 3 .escuela__item al
+     entrar en viewport, REPETIBLE (mismo patrón que initFrase()/
+     initCursosReveal(): IntersectionObserver + toggle de clase .is-in,
+     el delay incremental entre ítems lo da el CSS vía :nth-child, ver
+     .escuela__items.is-in en style.css).
+     =================================================================== */
+  function initEscuelaReveal() {
+    const items = document.querySelector('.escuela__items');
+    if (!items) return;
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      items.classList.add('is-in');
+      return;
+    }
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        items.classList.toggle('is-in', entry.isIntersecting);
+      });
+    }, { threshold: 0.3 });
+
+    io.observe(items);
   }
 
 
@@ -524,7 +935,12 @@
 
 
   /* ===================================================================
-     CTA FINAL — reveal sutil al entrar en viewport + scroll a "Cursos"
+     CTA FINAL — reveal sutil, REPETIBLE cada vez que la sección entra/
+     sale del viewport (mismo patrón que initFrase()/initCursosReveal();
+     se eliminó el setTimeout(reveal, 4000) ciego que había antes como
+     "red de seguridad" — con IntersectionObserver + check() inicial ya
+     no hace falta, y ese timer entraba en conflicto con poder repetir
+     la animación en cada reingreso) + scroll a "Cursos".
      =================================================================== */
   function initCtaFinal() {
     const section = document.querySelector('.cta-final');
@@ -538,31 +954,132 @@
       });
     }
 
-    if (reduceMotion) {
+    if (reduceMotion || !('IntersectionObserver' in window)) {
       section.classList.add('is-in');
       return;
     }
 
-    // Reveal por scroll: se chequea directamente en el evento (sin rAF), para
-    // no depender de que el navegador programe el frame — el botón es un CTA
-    // importante y no debe quedar invisible si el rAF no llega a dispararse.
-    function reveal() {
-      if (section.classList.contains('is-in')) return;
-      section.classList.add('is-in');
-      window.removeEventListener('scroll', check);
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        section.classList.toggle('is-in', entry.isIntersecting);
+      });
+    }, { threshold: 0.35 });
+
+    io.observe(section);
+  }
+
+
+  /* ===================================================================
+     GRID-MARKER SCRAMBLE — etiquetas de los marcadores de coordenadas/
+     altitud entre corchetes ([ 32°39′12″S ], [ ALT. 6961 M ], etc.) en
+     Hero/Nosotros/Preparación/Frase/Preguntas/Escuela. Adaptado de
+     initScrambleTags() en detalle.js: al entrar en viewport
+     (IntersectionObserver, mismo patrón que initFrase()/initCtaFinal()),
+     el texto final se revela caracter por caracter de izquierda a
+     derecha, mientras el resto todavía no revelado cicla por caracteres
+     al azar (efecto typewriter "glitcheado"). Los espacios nunca se
+     sortean (si no, el texto "tiembla" de ancho innecesariamente).
+     REPETIBLE: antes hacía io.unobserve() tras la primera vez, así que
+     solo se veía una vez por carga de página. Ahora, al salir de
+     viewport, el texto vuelve a su estado scrambleado (pre-animación) y
+     se re-scramblea por completo cada vez que se reingresa. Para poder
+     repetir la animación hace falta conocer el texto FINAL real incluso
+     después de haberlo scrambleado una vez (el textContent en pantalla
+     deja de ser el final apenas arranca el loop) — por eso se captura una
+     sola vez en un WeakMap al iniciar, junto con el ancho de la caja
+     anclado al texto final (mismo fix que .dato__num en
+     initDatosCountUp(), para que la fuente no-monoespaciada no empuje al
+     elemento vecino frame a frame). Un token por elemento invalida el
+     loop de rAF anterior si la animación se reinicia antes de terminar.
+     =================================================================== */
+  function initScrambleTags() {
+    const CHARS = '01[]{}#%&*-=/\\?<>';
+    const DURATION = 1800; // ms
+    const SCRAMBLE_INTERVAL = 70; // ms entre refrescos de caracteres aleatorios
+
+    const tags = Array.from(document.querySelectorAll('[data-scramble]'));
+    if (tags.length === 0) return;
+
+    function randomChar() {
+      return CHARS[Math.floor(Math.random() * CHARS.length)];
     }
 
-    function check() {
-      const rect = section.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.75 && rect.bottom > 0) reveal();
+    const finals = new WeakMap();
+    const tokens = new WeakMap();
+
+    tags.forEach(function (el) {
+      finals.set(el, el.textContent);
+      el.style.minWidth = el.getBoundingClientRect().width + 'px';
+    });
+
+    function setScrambled(el) {
+      const final = finals.get(el);
+      el.textContent = Array.from({ length: final.length }, function (_, i) {
+        return final[i] === ' ' ? ' ' : randomChar();
+      }).join('');
     }
 
-    window.addEventListener('scroll', check, { passive: true });
-    check(); // por si ya está visible al cargar
+    function scramble(el) {
+      const final = finals.get(el);
+      const len = final.length;
 
-    // Red de seguridad: si por algún motivo nunca se detecta el scroll hasta
-    // la sección, igual se revela a los pocos segundos (nunca queda oculta).
-    setTimeout(reveal, 4000);
+      const myToken = (tokens.get(el) || 0) + 1;
+      tokens.set(el, myToken);
+
+      const chars = Array.from({ length: len }, function (_, i) {
+        return final[i] === ' ' ? ' ' : randomChar();
+      });
+      let start = null;
+      let lastScramble = 0;
+
+      function step(ts) {
+        if (tokens.get(el) !== myToken) return; // se reinició/reseteó: abortar
+        if (start === null) start = ts;
+        const progress = Math.min((ts - start) / DURATION, 1);
+        const revealCount = Math.floor(progress * len);
+
+        if (ts - lastScramble >= SCRAMBLE_INTERVAL) {
+          lastScramble = ts;
+          for (let i = revealCount; i < len; i++) {
+            if (final[i] !== ' ') chars[i] = randomChar();
+          }
+        }
+        for (let i = 0; i < revealCount; i++) chars[i] = final[i];
+
+        el.textContent = chars.join('');
+
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          el.textContent = final; // valor final exacto, sin residuo de scramble
+        }
+      }
+
+      window.requestAnimationFrame(step);
+    }
+
+    // Al salir de viewport: invalida el loop en curso y vuelve al estado
+    // scrambleado, listo para reproducirse de nuevo la próxima vez que entre.
+    function reset(el) {
+      tokens.set(el, (tokens.get(el) || 0) + 1);
+      setScrambled(el);
+    }
+
+    // Sin movimiento o sin IntersectionObserver: dejar el texto final directo
+    // (ya está en el DOM tal cual, nunca se tocó).
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          scramble(entry.target);
+        } else {
+          reset(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+
+    tags.forEach(function (el) { io.observe(el); });
   }
 
 
@@ -571,12 +1088,17 @@
      =================================================================== */
   function init() {
     initParallax();
+    initScrambleTags();
     initNosotros();
     initDatosCountUp();
     initPrep();
+    initPrepMobileNav();
+    initCursosReveal();
+    initCursosDots();
+    initCursosEqualHeight();
     initExperiencias();
-    initEquipo();
     initPreguntas();
+    initEscuelaReveal();
     initFrase();
     initHeader();
     initCta();

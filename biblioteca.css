@@ -1,0 +1,527 @@
+/* =====================================================================
+   BIBLIOTECA UI — Cúspides
+   ---------------------------------------------------------------------
+   Este archivo NO define componentes nuevos del sitio: todos los
+   componentes mostrados (botones, cards, nav, carruseles, etc.) usan las
+   clases y variables ya existentes en common.css / style.css / detalle.css
+   (cargados ANTES que este archivo, ver biblioteca.html).
+
+   Lo único que vive acá es el ANDAMIAJE propio de esta página de
+   documentación (sidebar de navegación interna, grillas de muestras,
+   contenedores de demo, badges de código) — necesario porque la
+   biblioteca en sí no es una sección del sitio, y algunas pocas
+   correcciones puntuales para poder incrustar componentes que en su
+   contexto original dependen de position:fixed o de JS de scroll-jacking
+   que esta página no ejecuta. Cada excepción está comentada.
+   Reutiliza siempre --u, --color-*, --font-* de common.css/style.css/
+   detalle.css — nunca valores sueltos nuevos para color o tipografía.
+   ===================================================================== */
+
+:root {
+  --bib-sidebar-w: 272px;
+  --bib-border: rgba(39, 34, 28, 0.12);
+  --bib-border-soft: rgba(39, 34, 28, 0.08);
+}
+
+/* ---------------------------------------------------------------------
+   Excepción 1: .header vive como componente EMBEBIDO en esta página
+   (dentro de la sección "Navegación"), no como la barra fija real de la
+   biblioteca (que tiene su propio shell/sidebar, ver abajo). Sin este
+   override, position:fixed lo pegaría al viewport tapando todo.
+   --------------------------------------------------------------------- */
+.bib-demo .header { position: relative; inset: auto; }
+
+/* ---------------------------------------------------------------------
+   Excepción 3: los puntos indicadores (.cursos__dot/.equipo__dot) están
+   en `display:none` fuera de mobile (el JS de cada página los genera y
+   anima solo ≤768px). Para documentarlos como "elemento animado" sin
+   depender de recortar la ventana, se fuerza su visibilidad dentro del
+   contenedor de demo.
+   --------------------------------------------------------------------- */
+.bib-dots-demo .cursos__dots,
+.bib-dots-demo .equipo__dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+.bib-dots-demo .cursos__dot,
+.bib-dots-demo .equipo__dot { cursor: pointer; }
+
+/* ---------------------------------------------------------------------
+   Excepción 4: .equip__field/.equip-item son position:absolute pensados
+   para vivir dentro de `.equip` (una sección de 1920px de referencia).
+   Para incrustar una muestra chica en la biblioteca, se neutraliza el
+   posicionamiento absoluto del field (pasa a relative, centrado) sin
+   tocar el tamaño/posición interna de cada .equip-item, que sigue siendo
+   100% la regla original del componente.
+   --------------------------------------------------------------------- */
+.bib-equip-demo {
+  /* La muestra usa posiciones en px fijos (ver biblioteca.html) para
+     replicar la composición dispersa real del componente a escala
+     reducida — no se achican con el viewport. En vez de desbordar la
+     página en mobile, el propio contenedor de demo scrollea
+     horizontalmente (mismo criterio que ya usa el sitio para "Preparación"
+     y "Cursos" en mobile: scroll contenido en vez de recorte/overflow). */
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.bib-equip-demo .equip__field {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------------------
+   Excepción 5: `.cta` (botón del Hero) es position:absolute, anclado a
+   coordenadas propias del canvas de 1920px del hero (left:50%/top:786px
+   + translate). Fuera de ese contexto necesita volver a flujo normal
+   para poder mostrarse como muestra de botón; `.cta-final .cta` ya trae
+   su propio override a `position:static` (reutilizado tal cual donde
+   aplica), esta regla solo cubre la variante "suelta" del botón.
+   --------------------------------------------------------------------- */
+.bib-demo .cta { position: static; transform: none; }
+.bib-demo .hero__btn { position: static; }
+
+/* ---------------------------------------------------------------------
+   Excepción 6: `.curso` en mobile (`style.css`, `@media (max-width:599px)`)
+   pasa a `flex: 0 0 88vw; max-width: none` — pensado para vivir dentro de
+   `.cursos__grid`, que en ese mismo breakpoint se convierte en un carrusel
+   `overflow-x:auto` que ocupa el 100% del viewport (el 88vw se mide,
+   correctamente, contra ESE ancho). Acá la card vive dentro de
+   `.bib-demo--flex` (padding fijo, sin scroll propio, `flex-wrap:wrap`):
+   88vw se sigue midiendo contra el viewport completo, no contra el ancho
+   ya angostado por el padding del demo, así que la card se sale del
+   contenedor. Se acota solo dentro de la biblioteca, sin tocar `.curso`
+   real (que sigue funcionando igual en `index.html`).
+   --------------------------------------------------------------------- */
+@media (max-width: 599px) {
+  .bib-demo .curso {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: min(100%, 320px);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Excepción 7: mismo problema que la Excepción 6, con `.miembro`
+   (`detalle.css`, `@media (max-width:768px)`), pensado para vivir dentro
+   de `.equipo__grid` cuando ese carrusel también pasa a `overflow-x:auto`
+   a todo el ancho del viewport. Mismo fix, mismo criterio: acotado solo
+   acá, `.miembro` real de `#equipo` en detalle.html sigue sin tocarse.
+   --------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .bib-demo .miembro {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: min(100%, 300px);
+  }
+}
+
+
+/* =====================================================================
+   SHELL DE LA PÁGINA (sidebar + contenido)
+   ===================================================================== */
+html, body { overflow-x: clip; }
+
+.bib-shell {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.bib-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--bib-sidebar-w);
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--color-dark);
+  color: var(--color-bg);
+  padding: 32px 28px 40px;
+  z-index: 200;
+  transition: transform .3s ease;
+}
+.bib-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.bib-sidebar__brand img { width: 120px; height: auto; }
+.bib-sidebar__tag {
+  margin: 0 0 32px;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #9A9A9A;
+  text-transform: uppercase;
+}
+.bib-sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bib-sidebar__list a {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 14.5px;
+  color: #D9D9D9;
+  transition: background-color .2s ease, color .2s ease;
+}
+.bib-sidebar__list a span {
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--color-accent);
+  flex: 0 0 auto;
+}
+.bib-sidebar__list a:hover,
+.bib-sidebar__list a.is-active {
+  background: rgba(249, 247, 245, 0.08);
+  color: var(--color-bg);
+}
+.bib-sidebar__list a.is-active span { color: var(--color-accent); }
+
+.bib-topbar {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 150;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--color-dark);
+  color: var(--color-bg);
+}
+.bib-topbar__brand {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 16px;
+}
+.bib-menu-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.bib-menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: var(--color-bg);
+}
+
+.bib-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  background: rgba(39, 34, 28, 0.5);
+}
+
+.bib-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: var(--bib-sidebar-w);
+  max-width: calc(1400px + var(--bib-sidebar-w));
+}
+
+.bib-intro {
+  padding: 100px 64px 60px;
+  border-bottom: 1px solid var(--bib-border-soft);
+}
+.bib-intro__eyebrow {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(14px, 1.1vw, 18px);
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+}
+.bib-intro__title {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(34px, 4vw, 58px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--color-dark);
+}
+.bib-intro__lead {
+  margin: 0;
+  max-width: 720px;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.5;
+  color: #4A4A4A;
+}
+
+
+/* =====================================================================
+   SECCIONES DE CATÁLOGO
+   ===================================================================== */
+.bib-section {
+  padding: 72px 64px;
+  border-bottom: 1px solid var(--bib-border-soft);
+}
+.bib-section:last-of-type { border-bottom: none; }
+
+.bib-section__head { margin-bottom: 36px; max-width: 780px; }
+.bib-section__num {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+}
+.bib-section__title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(24px, 2.4vw, 34px);
+  letter-spacing: -0.01em;
+  color: var(--color-dark);
+}
+.bib-section__desc {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #767171;
+}
+
+.bib-block { margin-bottom: 44px; }
+.bib-block:last-child { margin-bottom: 0; }
+.bib-block__title {
+  margin: 0 0 18px;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #767171;
+}
+
+.bib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+.bib-grid--wide { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+.bib-demo {
+  position: relative;
+  padding: 36px;
+  border: 1px solid var(--bib-border);
+  border-radius: 14px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+.bib-demo--flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+.bib-demo--dark { background: var(--color-dark); color: var(--color-bg); }
+.bib-demo--tint { background: #CADDE8; }
+.bib-demo--pad0 { padding: 0; }
+.bib-demo--noborder { border: none; }
+
+/* "Full bleed": para incrustar componentes pensados para ocupar el 100%
+   del viewport (nav, footer, marquee) sin que el padding del layout de
+   la biblioteca los angoste. */
+.bib-bleed {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+}
+
+.bib-caption {
+  margin: 14px 0 0;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 13.5px;
+  color: #7B7B7B;
+}
+.bib-caption code,
+.bib-code {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(39, 34, 28, 0.06);
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--color-dark);
+}
+.bib-demo--dark .bib-code { background: rgba(249, 247, 245, 0.12); color: var(--color-bg); }
+
+/* ---------------------------------------------------------------------
+   Colores
+   --------------------------------------------------------------------- */
+.bib-swatch {
+  border: 1px solid var(--bib-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+.bib-swatch__fill { height: 84px; }
+.bib-swatch__meta { padding: 12px 14px; }
+.bib-swatch__name {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--color-dark);
+}
+.bib-swatch__hex {
+  margin: 2px 0 0;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 12.5px;
+  color: #7B7B7B;
+}
+.bib-swatch__role {
+  margin: 4px 0 0;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 11.5px;
+  color: #9A9A9A;
+}
+.bib-swatch.is-copied .bib-swatch__hex::after { content: ' \2713 copiado'; color: var(--color-accent); }
+
+/* ---------------------------------------------------------------------
+   Tipografías
+   --------------------------------------------------------------------- */
+.bib-type-row {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  padding: 22px 0;
+  border-top: 1px solid var(--bib-border-soft);
+}
+.bib-type-row:first-of-type { border-top: none; padding-top: 0; }
+.bib-type-row__meta { flex: 0 0 190px; }
+.bib-type-row__meta p {
+  margin: 3px 0 0;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 12.5px;
+  color: #9A9A9A;
+}
+.bib-type-row__sample { flex: 1 1 auto; min-width: 0; color: var(--color-dark); }
+
+/* ---------------------------------------------------------------------
+   Espaciado
+   --------------------------------------------------------------------- */
+.bib-space-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 0;
+}
+.bib-space-row__bar {
+  height: 14px;
+  background: var(--color-accent);
+  border-radius: 3px;
+}
+.bib-space-row__label {
+  flex: 0 0 220px;
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--color-dark);
+}
+
+/* ---------------------------------------------------------------------
+   Iconografía
+   --------------------------------------------------------------------- */
+.bib-icon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border: 1px solid var(--bib-border);
+  border-radius: 14px;
+  text-align: center;
+}
+.bib-icon-tile img { width: 44px; height: 44px; object-fit: contain; }
+.bib-icon-tile span {
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 12px;
+  color: #7B7B7B;
+}
+
+/* ---------------------------------------------------------------------
+   Miscelánea de imagen (texturas/overlays) — bloques de comparación
+   --------------------------------------------------------------------- */
+.bib-texture-box {
+  position: relative;
+  height: 160px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--bib-border);
+}
+.bib-texture-box--dark { background: var(--color-dark); }
+
+/* ---------------------------------------------------------------------
+   Responsive del propio shell de biblioteca
+   --------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .bib-topbar { display: flex; }
+  .bib-sidebar {
+    transform: translateX(-100%);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+  }
+  .bib-sidebar.is-open { transform: translateX(0); }
+  .bib-overlay.is-open { display: block; }
+  .bib-main { margin-left: 0; max-width: 100%; }
+  .bib-intro { padding: 32px 20px 40px; }
+  .bib-section { padding: 44px 20px; }
+  .bib-type-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .bib-type-row__meta { flex: 0 0 auto; }
+  /* Sin esto, al pasar `.bib-type-row` a columna (align-items:flex-start,
+     ya no stretch) `.bib-type-row__sample` deja de heredar el ancho de su
+     padre y pasa a shrink-to-fit: cualquier hijo con white-space:nowrap
+     (ej. `.curso__meta`, la muestra "Texto pequeño") arrastra a toda la
+     cadena de ancestros de ancho automático a su ancho de texto SIN
+     wrapear, que se sale del viewport. Con `width:100%` acá, el ancho
+     queda acotado al de la fila y `.curso__meta` (que ya trae su propio
+     `width:100%; overflow:hidden; text-overflow:ellipsis`) puede recortar
+     como corresponde en vez de desbordar. */
+  .bib-type-row__sample { width: 100%; }
+  .bib-space-row__label { flex: 0 0 140px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bib-sidebar { transition: none; }
+}

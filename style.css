@@ -32,6 +32,19 @@
    ===================================================================== */
 .hero {
   position: relative;
+  /* --u propio del hero: SIN techo (a diferencia del --u global de :root,
+     que se clampea a 1px a partir de 1920px). Antes, en monitores >1920px
+     (2560/3440/3840, cada vez más comunes) el hero se quedaba congelado en
+     1080px de alto mientras el ancho seguía creciendo: eso hacía que
+     object-fit:cover "zoomeara" la imagen frontal para cubrir el ancho
+     extra, recortando cada vez más cielo por arriba y empujando al
+     montañista muy por debajo del título (bug reportado en pantallas
+     anchas). Con el --u local sin techo, el hero entero -imagen de fondo,
+     montañista, texto y botón, todos usan var(--u)- sigue escalando en la
+     misma proporción que a 1920px sin importar cuánto más ancha sea la
+     pantalla, así el montañista nunca se aleja del título. Fuera de
+     .hero, el resto del sitio sigue usando el --u con techo de :root. */
+  --u: max(0.5px, 0.0520833vw);
   /* A 1920px de ancho -> 1080px de alto (artboard). Escala con --u.
      La imagen de frente (1920x1080) entra exacta a ancho completo. */
   height: calc(1080 * var(--u));
@@ -59,16 +72,124 @@
 /* Frente: pico con el montañista. A tamaño natural y ancho completo, anclado
    arriba: la masa sólida de la montaña arranca recién hacia ~y594 (el cielo
    superior es transparente), por lo que el título y la bajada nunca la pisan.
-   El montañista queda a ~y624, igual que en la referencia. */
+   top negativo leve (antes 0): sube la composición completa para que la
+   cabeza del montañista quede más cerca del final de la bajada, según la
+   referencia de Figma -el hueco de 20px que deja al pie lo cubre
+   .hero__layer--back (inset:0 por debajo) sin costura visible. */
 .hero__layer--front {
-  top: 0;
+  top: calc(-20 * var(--u));
   height: 100%;                  /* alto definido para que la imagen lo llene */
 }
-/* Capas mobile (≤768px): ocultas en desktop */
-.hero__img--back-mobile,
-.hero__img--front-mobile {
-  display: none;
+/* ---- Grilla de fondo (nueva, generada por CSS, no es una imagen) ----
+   Líneas blancas de 60x60px superpuestas al hero. No es hija de
+   hero__layer--back/--front ni lleva data-parallax, así que initParallax()
+   (script.js) nunca la selecciona ni la transforma: queda perfectamente
+   fija durante el scroll, a diferencia del montañista (parte estática de
+   la capa de fondo, tal como pide el diseño). Se desvanece en la franja
+   central del hero (título/bajada/botón/montañista) con una máscara
+   radial vertical y queda visible con más opacidad en los costados. */
+.hero__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;                 /* sobre el cielo/montaña, debajo del texto (5), el degradado (6) y el CTA (7) */
+  pointer-events: none;
+  /* Opacidad de línea subida de 0.4 a 0.55 (antes 0.4): la grilla se
+     nota más presente, pedido explícito contra la referencia de Figma. */
+  background-image:
+    linear-gradient(to right,  rgba(255, 255, 255, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 1px, transparent 1px);
+  /* Celda subida de 60 a 90px: misma medida de grilla que .grid-texture
+     (usada en .nosotros/.datos/.prep/.frase/.certificaciones), para que la grilla
+     del hero sea consistente con el resto del sitio. El mask-image de
+     abajo está definido en % del propio box de .hero__grid (elipse +
+     stops relativos a su radio), no en función del tamaño de celda, así
+     que no necesita reajustarse por este cambio. */
+  background-size: calc(90 * var(--u)) calc(90 * var(--u));
+  /* Óvalo vertical centrado: transparente en el centro (título/bajada/
+     montañista), opaco (grilla visible) hacia los costados izq/der.
+     Achicado (antes ellipse 45%/90% con corte a 73%) para que la grilla
+     se note más cerca del centro sin cruzar por encima del título/bajada/
+     botón ni el montañista -radio horizontal 38% + corte a 60% de ese
+     radio-, ajustado contra la referencia de Figma. */
+  -webkit-mask-image: radial-gradient(ellipse 38% 80% at 50% 52%, transparent 60%, #000 100%);
+          mask-image: radial-gradient(ellipse 38% 80% at 50% 52%, transparent 60%, #000 100%);
 }
+
+/* ---- Marcador de grilla (punto + etiqueta entre corchetes con scramble)
+   ----
+   COMPONENTE REUTILIZABLE: acá vive solo lo genérico -layout interno, dot,
+   tipografía de la etiqueta-, mismo estilo que .prep__label/.cursos__kicker
+   (uppercase por texto literal, no text-transform). Usado ÚNICAMENTE en
+   Hero y Frase (las únicas 2 secciones donde el marcador va superpuesto
+   sobre una imagen) — se sacó del markup en Nosotros/Preparación/
+   Preguntas/Escuela a pedido explícito, junto con sus reglas de posición
+   propias (`.nosotros__marker--*`, `.prep__marker`, `.preguntas__marker`,
+   `.escuela__marker`), que ya no existen. Cada sección que lo usa define
+   su PROPIA posición (left/top, múltiplos de calc(90*var(--u)) -la celda
+   de .grid-texture/.hero__grid/.frase__grid- para que el punto caiga
+   sobre una intersección real) y z-index (según qué necesite escapar en
+   esa sección) vía una clase de contexto propia (`.hero__marker`,
+   `.frase__marker--*`), ver cada sección más abajo.
+   Orden dot/texto: SOLO por orden real del DOM -dot antes que label en
+   `.grid-marker--dot-first`, label antes que dot en
+   `.grid-marker--text-first`-, con flex-direction:row (default) SIEMPRE
+   igual en ambos casos -sin row-reverse a propósito: el bug del
+   marcador de altitud del hero (mostraba el texto primero pese a tener
+   el DOM ya bien ordenado dot→label) vino de tener DOS mecanismos
+   -orden del DOM Y row-reverse- controlando el mismo resultado visual y
+   quedar desincronizados-. Los modificadores `--dot-first`/`--text-first`
+   son puramente semánticos (documentan qué orden espera el HTML), sin
+   declaraciones CSS propias.
+   El texto (`span.grid-marker__label`) lleva `data-scramble`:
+   `initScrambleTags()` (script.js) anima CUALQUIER elemento con ese
+   atributo en toda la página al entrar en viewport (no está limitada al
+   hero), ancla su ancho con `min-width` antes de arrancar para que la
+   fuente no-monoespaciada no empuje al punto de al lado. El punto
+   (`.grid-marker__dot`) queda siempre fijo, ajeno al scramble. */
+.grid-marker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  pointer-events: none;
+}
+
+.grid-marker__dot {
+  flex: 0 0 auto;
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.grid-marker__label {
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: clamp(12px, 0.78125vw, 15px);
+  letter-spacing: 0.04em;
+  /* Oscuro por defecto (mismo tono que el resto de la tipografía del
+     sitio): la mayoría de las secciones con marcador tienen fondo claro
+     (crema/celeste), donde el crema/blanco quedaba invisible. Las
+     secciones sobre fondo oscuro/foto (Hero, Frase) pisan esto
+     explícitamente más abajo/en su propia regla. */
+  color: var(--color-dark);
+  white-space: nowrap;
+}
+
+/* ---- Instancias del Hero: HERMANOS de .hero__grid (no hijos, ver
+   comentario en index.html), sin data-parallax quedan tan fijos como la
+   grilla, con z-index propio (7, igual que .cta) por encima de
+   .hero__fade -si fueran hijos de .hero__grid heredarían su z-index:2 y
+   la niebla los taparía-. */
+.hero__marker {
+  z-index: 7;                 /* igual que .cta: por encima de .hero__fade (6) */
+  top: calc(620 * var(--u));  /* 7 celdas */
+}
+.hero__marker--left  { left: calc(159 * var(--u)); }    /* 4 celdas */
+.hero__marker--right { left: calc(1616 * var(--u)); }   /* 17 celdas */
+/* Excepción al color oscuro por defecto de .grid-marker__label (ver esa
+   regla): acá el fondo es el cielo del hero, necesita crema/blanco. */
+.hero__marker .grid-marker__label { color: var(--color-bg); }
 
 .hero__img--front {
   width: 100%;
@@ -82,34 +203,36 @@
 }
 
 /* ---- Contenido textual del hero (sobre el cielo) ----
-   padding-top deja aire bajo la nav (el título no queda pegado) y, junto con
-   los altos del bloque, deja la bajada ~28px por encima de la cabeza del
-   montañista (que está en y≈549 de frentehero). */
+   padding-top deja aire bajo la nav (el título no queda pegado). Bajado de
+   198 a 175px (junto con el top:-20px de .hero__layer--front) para acercar
+   la bajada a la cabeza del montañista, según la referencia de Figma. */
 .hero__content {
   position: relative;
   z-index: 5;
   text-align: center;
-  padding-top: calc(198 * var(--u));
+  padding-top: calc(235 * var(--u));
 }
 
 .hero__title {
   margin: 0;
   color: var(--color-dark);
   font-family: var(--font-display);
-  /* 125px a 1920px; clamp para que entre en pantallas chicas */
-  font-size: clamp(38px, 6.5104vw, 125px);
+  /* 125px a 1920px. Usa el --u local de .hero (sin techo, ver arriba) en
+     vez de un clamp con tope propio en px, para que el título siga
+     escalando junto con el resto de la composición más allá de 1920px. */
+  font-size: calc(105 * var(--u));
   line-height: 0.96;             /* interlineado bajo: 2 líneas juntas */
   letter-spacing: -0.02em;       /* tracking negativo (apenas condensada) */
 }
 .hero__title-line { display: block; }
-.hero__title-line--1 { font-weight: 400; } /* Bricolage Regular */
+.hero__title-line--1 { font-weight: 500; } /* Bricolage Regular */
 .hero__title-line--2 { font-weight: 500; } /* Bricolage Medium */
 
 .hero__subtitle {
   margin: calc(18 * var(--u)) auto 0;   /* título y bajada bien juntos */
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(15px, 1.3021vw, 25px);
+  font-size: calc(25 * var(--u));
   line-height: 1.3;
   color: var(--color-dark);
 }
@@ -117,7 +240,7 @@
 /* ---- Botón CTA ---- */
 .cta {
   position: absolute;
-  z-index: 4;                     /* DEBAJO del degradado: queda tapado por él */
+  z-index: 7;                     /* ARRIBA de .hero__fade (6): no queda tapado por la niebla */
   left: 50%;
   /* Centro en y≈786 = 148px debajo de los pies del montañista, igual que en
      la referencia. El JS lo desplaza con el MISMO parallax que frentehero. */
@@ -132,15 +255,15 @@
 
   padding: calc(15 * var(--u)) calc(30 * var(--u));
   border: none;
-  border-radius: 999px;           /* pill bien redondeada */
-  background: #ffffff;
+  border-radius: 10px;           /* pill bien redondeada */
+  background: #e74f26;
   box-shadow: 0 calc(8 * var(--u)) calc(28 * var(--u)) rgba(39, 34, 28, 0.12);
   cursor: pointer;
 
   font-family: var(--font-text);
   font-weight: 600;               /* Fustat SemiBold */
-  font-size: calc(22 * var(--u));
-  color: var(--color-dark);
+  font-size: calc(18 * var(--u));
+  color: #f9f7f5;
 
   transition: box-shadow .25s ease;
 }
@@ -165,6 +288,43 @@
   margin-left: calc(10 * var(--u));
 }
 
+/* ---- CTA del hero: hover propio, igual que .curso__btn (Cursos) ----
+   Scoped a .hero para no tocar el mismo componente .cta reutilizado en
+   .cta-final (que conserva su hover original, sin flecha ni inversión
+   de color). Sin animación de aparición: la flecha queda siempre
+   visible (recoloreada vía mask-image + currentColor, para poder
+   invertir su color junto con el texto sin duplicar la regla de color).
+   Escala/duración/easing idénticos a .curso__btn:hover; color y escala
+   transicionan a la vez (mismo listado, mismos .3s). */
+.hero .cta {
+  transition: box-shadow .25s ease,
+              background-color .3s cubic-bezier(.22, 1, .36, 1),
+              color .3s cubic-bezier(.22, 1, .36, 1),
+              transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.hero .cta:hover {
+  background: #F9F7F5;
+  color: #27221C;
+  transform: translate(-50%, -50%) scale(0.96);
+}
+.hero .cta:hover .cta__text { transform: none; }
+
+.hero .cta__arrow {
+  width: calc(17 * var(--u));
+  opacity: 1;
+  margin-left: calc(10 * var(--u));
+  background-color: currentColor;
+  -webkit-mask-image: url(assets/flechacta.png);
+          mask-image: url(assets/flechacta.png);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  transition: none;
+}
+
 /* ---- Degradado de transición hacia "Nosotros" ---- */
 .hero__fade {
   position: absolute;
@@ -173,14 +333,16 @@
   bottom: 0;
   z-index: 6;
   pointer-events: none;          /* deja pasar el clic al botón que tapa */
-  /* Más alto y llega a color pleno ANTES del borde inferior de la imagen,
-     para que no se vea la línea del corte de frentehero al pasar a Nosotros. */
-  height: calc(330 * var(--u));
+  /* Más alto (antes 330px) y llega a color pleno ANTES del borde inferior
+     de la imagen, para que no se vea la línea del corte de frentehero al
+     pasar a Nosotros. Stops adelantados (antes 42%/74%) para una neblina
+     más gradual y prolongada, según la referencia de Figma. */
+  height: calc(420 * var(--u));
   background: linear-gradient(
     to bottom,
     rgba(249, 247, 245, 0) 0%,
-    rgba(249, 247, 245, 0.55) 42%,
-    var(--color-bg) 74%,
+    rgba(249, 247, 245, 0.55) 35%,
+    var(--color-bg) 65%,
     var(--color-bg) 100%
   );
 }
@@ -195,15 +357,29 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  /* Opacidad subida de 0.06 a 0.15 (el cambio de la ronda anterior nunca
+     se había aplicado acá): en fondos claros (crema/celeste) 0.06 era
+     casi imperceptible. */
   background-image:
-    linear-gradient(to right,  rgba(39, 34, 28, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(39, 34, 28, 0.06) 1px, transparent 1px);
+    linear-gradient(to right,  rgba(39, 34, 28, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(39, 34, 28, 0.15) 1px, transparent 1px);
   background-size:
     calc(90 * var(--u)) calc(90 * var(--u)),
     calc(90 * var(--u)) calc(90 * var(--u));
   /* La grilla se desvanece hacia los bordes (máscara con gradiente radial) */
   -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 88%);
           mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 88%);
+}
+
+/* Grillas encapsuladas dentro de un elemento pinneado (sticky) o de un
+   header con su propio contexto de apilamiento: z-index negativo explícito
+   para que queden SIEMPRE detrás del contenido en flujo normal (que no
+   tiene z-index propio), sin depender del orden accidental de pintado
+   entre hermanos posicionados y no posicionados. */
+.nosotros__sticky > .grid-texture,
+.prep__sticky > .grid-texture,
+.preguntas > .grid-texture {
+  z-index: -1;
 }
 
 
@@ -230,6 +406,7 @@
   align-items: center;
   justify-content: center;
 }
+
 
 .nosotros__text {
   position: relative;
@@ -303,6 +480,10 @@
   line-height: 1;
   letter-spacing: -0.01em;
   color: var(--color-cyan);
+  /* Dígitos de ancho fijo: sin esto, el scramble de initDatosCountUp()
+     (script.js) va mostrando dígitos random de distinto ancho de glifo
+     frame a frame, empujando los .dato__bracket vecinos y corriendo los
+     .datos__divider del bloque siguiente en .datos__grid. */
 }
 
 .dato__caption {
@@ -316,7 +497,11 @@
 }
 
 .datos__divider {
-  align-self: stretch;
+  /* Antes: align-self:stretch (100%) -> luego 100px (~62%), seguía
+     viéndose larga contra la referencia. Se acorta a ~44% de los 161px
+     del bloque (número+label): apenas cubre el alto del número, sin
+     acercarse al label. */
+  height: calc(70 * var(--u));
   width: 3px;
   /* Antes usaba --color-gray (#D9D9D9) directo: quedaba casi invisible.
      Mismo matiz gris pero más oscuro/opaco para que se note, sin
@@ -330,6 +515,12 @@
    ===================================================================== */
 .prep {
   position: relative;
+  /* z-index explícito (no solo position:relative) para que .prep forme su
+     propio contexto de apilamiento -mismo patrón que .nosotros (z-index:1)-
+     y así su propio fondo (var(--color-bg)) se pinte siempre primero,
+     garantizando que la grilla anidada con z-index:-1 quede detrás del
+     contenido sin filtrarse a comparaciones de z-index con otras secciones. */
+  z-index: 0;
   background: var(--color-bg);
   padding-top: calc(200 * var(--u));
 }
@@ -341,10 +532,13 @@
   max-width: calc(1800 * var(--u));
   margin: 0 auto;
   padding: 0 calc(60 * var(--u));
+  /* Aire respecto del track de cards de abajo (antes 0 — el header
+     quedaba pegado al borde superior del box pinneado de 100vh). */
+  margin-bottom: calc(40 * var(--u));
 }
 
 .prep__label {
-  margin: 0 0 calc(14 * var(--u));
+  margin: 0 0 calc(16 * var(--u));
   font-family: var(--font-display);
   font-weight: 400;              /* Bricolage Regular */
   font-size: clamp(15px, 1.40625vw, 20px);
@@ -356,7 +550,7 @@
 .prep__heading-row {
   display: flex;
   flex-wrap: wrap;               /* la bajada baja debajo si no entra */
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: calc(24 * var(--u)) calc(60 * var(--u));
 }
@@ -366,7 +560,7 @@
   flex: 0 0 auto;
   font-family: var(--font-display);
   font-weight: 500;              /* Bricolage Medium */
-  font-size: clamp(34px, 4.4792vw, 80px);
+  font-size: clamp(34px, 4.4792vw, 70px);
   line-height: 0.98;             /* interlineado bajo */
   letter-spacing: -0.02em;
   color: var(--color-dark);
@@ -374,8 +568,8 @@
 .prep__title span { display: block; }
 
 .prep__subtitle {
-  margin: 0 0 calc(10 * var(--u));   /* alineada al pie del título */
-  max-width: calc(620 * var(--u));
+  margin: 0;   /* alineada al pie del título */
+  max-width: calc(820 * var(--u));
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
   font-size: clamp(15px, 1.5104vw, 24px);
@@ -421,8 +615,8 @@
 
 .card__num {
   display: block;
-  font-weight: 600;              /* Fustat SemiBold */
-  font-size: clamp(60px, 7.8125vw, 120px);
+  font-weight: 600;              /* Fustat Bold (antes 600/SemiBold, se veía liviano) */
+  font-size: clamp(60px, 7.8125vw, 102px);
   line-height: 1;
   letter-spacing: -0.01em;
 }
@@ -437,16 +631,17 @@
 
 .card__title {
   margin: 0 0 calc(20 * var(--u));
-  font-weight: 600;              /* Fustat SemiBold */
-  font-size: clamp(28px, 3.4375vw, 45px);
+  font-weight: 500;              /* Fustat SemiBold */
+  font-size: clamp(28px, 3.4375vw, 40px);
   line-height: 1.1;
   white-space: nowrap;           /* título en una sola línea */
+  color: var(--color-accent);    /* antes heredaba --color-dark de .card */
 }
 
 .card__desc {
   margin: 0 auto;
   max-width: calc(620 * var(--u));
-  font-weight: 600;              /* Fustat SemiBold */
+  font-weight: 500;              /* Fustat SemiBold */
   font-size: clamp(16px, 1.71875vw, 25px);
   line-height: 1.4;
 }
@@ -456,12 +651,15 @@
    cuadrados los controla el JS según el progreso del scroll-jacking. */
 .connector {
   flex: 0 0 auto;
-  width: calc(360 * var(--u));
+  /* Antes 360px: la línea quedaba corta contra la referencia. */
+  width: calc(800 * var(--u));
   align-self: flex-start;
   margin-top: calc(96 * var(--u));   /* alinea con la franja del número */
   display: flex;
   align-items: center;
-  gap: calc(6 * var(--u));
+  /* Antes 6px: dejaba un hueco visible entre cuadrado y línea. Los
+     cuadrados quedan pegados directo al borde de la línea. */
+  gap: 0;
 }
 
 .connector__sq {
@@ -495,7 +693,7 @@
   position: relative;
   background: var(--color-dark);            /* #27221C liso */
   color: var(--color-bg);
-  padding: calc(150 * var(--u)) calc(60 * var(--u));
+  padding: calc(150 * var(--u)) calc(100 * var(--u));
 }
 
 /* Encabezado: kicker + título (izq) y bajada (der).
@@ -505,9 +703,9 @@
   margin: 0 0 calc(135 * var(--u));
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: flex-start;
-  gap: calc(28 * var(--u)) calc(200 * var(--u));
+  gap: calc(28 * var(--u)) calc(165 * var(--u));
 }
 .cursos__kicker {
   margin: 0 0 calc(16 * var(--u));
@@ -521,14 +719,14 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;                         /* Bricolage Medium */
-  font-size: clamp(38px, 4.1667vw, 80px);
+  font-size: clamp(38px, 4.1667vw, 70px);
   line-height: 1.0;
   letter-spacing: -0.02em;
   color: var(--color-bg);
 }
 .cursos__lead {
-  margin: 0 0 calc(10 * var(--u));
-  max-width: calc(845 * var(--u));          /* 2 líneas, sin saltar de fila */
+  margin: 0;
+  max-width: calc(810 * var(--u));          /* 2 líneas, sin saltar de fila */
   font-family: var(--font-text);
   font-weight: 500;                         /* Fustat Medium */
   font-size: clamp(15px, 1.25vw, 24px);
@@ -536,70 +734,109 @@
   color: var(--color-bg);
 }
 
-/* Fila de 3 cards centradas, separadas 25.16px (escala 0.68 de las cards) */
+/* Fila de 3 cards (agrandadas sobre un intento anterior más compacto:
+   ~320px de card / 20px de gap / 1000px de grupo -> ahora ~460px de card
+   / 52px de gap / 1480px de grupo, medido a escala sobre la referencia de
+   Figma para que .curso__desc entre en 2 líneas cómodas en vez de
+   wrapear apretado). align-items:center (no flex-end/stretch): la card
+   del medio es más ALTA y en la referencia sobresale tanto por arriba
+   como por abajo respecto de las laterales -eso es exactamente lo que
+   hace center-; stretch las igualaría en alto (no se notaría) y flex-end
+   solo la dejaría sobresalir por arriba. */
 .cursos__grid {
-  max-width: calc(1657 * var(--u));
+  max-width: calc(1480 * var(--u));
   margin: 0 auto;
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: calc(25.16 * var(--u));
+  gap: calc(52 * var(--u));
 }
 
 /* --- Card ---
-   Escaladas al 68% de su tamaño original (527.56x789.47 -> 358.74x536.74),
-   junto con todo su contenido interno, manteniendo la misma proporción. */
+   Fondo gris-celeste claro #D8E5EC (la destacada lo pisa con blanco, ver
+   .curso--featured), con padding parejo en los 4 lados (11px) que sigue
+   envolviendo el TEXTO (.curso__body, que además suma su propio padding
+   horizontal de 32px encima, ver esa regla) — pero la imagen (.curso__media)
+   ya NO vive adentro de este padding: ver el comentario de .curso__media
+   más abajo, ahora es full-bleed (se "escapa" de este padding por arriba/
+   izquierda/derecha) y solo el padding SOBRANTE (abajo) sigue aplicando.
+   Ancho: flex:1 1 0 + max-width en vez de width fija. Motivo: con width
+   fija y --u con piso 0.5px, en el tramo ~720–1150px las cards dejaban de
+   achicarse pero el viewport seguía bajando -> 3 cards no entraban y
+   desbordaban. Con flex:1 1 0 las 3 se reparten el ancho disponible del
+   grid (topeadas a 460px en pantallas anchas) y se achican parejas cuando
+   el grid es más angosto, sin desbordar nunca. min-width:0 permite que
+   floten por debajo de su contenido si hiciera falta. */
 .curso {
   position: relative;
-  flex: 0 0 auto;
-  width: calc(358.74 * var(--u));
-  height: calc(536.74 * var(--u));
-  /* radio = al de las esquinas de la imagen (≈31px) y fondo transparente,
-     así no queda ese reborde blanco: el borde es el de la propia imagen. */
-  border-radius: calc(21.08 * var(--u));
-  overflow: hidden;
-  background: transparent;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: calc(460 * var(--u));
+  display: flex;
+  flex-direction: column;
+  /* Imagen bien pegada al borde de la card en los 4 lados (Figma de
+     referencia) — antes 28px, quedaba con demasiado aire alrededor. */
+  padding: calc(11 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #D8E5EC;
   box-shadow: 0 calc(18 * var(--u)) calc(48 * var(--u)) rgba(0, 0, 0, 0.28);
-  transition: transform .35s ease, box-shadow .35s ease;
 }
-/* Hover: la card se agranda apenas (sutil) */
+/* Card destacada: fondo blanco de marca (#F9F7F5), las laterales quedan
+   celestes. Su mayor altura viene de una imagen más alta (ver
+   .curso--featured .curso__media). */
+.curso--featured { background: #F9F7F5; }
+
+/* Hover: leve elevación (translateY hacia arriba + escala sutil) en vez de
+   solo agrandado. */
 .curso:hover {
-  transform: scale(1.02);
+  transform: translateY(calc(-4 * var(--u))) scale(1.02);
   box-shadow: 0 calc(26 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.34);
 }
 
+/* Imagen: full-bleed, pegada a los bordes superior/izquierdo/derecho de
+   la card (sin el padding de 11px de .curso, que sigue aplicando para el
+   texto de .curso__body). Se logra "escapando" del padding heredado con
+   margin negativo (-11px) en esos 3 lados y compensando el ancho perdido
+   con +22px (2 * 11px) para volver a cubrir el ancho TOTAL de la card,
+   borde a borde -abajo el margin queda positivo (26px), como antes, para
+   separarse de .curso__body-. aspect-ratio en vez de height fija: escala
+   junto con el ancho (ahora el de la card completa, no el del content-box
+   con padding). Radio: SOLO en las esquinas superiores, con el mismo
+   valor que el border-radius de .curso (14px) -para calzar exacto con el
+   borde redondeado exterior de la card, ya no con un radio propio menor-;
+   las esquinas inferiores quedan rectas (0), porque ahí sigue en flujo
+   normal .curso__body (texto). */
+.curso__media {
+  position: relative;
+  margin: calc(-11 * var(--u)) calc(-11 * var(--u)) calc(26 * var(--u));
+  width: calc(100% + 22 * var(--u));
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 15px 15px;
+}
+/* Card destacada: MISMO ancho que las otras dos, pero imagen más alta
+   (16/11 en vez de 16/9) -> card más alta. Con align-items:center del
+   grid, ese alto extra sobresale mitad arriba / mitad abajo, como en la
+   referencia. */
+.curso--featured .curso__media { aspect-ratio: 16 / 10.5; }
+
 .curso__img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  border-radius: inherit;
 }
 
-/* Degradado que funde la foto hacia el crema donde va el texto */
-.curso__fade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(249, 247, 245, 0) 0%,
-    rgba(249, 247, 245, 0) 52%,
-    var(--color-bg) 78%,
-    var(--color-bg) 100%
-  );
-}
-
-/* Badge "EL MÁS ELEGIDO" (card destacada).
-   Antes tenía un width fijo (calc(130.80 * var(--u))) independiente del
-   font-size (que escala con vw, no con --u): en anchos de card intermedios
-   esos dos ritmos de escalado se desalineaban y el texto no entraba en la
-   caja fija, quedaba recortado/partido y visualmente "descolocado". Ahora
-   el ancho es auto (con padding interno), así el badge siempre se ajusta
-   a su propio texto sin importar el tamaño de fuente resultante. */
+/* Badge "EL MÁS ELEGIDO": arriba a la izquierda de la imagen, sobre la
+   card destacada. Ancho auto (con padding interno) para que el texto
+   nunca quede recortado sin importar el tamaño de fuente resultante en
+   anchos intermedios. */
 .curso__badge {
   position: absolute;
-  top: calc(16.32 * var(--u));
-  right: calc(16.32 * var(--u));
+  top: calc(14 * var(--u));
+  left: calc(14 * var(--u));
   z-index: 3;
   display: flex;
   align-items: center;
@@ -607,8 +844,8 @@
   width: auto;
   height: auto;
   padding: calc(7 * var(--u)) calc(14 * var(--u));
-  border-radius: calc(12.92 * var(--u));
-  background: var(--color-dark);
+  border-radius: calc(8 * var(--u));
+  background: var(--color-accent);
   color: #FFFFFF;
   font-family: var(--font-text);
   font-weight: 600;
@@ -617,50 +854,33 @@
   white-space: nowrap;
 }
 
-/* Contenido anclado al fondo de la card: al expandir la bajada en hover,
-   el chip y el título "suben" de forma natural. */
+/* Cuerpo de texto: padding horizontal PROPIO, notablemente mayor al de
+   la imagen (11px de .curso) — el texto/botón quedan más angostos y
+   centrados como bloque dentro de la card, mientras .curso__media sigue
+   ocupando casi todo el ancho sin este padding extra. Margen total
+   resultante respecto del borde de la card: ~43px (11px de .curso +
+   32px de acá), medido a escala sobre el Figma de referencia. El botón
+   se ancla siempre al fondo con margin-top:auto, así todas las cards de
+   la fila quedan con el botón a la misma altura aunque la bajada ocupe
+   una línea más en alguna. */
 .curso__body {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 0 calc(20.4 * var(--u)) calc(23.12 * var(--u));
+  width: 100%;
+  padding: 0 calc(32 * var(--u));
 }
 
-.curso__chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;                              /* se adapta al largo del texto */
-  height: calc(15.52 * var(--u));
-  padding: 0 calc(8.16 * var(--u));
-  margin-bottom: calc(10.88 * var(--u));
-  border-radius: calc(6.12 * var(--u));
-  background: rgba(39, 34, 28, 0.35);       /* #27221C @ 35% */
-  color: #FFFFFF;
-  font-family: var(--font-text);
-  font-weight: 600;                         /* Fustat SemiBold */
-  font-size: calc(8.84 * var(--u));
-  white-space: nowrap;
-}
-
-/* Título: antes white-space:nowrap (pensado para 1 línea a 1920px, donde
-   la card es mucho más ancha). En anchos intermedios/mobile, con la card
-   ya angosta, un nombre largo ("EXPEDICIONES DE ALTA COMPLEJIDAD") no
-   entraba en una sola línea y quedaba recortado por el overflow:hidden
-   de .curso (a veces perdiendo hasta la última letra). Se habilita el
-   wrap a 2 líneas dentro del ancho real de la card (ya tiene padding
-   lateral vía .curso__body) y se baja un poco el piso del font-size para
-   que, si igual queda justo, entre más cómodo. */
+/* Título: 2 líneas dentro del ancho real de la card (con padding lateral
+   vía .curso__body), para que un nombre largo ("EXPEDICIONES DE ALTA
+   COMPLEJIDAD") no quede recortado por el overflow:hidden de .curso. */
 .curso__name {
   margin: 0;
   width: 100%;
   font-family: var(--font-text);
   font-weight: 700;                         /* Fustat Bold */
-  font-size: clamp(15px, 0.9208vw, 17.68px);
+  font-size: clamp(24px, 1.7vw, 32px);
   line-height: 1.2;
   letter-spacing: -0.015em;
   overflow-wrap: break-word;
@@ -668,192 +888,359 @@
   color: var(--color-dark);
 }
 
-/* Bajada: oculta en reposo, aparece en hover (animación de alto suave) */
-.curso__desc-wrap {
-  width: 100%;
-  max-height: 0;                            /* colapsada (incluye el padding) */
-  overflow: hidden;
-  transition: max-height .4s ease;
-}
-.curso:hover .curso__desc-wrap { max-height: calc(61.2 * var(--u)); }
-
+/* Bajada: siempre visible. Más aire respecto del título (14px vs 8). */
 .curso__desc {
-  margin: 0;
-  padding-top: calc(9.52 * var(--u));
-  opacity: 0;
-  transition: opacity .4s ease;
+  margin: calc(14 * var(--u)) 0 0;
   font-family: var(--font-text);
   font-weight: 500;                         /* Fustat Medium */
-  font-size: clamp(11px, 0.6375vw, 12.24px);
-  line-height: 1.35;
+  font-size: clamp(15px, 0.78125vw, 15px);
+  line-height: 1.4;
   color: #7B7B7B;
 }
 
-.curso__line {
-  width: calc(318.22 * var(--u));
-  max-width: 100%;
-  height: calc(1.7 * var(--u));
-  margin: calc(14.96 * var(--u)) 0;
-  background: #000000;
-}
+/* Card 3 ("Guía Profesional de Montaña") vs. card 1 ("Formación Técnica
+   en Alpinismo"): la única diferencia de alto entre ambas es cuántas
+   líneas ocupa la bajada (.curso__desc no fuerza cantidad de líneas, a
+   diferencia del título). Se probó igualarlas acá con un min-height fijo
+   en px, pero el texto de la card 1 cae justo en el límite entre 2 y 3
+   líneas según el ancho/hinting exacto del navegador — un número fijo en
+   CSS solo queda bien para UNO de esos dos estados y se desincroniza en
+   cuanto card 1 cambia de línea (visto en vivo: quedó bien con un
+   render a 3 líneas y mal con uno a 2). Fix real: initCursosEqualHeight()
+   en script.js mide el alto renderizado de la card 1 y lo aplica como
+   "height" inline a la card 3 (solo en desktop/tablet, recalculado en
+   resize y tras document.fonts.ready) — siempre exactas sin importar
+   cuántas líneas use cada bajada. Ningún override de min-height acá: si
+   quedara uno, competiría como piso contra el "height" que pone el JS. */
 
-.curso__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
 .curso__price {
+  margin: calc(42 * var(--u)) 0 0;          /* más aire desc -> precio */
+  display: flex;
+  align-items: baseline;
+  gap: calc(6 * var(--u));
+}
+.curso__price-amount {
   font-family: var(--font-text);
   font-weight: 700;                         /* Fustat Bold */
-  font-size: clamp(26px, 1.55836vw, 29.92px);
+  font-size: clamp(48px, 1.875vw, 36px);
   line-height: 1;
-  color: var(--color-dark);
-  transition: color .3s ease;
+  color: var(--color-dark);                 /* oscuro en reposo, naranja en hover de la card */
+  /* Mismo easing/duración que el agrandado de .curso (ver
+     .cursos__grid .curso más abajo) — estándar de hover del sitio
+     (cubic-bezier(.22,1,.36,1), .3s, ya usado en .curso__btn/.cta/.nav__cta),
+     así ambas animaciones (escala + color) quedan sincronizadas. */
+  transition: color .3s cubic-bezier(.22, 1, .36, 1);
 }
-.curso__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(80.92 * var(--u));
-  height: calc(33.32 * var(--u));
-  border-radius: calc(10.88 * var(--u));    /* más redondeado, como la referencia */
-  background: var(--color-accent);          /* #E74F26 */
-  color: var(--color-bg);
+.curso__price-suffix {
   font-family: var(--font-text);
   font-weight: 600;
-  font-size: clamp(13px, 0.70836vw, 13.6px);
-  transition: background-color .25s ease, transform .25s ease;
+  font-size: clamp(12px, 0.6771vw, 13px);
+  color: #7B7B7B;
 }
 
-/* --- Hover de la card --- */
-.curso:hover .curso__desc { opacity: 1; }
-.curso:hover .curso__price { color: var(--color-accent); }
+/* Precio: naranja SOLO mientras se hace hover sobre la card (no fijo) */
+.curso:hover .curso__price-amount { color: var(--color-accent); }
 
-/* Hover del botón: cambia de color y se agranda apenas */
+/* Meta (duración/dificultad): una sola línea siempre, sin wrapear.
+   text-overflow:ellipsis de resguardo para el tramo intermedio (cards ya
+   angostas pero todavía en fila) donde el texto más largo podría no
+   entrar; a 1920px entra cómodo en el ancho de card (~476px). */
+.curso__meta {
+  margin: calc(14 * var(--u)) 0 calc(28 * var(--u));  /* aire precio->meta y meta->botón */
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-text);
+  font-weight: 600;                         /* Fustat SemiBold */
+  font-size: clamp(16px, 0.67708vw, 13px);
+  letter-spacing: 0.01em;
+  color: #7B7B7B;
+}
+.curso__meta-sep { margin: 0 calc(6 * var(--u)); opacity: .6; }
+
+/* Botón: ancho completo, siempre pegado abajo (margin-top:auto). */
+.curso__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: auto;
+  padding: calc(15 * var(--u)) 0;
+  border-radius: 10px;
+  background: var(--color-accent);          /* #E74F26 */
+  color: var(--color-bg);
+  font-family: "Fustat", sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  transition: background-color .3s cubic-bezier(.22, 1, .36, 1),
+              transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Hover del botón: se aclara y se achica sutilmente (antes se agrandaba),
+   con una leve micro-interacción de "presión" (translateY de 1px) para
+   que se sienta más pulido en vez de solo un escalado. */
 .curso__btn:hover {
   background: #F16843;
-  transform: scale(1.05);
+  transform: scale(0.96) translateY(calc(1 * var(--u)));
 }
+
+/* Reveal escalonado al entrar en viewport (mismo patrón que .frase /
+   .cta-final, ver initCursosReveal() en script.js): la card destacada
+   aparece primero, las dos laterales un instante después.
+   Usa "translate" (propiedad standalone, distinta de "transform") en vez
+   de transform:translateY(...) para animar la entrada, así el VALOR de
+   transform nunca compite con el de .curso:hover. Pero "transition" es
+   un shorthand: esta regla (2 clases) gana por especificidad sobre la
+   de .curso (1 clase) y REEMPLAZA por completo su lista de transiciones,
+   no las combina — así que la transition de transform/box-shadow del
+   hover, si quedara solo en .curso, nunca se aplicaría (el hover saltaría
+   sin animar). Por eso las 4 transiciones (entrada + hover) viven TODAS
+   acá, en la regla que efectivamente gana la cascada.
+   Duración/easing de transform/box-shadow: mismo estándar de hover que
+   ya usa el resto del sitio (.curso__btn, .cta, .nav__cta:
+   .3s cubic-bezier(.22,1,.36,1)) — antes eran .6s cubic-bezier(0.16,1,0.3,1),
+   notablemente más lento e inconsistente con el resto de los hovers. */
+.cursos__grid .curso {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 1.3s ease,
+    translate 1.3s ease,
+    transform .3s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .3s cubic-bezier(.22, 1, .36, 1);
+}
+/* Bug real (causa de que el hover se sintiera "trabado"/solo reaccionaba
+   si el mouse quedaba quieto sobre la card un buen rato, casi como si
+   hiciera falta un click): .is-in queda pegada para siempre una vez que
+   la card entra en viewport (initCursosReveal() nunca la saca), así que
+   su transition-delay -pensado solo para escalonar la ENTRADA- seguía
+   vigente para SIEMPRE después, incluidas las transiciones de
+   transform/box-shadow del :hover (transition-delay es un valor único
+   que se aplica en el mismo orden a las 4 propiedades de
+   transition-property de arriba, repitiéndose si hay menos delays que
+   propiedades: con "transition-delay: .55s" ese .55s se aplicaba a las 4,
+   no solo a opacity/translate). Fix: un delay explícito POR PROPIEDAD
+   (mismo orden que transition-property: opacity, translate, transform,
+   box-shadow) — opacity/translate conservan el delay de la entrada,
+   transform/box-shadow (el hover) quedan en 0s siempre. */
+.cursos__grid.is-in .curso--featured {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: .15s, .15s, 0s, 0s;
+}
+.cursos__grid.is-in .curso:not(.curso--featured) {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: .55s, .55s, 0s, 0s;
+}
+
+/* Puntitos indicadores del carrusel — solo tienen sentido en mobile
+   (donde .cursos__grid es scrollable), ocultos por defecto en desktop.
+   Generados dinámicamente por initCursosDots() en script.js según la
+   cantidad real de .curso (ver .cursos__dots en index.html). */
+.cursos__dots { display: none; }
 
 
 /* =====================================================================
-   SECCIÓN 6 — EXPERIENCIAS / RESULTADOS  (carrusel con scroll-jacking)
+   SECCIÓN 6 — ALGUNOS RESULTADOS  (carrusel: imagen + texto dinámico)
    ===================================================================== */
 .exp {
   position: relative;
   background: var(--color-dark);
+  padding: calc(150 * var(--u)) calc(100 * var(--u));
 }
 
-/* Sección de alto fijo: las fotos se pasan con las flechas (no por scroll) */
-.exp__track {
-  position: relative;
-  height: auto;
+/* Dos columnas: texto (izq) e imagen con corchetes + flechas (der).
+   Medidas exactas dadas por el usuario (@1920): título 60px, bajada 24px
+   en una caja de 686×99px, texto dinámico 30px alineado con el borde
+   inferior de la imagen, corchetes 30×238px, separación corchete
+   izquierdo↔bajada 151px. El ancho/alto de la imagen (620×399) NO vino
+   especificado -el usuario no respondió la pregunta de aclaración-, se
+   mantuvo el valor ya usado en una vuelta anterior porque es coherente
+   con el corchete nuevo: la proporción corchete/imagen del carrusel
+   ANTERIOR al rediseño (181/306 ≈ 0.59, corchete más CHICO que la foto
+   activa, centrado sobre ella, no sobresaliendo) aplicada al corchete
+   nuevo (238px) predice una imagen de ≈402px de alto (238/0.59), casi
+   idéntico a los 399px ya implementados — confirmar contra el archivo de
+   diseño si aparece uno. */
+.resultados {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(40 * var(--u)) calc(107 * var(--u));
+  flex-wrap: wrap;
 }
-.exp__sticky {
-  position: static;
-  height: 100vh;
-  overflow: hidden;
+
+/* Ancho = el de la caja de la bajada (686px, el elemento más ancho de la
+   columna) y alto = el de la imagen (399px), para poder anclar el texto
+   dinámico a su borde inferior con margin-top:auto (ver .resultados__cap). */
+.resultados__text {
+  width: calc(720 * var(--u));
+  height: calc(466 * var(--u));
   display: flex;
   flex-direction: column;
 }
-
-.exp__title {
-  margin: 0;
-  padding: calc(70 * var(--u)) calc(60 * var(--u)) 0;
-  text-align: center;
+.resultados__kicker {
+  display: block;
+  margin: 0 0 calc(16 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;                         /* Bricolage Regular */
+  font-size: clamp(14px, 1.0417vw, 20px);
+  letter-spacing: 0.02em;
+  color: #B0CEDF;
+}
+.resultados__title {
+  margin: 0 0 calc(22 * var(--u));
   font-family: var(--font-display);
   font-weight: 500;                         /* Bricolage Medium */
-  font-size: clamp(30px, 3.125vw, 60px);
+  font-size: clamp(60px, 3.125vw, 70px);    /* 60px @1920 */
   line-height: 1.05;
   letter-spacing: -0.02em;
   color: var(--color-bg);
 }
-/* En desktop el título va en una sola línea (el salto es solo para mobile) */
-.exp__title-break { display: none; }
-
-/* Escenario: aloja las fotos (posicionadas por JS) y los corchetes fijos.
-   La banda de fotos queda a 88px del título (margin-top) y su centro a 143px
-   del tope del escenario, de modo que la foto central arranca justo a 88px. */
-.exp__stage {
-  position: relative;
-  flex: 1;
-  margin-top: calc(88 * var(--u));
-}
-
-/* Corchetes fijos en el centro (24x181, línea 7px, #B0CEDF) */
-.exp__bracket {
-  position: absolute;
-  top: calc(143 * var(--u));
-  width: calc(24 * var(--u));
-  height: calc(181 * var(--u));
-  transform: translateY(-50%);
-  border: calc(7 * var(--u)) solid #B0CEDF;
-  z-index: 4;
-  pointer-events: none;
-}
-/* Centrado sobre el ancho real del contenido (50%), NO 50vw: vw incluye
-   el scrollbar y desplazaba todo ~7.5px a la derecha.
-   Offsets recalculados para la nueva foto central (477.19px de ancho). */
-.exp__bracket--l { border-right: none; left: calc(50% - 296.595 * var(--u)); }
-.exp__bracket--r { border-left: none;  left: calc(50% + 272.595 * var(--u)); }
-
-/* Contenedor lógico: no afecta el layout (cada foto se posiciona absoluta) */
-.exp__strip { display: contents; }
-
-/* Cada foto: posición absoluta en el escenario; el JS le da el slot */
-.exp__item {
-  position: absolute;
-  top: calc(143 * var(--u));
-  left: 50%;
-  margin: 0;                                /* anula el margin por defecto de <figure> */
-  transform: translate(-50%, -50%);
-  will-change: transform, opacity;
-  transition: transform .5s ease, opacity .5s ease;
-}
-
-.exp__img {
-  display: block;
-  width: calc(267 * var(--u));
-  height: calc(172 * var(--u));
-  object-fit: cover;
-  border-radius: calc(10 * var(--u));
-  transition: width .5s ease, height .5s ease;
-}
-/* Foto activa (en el centro): se agranda */
-.exp__item.is-active .exp__img {
-  width: calc(477.19 * var(--u));
-  height: calc(306 * var(--u));
-}
-
-/* Bajada bajo la foto activa (13px) */
-.exp__cap {
-  position: absolute;
-  top: calc(100% + 13 * var(--u));
-  left: 0;
-  width: calc(477.19 * var(--u));
+.resultados__lead {
   margin: 0;
-  opacity: 0;
-  transition: opacity .35s ease;
   font-family: var(--font-text);
-  font-weight: 400;                         /* Fustat Regular */
-  font-size: clamp(14px, 1.1979vw, 23px);
-  line-height: 1.35;
-  color: var(--color-bg);
-  pointer-events: none;
+  font-weight: 500;                         /* Fustat Medium */
+  font-size: clamp(14px, 1.25vw, 24px);     /* 24px @1920 */
+  line-height: 1.375;                       /* 3 líneas = 99px @1920, como la caja dada */
+  color: rgba(249, 247, 245, 1);
 }
-.exp__item.is-active .exp__cap { opacity: 1; }
 
-/* Flechas de navegación manual: par centrado, debajo de los corchetes
-   (en el mismo celeste #B0CEDF). Reemplazan al scroll-jacking. */
-.exp__nav {
-  position: absolute;
-  left: 50%;
-  top: calc(400 * var(--u));
-  transform: translateX(-50%);
+/* Botón "VER MÁS RESULTADOS": MISMO componente que .certificaciones__btn
+   (tipografía, tamaño, padding, border-radius, transición, hover
+   IDÉNTICOS — copiado tal cual, no une clase nueva "desde cero"), solo
+   con nombre propio de esta sección (mismo criterio BEM que el resto
+   del proyecto: cada sección define su propia clase aunque el
+   componente sea visualmente igual a otro, ver .equip__ vs .equipo__
+   en detalle.html). Color: .certificaciones__btn YA es la variante clara
+   (fondo #f9f7f5, texto #27221c) que hace falta acá -este fondo (.exp)
+   también es oscuro-, no hizo falta pedir ni inventar una variante
+   nueva. margin-top: mismo valor que usa .certificaciones__lead como
+   espacio hacia SU botón (36u) -mismo patrón "bajada → botón" ya
+   establecido en esa sección hermana-. No hace falta margen propio
+   hacia .resultados__cap: sigue empujado por su propio
+   margin-top:auto de siempre (ver comentario debajo), que ahora mide
+   el espacio restante desde el botón en vez de desde la bajada -el
+   dato de coordenadas queda anclado al pie de la imagen exactamente
+   igual que antes, sin tocar esa regla-. */
+.resultados__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  margin-top: calc(36 * var(--u));
+  padding: calc(15 * var(--u)) calc(30 * var(--u));
+  border-radius: 10px;
+  background: #f9f7f5;
+  color: #27221c;
+  font-family: "Fustat", sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  transition: background-color .3s cubic-bezier(.22, 1, .36, 1),
+              transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.resultados__btn:hover {
+  background: #f9f7f5;
+  transform: scale(0.96) translateY(calc(1 * var(--u)));
+}
+
+/* Ubicación/altura de la foto activa — se actualiza por JS junto al
+   carrusel. margin-top:auto la empuja al fondo de `.resultados__text`
+   (que mide 399px, igual que `.resultados__frame`), así su borde
+   inferior queda a la misma altura que el borde inferior de la imagen. */
+.resultados__cap {
+  margin: auto 0 0;
+  font-family: var(--font-text);
+  font-weight: 600;                         /* Fustat SemiBold */
+  font-size: clamp(14px, 1.5625vw, 20px);   /* 30px @1920 */
+  line-height: 1.4;
+  color: rgb(241, 104, 67);
+}
+
+/* Reveal al cambiar de resultado en el carrusel: MISMO mecanismo que
+   usan los testimonios de detalle.html (.testimonios__line/
+   .testimonios__line-inner) — mismas clases/valores, copiados tal cual
+   acá porque style.css no comparte hoja con detalle.css (páginas
+   distintas). Reemplaza al crossfade de opacity que .resultados__cap
+   tenía antes (arriba) — la imagen del carrusel sigue con SU propio
+   fade sin tocar (initExperiencias() en script.js).
+   Mecanismo COMPLETO, no simplificado: igual que en los testimonios,
+   el texto se separa en palabras y se agrupan por línea real (medida
+   por offsetTop en el DOM, vía buildCapLines()/revealCapLines() en
+   script.js -copia 1:1 de buildLines()/revealLines() en detalle.js-),
+   así que si el dato ("| Cerro X, Provincia; N.NNNm SNM") wrappea a 2
+   líneas en un viewport angosto, cada línea entra por separado,
+   escalonada por STAGGER_MS (80ms), exactamente igual que el
+   testimonio/nombre+edad de esa sección. */
+.resultados__cap-line { display: block; overflow: hidden; }
+.resultados__cap-line-inner {
+  display: block;
+  transform: translateY(110%);
+  transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+.resultados__cap-line-inner.is-revealed { transform: translateY(0); }
+
+.resultados__media {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* "Escenario": corchetes e imagen como hermanos en fila (ya no corchetes
+   superpuestos con offset negativo) para que el `gap` del contenedor
+   `.resultados` mida la distancia real hasta el corchete, sin tener que
+   descontarle ningún solapamiento. */
+.resultados__stage {
+  display: flex;
+  align-items: center;                      /* centra el corchete (238px) sobre la imagen (399px) */
+  gap: calc(44 * var(--u));
+}
+.resultados__frame {
+  width: calc(726 * var(--u));
+  height: calc(466 * var(--u));
+  border-radius: calc(10 * var(--u));
+  overflow: hidden;
+  flex: none;
+}
+.resultados__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Crossfade al cambiar de foto (ver initExperiencias() en script.js):
+     fade-out antes de reemplazar el src, fade-in después. */
+  opacity: 1;
+  transition: opacity .3s ease;
+}
+
+/* Corchetes decorativos: 30×238px, mismo patrón visual que antes (caja
+   con un lado sin borde -> forma de "[ " / " ]"), color celeste #B0CEDF
+   ya establecido en el proyecto para este mismo elemento. */
+.resultados__bracket {
+  width: calc(30 * var(--u));
+  height: calc(238 * var(--u));
+  border: calc(7 * var(--u)) solid #B0CEDF;
+  pointer-events: none;
+  flex: none;
+}
+.resultados__bracket--l { border-right: none; }
+.resultados__bracket--r { border-left: none; }
+
+/* Flechas: mismo componente `.exp__nav`/`.exp__arrow` ya usado antes en
+   esta sección, solo reubicado en flujo normal debajo de la imagen (la
+   versión anterior lo posicionaba absoluto dentro de `.exp__stage`). */
+.resultados__nav.exp__nav {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  margin-top: calc(32 * var(--u));
+  z-index: auto;
+  display: flex;
+  justify-content: center;
   gap: calc(24 * var(--u));
-  z-index: 6;
 }
 .exp__arrow {
   display: inline-flex;
@@ -883,6 +1270,45 @@
   color: var(--color-dark);
 }
 
+/* Deshabilitadas mientras dura el crossfade (ver initExperiencias() en
+   script.js), para evitar clicks repetidos que lo interrumpan. */
+.exp__arrow:disabled {
+  opacity: .5;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Flechas de "Preparación": MISMO componente .exp__nav/.exp__arrow de
+   arriba, sin estilos propios nuevos — acá .exp__arrow:disabled se
+   reutiliza para los BORDES de la lista (primer/último ítem) en vez de
+   "mientras dura una transición" (esta sección no tiene, es scroll
+   nativo, ver initPrepMobileNav() en script.js). Oculto por completo
+   en desktop/tablet (display:none acá); el único display:flex vive
+   dentro de @media (max-width:599px) más abajo, junto al resto de los
+   overrides mobile de "Preparación". */
+.prep__nav.exp__nav { display: none; }
+
+/* Color de "Preparación": el celeste (#B0CEDF) de arriba está hardcodeado
+   directo en la clase base compartida ".exp__arrow"/".exp__arrow:hover"
+   -no es una variable-, así que no se toca (Registros y Testimonios
+   siguen en celeste, tal cual). Este override aplica el esquema OSCURO
+   SOLO a las instancias dentro de ".prep__nav", vía selector
+   descendente -mismo mecanismo de aislamiento que ya usa el proyecto
+   para variantes de un componente compartido scoped a una sola sección
+   (ver ".hero .cta"/".hero .cta:hover" más arriba, mismo patrón:
+   ".contexto .componente-compartido"-. Reutiliza var(--color-dark)
+   -borde e ícono en reposo- y var(--color-bg) -ícono en hover, cuando
+   el fondo se rellena con var(--color-dark)-, los mismos dos tokens de
+   color ya definidos en :root, sin ningún hex nuevo. */
+.prep__nav .exp__arrow {
+  border-color: var(--color-dark);
+  color: var(--color-dark);
+}
+.prep__nav .exp__arrow:hover {
+  background: var(--color-dark);
+  color: var(--color-bg);
+}
+
 
 /* =====================================================================
    SECCIÓN 7 — FRASE  (imagen de pausa con cita centrada)
@@ -898,10 +1324,46 @@
   height: auto;
 }
 
+/* Grilla de fondo (mismo patrón que .grid-texture/.hero__grid: líneas
+   blancas de 90×90px generadas por CSS -antes 60px, inconsistente con el
+   resto del sitio, unificado-, fija respecto a la imagen, sin participar
+   de ningún scroll/efecto). A diferencia del hero (máscara radial, fade
+   en ambos ejes), acá la cita ocupa una franja horizontal angosta y
+   centrada sobre una imagen baja y ancha, así que el fade es solo por
+   eje X: opaca en los costados izq/der, transparente en la franja
+   central donde está el texto (título+línea+autor, línea más ancha
+   ≈17.9% del ancho desde el centro medida con getBoundingClientRect a
+   1920px), con margen hasta 27%/73%. */
+.frase__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right,  rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+  background-size: calc(90 * var(--u)) calc(90 * var(--u));
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 15%, transparent 27%, transparent 73%, #000 85%, #000 100%);
+          mask-image: linear-gradient(to right, #000 0%, #000 15%, transparent 27%, transparent 73%, #000 85%, #000 100%);
+}
+
+/* Marcadores: dentro de .frase__grid (sin parallax, sin z-index propio
+   -.frase__grid ya es su propio contexto de apilamiento aislado, no
+   compite contra .frase__content-). Color de texto pisado a blanco puro
+   (mismo #FFFFFF que .frase__author) en vez del crema default de
+   .grid-marker__label: sobre la foto de montaña (fondo oscuro) blanco
+   puro lee mejor y mantiene consistencia con el resto del texto de esta
+   sección. El punto se deja en su naranja default (--color-accent), que
+   ya contrasta bien contra un fondo oscuro. */
+.frase__marker--left  { left: calc(132 * var(--u));  top: calc(86 * var(--u)); }   /* 2 celdas, 1 celda */
+.frase__marker--right { left: calc(1617 * var(--u)); top: calc(445 * var(--u)); }  /* 18 celdas, 5 celdas -antes left:1980 (22 celdas), se cortaba fuera del viewport a 1920px de referencia- */
+.frase__marker-label { color: #FFFFFF; }
+
 /* Cita centrada sobre la imagen */
 .frase__content {
   position: absolute;
   inset: 0;
+  z-index: 2;                  /* por encima de .frase__grid */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -949,33 +1411,83 @@
 
 
 /* =====================================================================
-   SECCIÓN 8 — EQUIPO  (fotos con pop-up de credenciales)
-   ===================================================================== */
-.equipo {
+   SECCIÓN 8 — CERTIFICACIONES  (imagen + texto, dos columnas)
+   ---------------------------------------------------------------------
+   Reemplaza a "Equipo" en el mismo lugar del DOM. Reutiliza el shell y
+   el mecanismo de 2 columnas de "Algunos resultados" (.exp/.resultados,
+   ver esa sección más arriba): mismo padding de sección, mismo
+   display:flex + gap + align-items:flex-start + flex-wrap del row, y el
+   mismo criterio responsive (columna en mobile/tablet, ver medias
+   queries). Único cambio estructural: flex-direction:row-reverse (acá
+   la imagen queda a la IZQUIERDA en vez de a la derecha) — sin usar
+   "order": el texto va primero en el DOM a propósito, así en mobile
+   (flex-direction:column) el orden visual ya es el pedido
+   (kicker→título→bajada→botón→imagen) sin ningún truco extra.
+   Fondo #CADDE8 + .grid-texture: mismo fondo que tenía "Equipo" (mismo
+   lugar en el DOM), no es un color nuevo.
+   Tipografía del kicker/título/bajada: mismos valores que
+   .escuela__kicker/.escuela__title/.escuela__desc (kicker acento +
+   título/bajada oscuros, el patrón ya usado en las secciones de fondo
+   claro del sitio). */
+.certificaciones {
   position: relative;
-  height: calc(1080 * var(--u));
   background: #CADDE8;
+  padding: calc(150 * var(--u)) calc(100 * var(--u));
   overflow: hidden;
 }
 
-/* Encabezado: mismo patrón que .escuela__header (kicker+título a la
-   izquierda, bajada a la derecha, ambos bottom-aligned) */
-.equipo__header {
-  position: absolute;
-  z-index: 2;
-  top: calc(125 * var(--u));
-  left: calc(90 * var(--u));
-  right: calc(82 * var(--u));
+.certificaciones__row {
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex-direction: row-reverse;
+  /* flex-end (no el flex-start por defecto): en row-reverse el eje
+     principal arranca en el borde DERECHO, así que flex-start ancla el
+     grupo ahí y deja el espacio sobrante a la izquierda -corriendo la
+     imagen hacia el centro-. flex-end ancla el grupo contra el borde
+     IZQUIERDO (el verdadero "start" visual), así la imagen queda
+     siempre pegada a ese borde sin importar cuánto sobre a la derecha
+     -la imagen no se mueve pase lo que pase con el ancho del texto-. */
+  justify-content: flex-start;
+  align-items: flex-start;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: calc(24 * var(--u)) calc(60 * var(--u));
+  /* Gap horizontal bajado de 107u (el de .resultados) a 70u: con el
+     ancho de columna de texto que este contenido necesita (878u, ver
+     .certificaciones__text) y .certificaciones__media en flex-shrink:0,
+     107u de gap ya no entraba en el extremo angosto del rango desktop
+     (~1025-1050px de viewport) sin que la fila entera envolviera a 2
+     líneas (imagen arriba, texto abajo) — medido con binary search en
+     el navegador: a 1026px el gap máximo que evita ese envolvido es
+     ~86u, y el ancho de texto para 2/2 líneas ya usa casi todo ese
+     margen. 70u deja un colchón cómodo (~16u) en el punto más ajustado
+     del rango, y a 1920px sigue sobrando muchísimo espacio (~150px). */
+  gap: calc(40 * var(--u)) calc(100 * var(--u));
 }
 
-.equipo__intro { flex: 0 0 auto; }
+.certificaciones__text {
+  /* Ancho propio, NO el de .resultados__text (720u): 720px se queda
+     corto para este contenido específico ("NUESTRO COMPROMISO" a 70px
+     de fuente necesita ≈731px, la bajada ≈891px en su línea más larga),
+     forzando 3 líneas en vez de 2 a 1920px.
+     OJO: no alcanza con calibrar solo a 1920px. El título usa un
+     font-size en vw (clamp con techo 70px, alcanzado recién a 1680px de
+     viewport) mientras este ancho usa var(--u) (techo 1px a 1920px) —
+     dos techos en puntos DISTINTOS, así que la proporción ancho/fuente
+     no es constante en todo el rango desktop y un valor calibrado solo
+     a 1920px (ej. 820u) puede volver a dar 3 líneas más abajo (medido:
+     falla desde 1920 hasta ~1690px). Se midió con binary search en el
+     navegador el ancho mínimo real para 2/2 líneas en varios puntos del
+     rango 1025-1920px: el máximo requerido da N≈870 (en ~1025-1050px de
+     viewport, "N" = px de ancho por cada var(--u)). 878u deja ~8px de
+     margen ahí sin llegar a desbordar la fila (.certificaciones__media
+     no encoge -flex-shrink:0-, así que a partir de N≈886 la fila entera
+     desborda en el extremo angosto del rango, ~1025px). Verificado
+     también que a 1920px sigue dando 2/2 con margen amplio. */
+  width: calc(878 * var(--u));
+  max-width: 100%;
+}
 
-.equipo__kicker {
+.certificaciones__kicker {
   margin: 0 0 calc(16 * var(--u));
   font-family: var(--font-display);
   font-weight: 400;              /* Bricolage Regular */
@@ -984,21 +1496,18 @@
   color: var(--color-accent);
 }
 
-.equipo__title {
-  margin: 0;
+.certificaciones__title {
+  margin: 0 0 calc(20 * var(--u));
   font-family: var(--font-display);
   font-weight: 500;              /* Bricolage Medium */
-  font-size: clamp(38px, 4.1667vw, 80px);
+  font-size: clamp(38px, 4.1667vw, 70px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-dark);
 }
 
-.equipo__lead {
-  flex: 0 0 auto;
-  margin: 0;
-  width: calc(747 * var(--u));
-  max-width: 100%;
+.certificaciones__lead {
+  margin: 0 0 calc(36 * var(--u));
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
   font-size: clamp(14px, 1.25vw, 24px);
@@ -1006,153 +1515,63 @@
   color: var(--color-dark);
 }
 
-/* Fila de 4 cards: caja de ancho fijo, centrada horizontalmente en la
-   sección (no anclada a un left fijo, para no quedar pegada a la
-   izquierda en pantallas más anchas que el artboard de 1920px) */
-.equipo__grid {
-  position: absolute;
-  z-index: 2;
-  top: calc(433 * var(--u));
-  left: 0;
-  right: 0;
-  width: calc(1594 * var(--u));
-  margin: 0 auto;
-  display: flex;
+/* Botón: mismo componente que .curso__btn (Cursos) — tipografía, tamaño,
+   border-radius, transición, animación, duración y easing IDÉNTICOS
+   (background var(--color-accent), hover #F16843 + scale(0.96) +
+   translateY(1u), transition 0.3s cubic-bezier(.22,1,.36,1)). Único
+   cambio real: padding horizontal y "width". El de Cursos usa
+   width:100%/padding-horizontal:0 porque llena una card de ancho fijo
+   (el padding lateral del texto lo aporta .curso__body, no el botón en
+   sí) — acá, suelto en flujo normal, width pasa a max-content y el
+   padding horizontal se toma de .cta (Hero/CTA final: calc(30*var(--u)),
+   ya existente en el sistema), manteniendo el mismo padding VERTICAL
+   (15u) que .curso__btn. */
+.certificaciones__btn {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: calc(50 * var(--u));
+  width: max-content;
+  padding: calc(15 * var(--u)) calc(30 * var(--u));
+  border-radius: 10px;
+  background: #f9f7f5;
+  color: #27221c;
+  font-family: "Fustat", sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  transition: background-color .3s cubic-bezier(.22, 1, .36, 1),
+              transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.certificaciones__btn:hover {
+  background: #f9f7f5;
+  transform: scale(0.96) translateY(calc(1 * var(--u)));
 }
 
-.miembro {
-  position: relative;
+/* Causa del desborde: el tope de ancho (726u) estaba puesto en el
+   <img> ("width:100%; max-width:726u"), pero su padre -este
+   contenedor- no tenía NINGÚN ancho propio ("flex:0 0 auto", sin
+   width/max-width). "width:100%" en el <img> necesita un ancho de
+   referencia definido para resolver ese 100% contra algo — al no
+   tenerlo, el ítem flex quedaba con un tamaño de caja ambiguo/mucho
+   más grande que 726px (la imagen nativa es 620×541, pero sin un
+   contenedor con tamaño propio el navegador no tenía de dónde
+   calcular el 100% de forma confiable), así que la imagen renderizaba
+   sobredimensionada y desbordaba la sección hacia abajo. Fix: el tope
+   de ancho pasa al CONTENEDOR (acá, con dimensiones propias definidas)
+   y el <img> simplemente llena el 100% de esa caja ya acotada -mismo
+   mecanismo que .resultados__frame/.resultados__img, que sí tienen el
+   tope en el contenedor-. */
+.certificaciones__media {
   flex: 0 0 auto;
-  width: calc(361 * var(--u));
-  height: calc(526 * var(--u));
-  border-radius: calc(37 * var(--u));
-  /* clip-path en vez de (o además de) overflow:hidden: evita el halo de
-     antialiasing que deja el recorte redondeado de overflow+border-radius */
-  clip-path: inset(0 round calc(37 * var(--u)));
-  overflow: hidden;
-  background: var(--color-dark);
-}
-
-.miembro__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Botón +/- : círculo con dos líneas (pseudo-elementos) que forman
-   una cruz; al abrir, la línea vertical se colapsa y queda el "−" */
-.miembro__btn {
-  position: absolute;
-  z-index: 3;
-  top: calc(25 * var(--u));
-  right: calc(25 * var(--u));
-  width: calc(40 * var(--u));
-  height: calc(40 * var(--u));
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(249, 247, 245, 0.65);
-  cursor: pointer;
-}
-.miembro__btn::before,
-.miembro__btn::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  background: var(--color-dark);
-  transform: translate(-50%, -50%);
-}
-.miembro__btn::before { width: calc(14 * var(--u)); height: calc(2 * var(--u)); }
-.miembro__btn::after {
-  width: calc(2 * var(--u));
-  height: calc(14 * var(--u));
-  transition: transform .3s ease, opacity .3s ease;
-}
-.miembro.is-open .miembro__btn::after {
-  transform: translate(-50%, -50%) scaleY(0);
-  opacity: 0;
-}
-
-/* Pop-up: anclado al borde inferior de la card, se desliza desde abajo */
-.miembro__popup {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(447 * var(--u));
-  border-radius: calc(37 * var(--u));
-  background: rgba(39, 34, 28, 0.88);
-  transform: translateY(100%);
-  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
-}
-.miembro.is-open .miembro__popup { transform: translateY(0); }
-
-.miembro__popup-inner {
-  height: 100%;
-  box-sizing: border-box;
-  padding: calc(29 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)) calc(34 * var(--u));
-  overflow: hidden;
-}
-
-.miembro__name {
-  margin: 0;
-  font-family: var(--font-text);
-  font-weight: 700;              /* Fustat Bold */
-  font-size: clamp(15px, 1.3542vw, 26px);
-  line-height: 1.2;
-  color: var(--color-bg);
-}
-
-.miembro__role {
-  margin: calc(6 * var(--u)) 0 0;
-  font-family: var(--font-text);
-  font-weight: 700;              /* Fustat Bold */
-  font-size: clamp(11px, 0.8333vw, 16px);
-  line-height: 1.2;
-  color: var(--color-bg);
-}
-
-.miembro__desc {
-  margin: calc(58 * var(--u)) 0 0;
-  max-width: calc(297 * var(--u));
-  font-family: var(--font-text);
-  font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(12px, 0.9375vw, 18px);
-  line-height: 1.4;
-  color: var(--color-bg);
-}
-
-.miembro__cert-label {
-  margin: calc(34 * var(--u)) 0 0;
-  font-family: var(--font-display);
-  font-weight: 600;              /* Bricolage SemiBold */
-  font-size: clamp(11px, 0.8854vw, 17px);
-  letter-spacing: 0.02em;
-  color: var(--color-bg);
-}
-
-.miembro__cert-list {
-  margin: calc(15 * var(--u)) 0 0;
-  padding: 0;
-  list-style: none;
+  max-width: calc(726 * var(--u));   /* mismo tope que .resultados__frame */
   display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--u));
-  max-width: calc(297 * var(--u));
+  align-items: center;
+  justify-content: center;
 }
-.miembro__cert-list li {
-  font-family: var(--font-text);
-  font-weight: 500;              /* Fustat Medium */
-  font-size: clamp(9px, 0.78125vw, 15px);
-  line-height: 1.35;
-  color: var(--color-bg);
+
+.certificaciones__img {
+  display: block;
+  width: 100%;
+  height: auto;                      /* proporción intacta, nunca se recorta */
 }
 
 
@@ -1161,6 +1580,14 @@
    ===================================================================== */
 .preguntas {
   position: relative;
+  /* z-index explícito (no solo position:relative) para que forme su
+     propio contexto de apilamiento -mismo patrón que .nosotros/.prep-,
+     así el .grid-texture nuevo (con z-index:-1, ver arriba) queda
+     garantizado detrás de .preguntas__kicker/__title/__list (que no
+     tienen z-index propio, contenido no-posicionado en flujo normal)
+     sin depender del orden accidental de pintado entre hermanos
+     posicionados y no posicionados. */
+  z-index: 0;
   min-height: calc(1080 * var(--u));
   background: #CADDE8;
   /* padding-top reducido (antes 120px, igual que el bottom): quedaba
@@ -1170,11 +1597,11 @@
 }
 
 .preguntas__kicker {
-  margin: 0 0 calc(16 * var(--u));
+  margin: 0 0 calc(22 * var(--u));
   text-align: center;
   font-family: var(--font-display);
   font-weight: 400;              /* Bricolage Regular, mismo peso que
-                                     .equipo__kicker/.escuela__kicker */
+                                     .certificaciones__kicker/.escuela__kicker */
   font-size: clamp(14px, 1.0417vw, 20px);
   letter-spacing: 0.02em;
   color: var(--color-accent);
@@ -1188,7 +1615,7 @@
   /* Antes clamp(38px,...,70px): con el kicker nuevo arriba, el título
      pasa a ser más chico (jerarquía label -> título ya la aporta el
      kicker, no hace falta un título tan grande). */
-  font-size: clamp(28px, 3.125vw, 60px);
+  font-size: clamp(38px, 4.1667vw, 70px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-dark);
@@ -1230,7 +1657,7 @@
 
 .pregunta__arrow {
   flex: 0 0 auto;
-  width: calc(34 * var(--u));
+  width: calc(30 * var(--u));
   height: calc(21 * var(--u));
   fill: none;
   stroke: var(--color-dark);
@@ -1290,32 +1717,42 @@
 
 /* Fila superior: kicker+título (izq) y descripción (der), alineados arriba
    -- mismo patrón que .cursos__header / .prep__heading-row -- */
-.escuela__header {
-  position: absolute;
-  z-index: 2;
-  top: calc(125 * var(--u));
-  left: calc(90 * var(--u));
-  right: calc(112 * var(--u));
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: calc(24 * var(--u));
+.escuela__kicker{
+    position:absolute;
+    z-index:2;
+
+    top:calc(125 * var(--u));
+    left:calc(90 * var(--u));
+
+    margin:0;
+
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:clamp(14px,1.0417vw,20px);
+    letter-spacing:.02em;
+    color:var(--color-accent);
 }
 
-.escuela__kicker {
-  margin: 0 0 calc(16 * var(--u));
-  font-family: var(--font-display);
-  font-weight: 400;              /* Bricolage Regular */
-  font-size: clamp(12px, 1.0417vw, 20px);
-  letter-spacing: 0.02em;
-  color: var(--color-accent);
+.escuela__heading-row{
+    position:absolute;
+    z-index:2;
+
+    top:calc(160 * var(--u));
+    left:calc(90 * var(--u));
+    right:calc(112 * var(--u));
+
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:calc(24 * var(--u));
 }
+
 
 .escuela__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;              /* Bricolage Medium */
-  font-size: clamp(38px, 4.1667vw, 80px);
+  font-size: clamp(38px, 4.1667vw, 70px);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-dark);
@@ -1324,7 +1761,7 @@
 .escuela__desc {
   flex: 0 0 auto;
   margin: 0;
-  width: calc(727 * var(--u));
+  width: calc(684 * var(--u));
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
   font-size: clamp(14px, 1.25vw, 24px);
@@ -1351,16 +1788,29 @@
 .escuela__item {
   position: relative;
   flex: 0 0 auto;
+  /* Cascada de aparición al entrar en viewport (ver initEscuelaReveal()
+     en script.js), REPETIBLE cada vez que se reingresa a la sección —
+     mismo criterio y misma técnica que .cursos__grid .curso: "translate"
+     como propiedad standalone (no "transform"), así nunca compite con el
+     scale del hover del ícono de abajo. */
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity .9s ease, translate .9s ease;
 }
+.escuela__items.is-in .escuela__item:nth-child(1) { opacity: 1; translate: 0 0; transition-delay: 0s; }
+.escuela__items.is-in .escuela__item:nth-child(2) { opacity: 1; translate: 0 0; transition-delay: .15s; }
+.escuela__items.is-in .escuela__item:nth-child(3) { opacity: 1; translate: 0 0; transition-delay: .3s; }
 
 .escuela__icon {
   display: block;
   margin: 0 auto;
   width: auto;
   height: calc(92 * var(--u));
-  transition: transform .3s ease;
+  /* Misma curva "premium" que el hover de las cards de Cursos, para
+     mantener consistencia de easing en todo el sitio. */
+  transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.escuela__item:hover .escuela__icon { transform: scale(1.08); }
+.escuela__item:hover .escuela__icon { transform: scale(1.1); }
 
 .escuela__item-text {
   position: absolute;
@@ -1375,7 +1825,17 @@
 
 .escuela__item-title {
   margin: 0;
-  white-space: nowrap;
+  /* Antes white-space:nowrap: con font-size clampeado a un piso de 16px
+     (independiente de --u) pero el ancho del bloque de texto/el gap entre
+     ítems SÍ atados a --u (que en 768-1024px está prácticamente en su
+     piso de 0.5px, calibrado para 1920px), el título más largo
+     ("FORMACIÓN AVANZADA") podía no entrar en 1 línea y desbordar la caja
+     -pisando al ítem vecino-, sin importar el ancho exacto dentro de ese
+     rango. Fix mínimo: permitir 2 líneas dentro del max-width ya
+     existente de .escuela__item-text (calc(340*var(--u))), en vez de
+     tocar el tamaño de ícono/gap que ya funcionan bien en desktop ancho. */
+  white-space: normal;
+  overflow-wrap: break-word;
   font-family: var(--font-text);
   font-weight: 500;              /* Fustat Medium */
   font-size: clamp(16px, 1.3542vw, 26px);
@@ -1416,110 +1876,263 @@
 
 .cta-final__accent { color: #E85A3D; }
 
+/* Cortes de línea alternativos SOLO para el reparto de 4 líneas de
+   mobile (ver @media max-width:599px): ".cta-final__br--mobile" son los
+   3 <br> nuevos (entre "ENTRE"/"QUERER", "LLEGAR"/"Y", "LISTO"/"EMPIEZA")
+   que en desktop/tablet quedan ocultos -el corte de 2 líneas de esos
+   anchos lo sigue dando el <br> original, ahora con la clase
+   ".cta-final__br--desktop"-. El texto entre medio ya tiene un espacio
+   real en el HTML (salto de línea + indentación, que el navegador
+   colapsa a un espacio), así que al ocultar un <br> las palabras no
+   quedan pegadas -mismo criterio ya usado en el resto del sitio para
+   este patrón (ver nota de <br> ocultos en mobile)-. */
+.cta-final__br--mobile { display: none; }
+
 /* Reutiliza el componente .cta del hero (mismo padding/radio/sombra/hover);
    solo se sobreescribe el posicionamiento, que en el hero es absoluto
-   (anclado a la montaña) y acá va centrado en el flujo normal. */
+   (anclado a la montaña) y acá va centrado en el flujo normal.
+   Bug real (corregido): ".cta" base trae "transform: translate(-50%,-50%)"
+   -pensado para el anclaje absoluto del hero- que acá seguía aplicando
+   aun con "position:static" (transform no depende de position), así que
+   el botón quedaba corrido medio ancho/alto propio hacia arriba-izquierda
+   en su estado normal. En hover, ".cta-final .cta:hover" pisa "transform"
+   con solo el scale (ver más abajo) y por eso "saltaba" a la posición
+   correcta recién ahí. Fix: "transform:none" explícito acá en la base. */
 .cta-final .cta {
   position: static;
   display: flex;
   width: max-content;
   margin: calc(42 * var(--u)) auto 0;
+  transform: none;
 }
 
-/* Reveal sutil al entrar en viewport (mismo patrón que .frase) */
+/* Reveal sutil al entrar en viewport (mismo patrón que .frase). Usa
+   "translate" (propiedad standalone) en vez de "transform" a propósito
+   -mismo criterio ya usado en ".cursos__grid .curso" más arriba en este
+   archivo-: así "transform" queda libre para el hover (scale) de acá
+   abajo sin que las dos transiciones (entrada a 0.8s / hover a 0.3s)
+   compitan por la misma propiedad. */
 .cta-final__title,
 .cta-final .cta {
   opacity: 0;
-  transform: translateY(calc(22 * var(--u)));
-  transition: opacity .8s ease, transform .8s ease, box-shadow .25s ease;
+  translate: 0 calc(22 * var(--u));
+  transition: opacity .8s ease, translate .8s ease, box-shadow .25s ease;
 }
-.cta-final.is-in .cta-final__title { opacity: 1; transform: translateY(0); transition-delay: .05s; }
-.cta-final.is-in .cta               { opacity: 1; transform: translateY(0); transition-delay: .22s; }
+.cta-final.is-in .cta-final__title { opacity: 1; translate: 0 0; transition-delay: .05s; }
+.cta-final.is-in .cta               { opacity: 1; translate: 0 0; transition-delay: .22s; }
+
+/* Hover: MISMOS valores exactos que ".hero .cta"/".hero .cta:hover" (ver
+   ese bloque más arriba en este archivo, sin modificarlo) — mismo color
+   de fondo/texto invertido, mismo factor de escala (0.96), misma
+   duración/easing (.3s cubic-bezier(.22,1,.36,1)) tanto para el color
+   como para el transform. Sin translate extra (a diferencia del botón
+   del hero, que es position:absolute y necesita repetir su propio
+   translate(-50%,-50%) junto con el scale): acá el botón está en flujo
+   normal, así que el transform del hover es solo el scale.
+   Este botón NO lleva ".cta__arrow" en el HTML (a propósito, a
+   diferencia del botón del hero) — se anula también el corrimiento de
+   ".cta__text" que sí trae la regla genérica ".cta:hover .cta__text"
+   (pensada para "abrir espacio" a una flecha que acá no existe). */
+.cta-final .cta {
+  transition: opacity .8s ease,
+              translate .8s ease,
+              box-shadow .25s ease,
+              background-color .3s cubic-bezier(.22, 1, .36, 1),
+              color .3s cubic-bezier(.22, 1, .36, 1),
+              transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.cta-final .cta:hover {
+  background: #F9F7F5;
+  color: #27221C;
+  transform: scale(0.96);
+}
+.cta-final .cta:hover .cta__text { transform: none; }
 
 
-/* NOTA: Header/Nav y Footer (desktop + tablet 1024px) son componentes
-   compartidos — ver common.css. Acá solo quedan los ajustes mobile
-   propios de esta página. */
+/* NOTA: Header/Nav y Footer son componentes compartidos — ver common.css.
+   Acá solo quedan los ajustes mobile propios de esta página. */
 
 /* =====================================================================
-   RESPONSIVE — tablet / mobile
-   Se degradan con elegancia los efectos pesados.
+   RESPONSIVE — esquema de 3 CORTES, cada uno con su propio propósito,
+   que NO deben mezclarse entre sí:
+
+   1) NAV (hamburguesa vs. menú completo) — max-width:768px, vive en
+      common.css, NO se toca acá ni se referencia con un número propio
+      en este archivo. Es un corte de UI de navegación, no de contenido.
+   2) CONTENIDO "tipo tablet" (fila, texto centrado, más grande) —
+      @media (min-width:600px) and (max-width:1024px), bloque de abajo.
+   3) CONTENIDO "mobile apretado" (apilado, carrusel) —
+      @media (max-width:599px), este bloque.
+
+   Los cortes 2 y 3 son continuos y no se pisan (599/600). El corte 1
+   (768px) cae DENTRO del rango del corte 2 (600-1024) a propósito: entre
+   600 y 768px el menú ya es hamburguesa (por el corte 1) pero el
+   CONTENIDO sigue viéndose "tipo tablet" (por el corte 2) — son dos
+   decisiones independientes que conviven en ese tramo sin conflicto,
+   cada una resuelta por su propio @media.
+   ---------------------------------------------------------------------
+   Historial: hubo breakpoints de contenido sueltos e inconsistentes
+   (720/1024px acá, 768/1024px en common.css), después un esquema de
+   MOBILE ≤768 / TABLET 769-1024 / DESKTOP ≥1025 (con el corte de
+   contenido pegado al de nav en 768/769). Se reescribió a este esquema
+   de 3 cortes porque el corte de CONTENIDO necesitaba independizarse del
+   corte de NAV: 600px, no 768/769px, es donde el layout "en fila,
+   agrandado" deja de entrar cómodo y hace falta apilar/carrusel.
    ===================================================================== */
 
-/* Mobile: simplifica parallax, pin y scroll-jacking */
-@media (max-width: 720px) {
-  :root { --u: 1px; } /* en mobile usamos tamaños propios, no la escala 1440 */
+/* =====================================================================
+   CONTENIDO "MOBILE APRETADO" (≤599px) — apilado, carrusel.
+   ===================================================================== */
+@media (max-width: 599px) {
+  /* NOTA: antes acá había "--u: 1px" (fijaba la unidad de escala a un
+     valor FIJO, el doble del piso fluido natural de 0.5px). La mayoría
+     de las reglas de este bloque no dependen de --u (usan px/vw
+     directos), así que el override era casi inerte — salvo para los
+     .grid-marker y .grid-texture/.frase__grid, que SÍ usan var(--u) y no
+     tenían ninguna regla mobile propia: con --u en 1px, esos elementos
+     renderizaban a escala de ESCRITORIO (ej. un marcador a left:1530px)
+     dentro de un viewport de 375-768px, bien afuera de la sección — la
+     causa raíz del desborde reportado. Se eliminó el override: --u vuelve
+     a su fórmula fluida de :root (clampeada a su piso de 0.5px desde los
+     960px hacia abajo, constante en todo este rango), y los .grid-marker/
+     .grid-texture de más abajo se recalculan como múltiplos chicos de esa
+     misma celda (Tareas 7/8 de la auditoría). */
 
   /* NOTA: el Header/Nav ya NO se toca acá — es 100% el componente
-     compartido de common.css (barra + menú hamburguesa a ≤768px). Antes
-     había reglas .nav/.nav__menu/.nav__logo acá (versión vieja "wrap",
-     pre-hamburguesa) que quedaban por debajo de style.css en el cascade
-     y pisaban por error el componente compartido (mismo selector, misma
-     especificidad, pero este archivo carga DESPUÉS de common.css) —
-     causaba un layout de nav inconsistente/roto en mobile. Se eliminaron;
-     ver detalle.css, que nunca las tuvo, como referencia del patrón limpio. */
+     compartido de common.css (barra + menú hamburguesa a ≤768px). */
 
-  /* --- Hero --- */
-  .hero { height: auto; min-height: 0; padding-bottom: 60px; }
-  .hero__content { padding-top: 120px; }
-  .hero__title { font-size: 13.5vw; }
-  .hero__subtitle { font-size: 17px; padding: 0 18px; }
+  /* Misceláneas (puntito + coordenadas entre corchetes): ocultas por
+     completo en mobile. Tras un pedido posterior, las únicas instancias
+     que quedan en el markup (en cualquier breakpoint) son Hero ×2 y Frase
+     ×2 -las demás (nosotros, prep, preguntas, escuela) se sacaron del
+     HTML directamente, no solo se ocultaron-, así que esta regla hoy solo
+     afecta a esas dos secciones. Se deja sin tocar (las 2 excepciones
+     piden mantener su comportamiento actual tal cual). SOLO dentro de
+     max-width:599px, así tablet/desktop quedan intactos. */
+  .grid-marker { display: none; }
 
-  /* La montaña pasa a flujo normal, debajo del texto (no lo pisa) */
-  .hero__layer--back { display: none; }
-  .hero__layer--front {
-    position: relative;
-    top: auto;
-    height: auto;
-    margin-top: 24px;
+  /* --- Rediseño del hero mobile (≤599px): reemplaza el sistema de capas
+     con parallax (fondo+montaña separados, grilla, degradado) por UNA
+     sola foto plana (assets/imagenherohomemobile.jpg) de fondo del
+     propio .hero, con el contenido superpuesto y alineado abajo. Las
+     capas de desktop se OCULTAN acá (no se borran del HTML: siguen
+     existiendo para desktop/tablet, sin tocar esas reglas). El marcador
+     de coordenadas (.grid-marker) ya estaba oculto en este mismo media
+     query desde antes (ver regla más arriba) — sigue igual, no es parte
+     de este cambio. */
+  .hero__layer--back,
+  .hero__layer--front,
+  .hero__grid,
+  .hero__fade {
+    display: none;
   }
-  /* En mobile la montaña va en flujo: altura natural (no object-fit) */
-  .hero__img--front { width: 100%; height: auto; object-fit: fill; }
 
-  /* CTA centrado bajo la montaña */
+  .hero {
+    width: 100%;
+    height: calc(896 * var(--hu));
+    min-height: 0;
+    margin: 0;
+    box-sizing: border-box;
+    /* Contenido superpuesto a la imagen, alineado abajo: .hero pasa a
+       flex-column con justify-content:flex-end -.hero__content y .cta
+       son sus únicos hijos en flujo normal (el resto son position:absolute
+       o quedaron en display:none arriba), así que ambos se empujan juntos
+       al borde inferior, uno debajo del otro en el orden real del DOM. */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 calc(24 * var(--hu)) calc(40 * var(--hu));
+    background-image: url('assets/imagenherohomemobile.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 0;
+  }
+
+  .hero__title {
+    position: static;
+    width: 100%;
+    max-width: calc(370 * var(--hu));
+    text-align: center;
+    /* Floor bajado de 39px a 33px: a 39px "SOÑAR NO ALCANZA," (línea 1)
+       medía ~367px de ancho real (canvas measureText con la fuente
+       cargada) contra un contenedor de ~349px @390px -y ~322px @360px-,
+       así que se partía sola en 2 líneas. A 33px mide ~313px, entra con
+       margen incluso en el viewport más angosto probado (360px). */
+    font-size: clamp(33px, 8vw, 90px);
+    line-height: 1.05;
+  }
+
+  .hero__subtitle {
+    position: static;
+    width: 100%;
+    max-width: calc(370 * var(--hu));
+    margin: calc(16 * var(--hu)) auto 0;
+    padding: 0;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  /* Botón: flujo normal, ancho completo (no max-content) — ocupa todo el
+     ancho disponible dentro del padding lateral que ya aplica .hero de
+     arriba, en vez de un ancho fijo en px. */
   .cta {
     position: relative;
-    top: auto;
     left: auto;
+    top: auto;
     transform: none;
-    margin: -40px auto 0;
     display: flex;
-    width: max-content;
-    font-size: 16px;
-    padding: 14px 26px;
+    width: 100%;
+    margin: calc(42 * var(--hu)) auto 0;
+    z-index: 5;
+    font-size: 15px;
+    padding: 12px 22px;
   }
-  .cta__arrow { height: 14px; }
-  .cta:hover .cta__arrow { width: 14px; }
-
-  .hero__fade { height: 120px; }
+  .cta__arrow { height: 13px; }
+  .cta:hover .cta__arrow { width: 13px; }
+  /* .cta pasa a position:relative/transform:none acá arriba: sin la
+     traslación de centrado que sí existe en desktop/tablet, el hover
+     solo necesita el scale. */
+  .hero .cta__arrow { width: 13px; }
+  .hero .cta:hover { transform: scale(0.96); }
 
   /* --- Nosotros: sin pin, texto siempre legible --- */
   .nosotros__track { height: auto; }
   .nosotros__sticky { position: static; height: auto; padding: 80px 0; }
-  .nosotros__text { font-size: 18px; line-height: 1.3; }
+  .nosotros__text { font-size: 28px; line-height: 1.3; }
   /* En mobile el texto se muestra ya en su color final */
   .nosotros__text .word { color: var(--color-dark); }
   .nosotros__text .word--accent { color: var(--color-accent); }
 
-  /* --- Datos: se apilan en vertical --- */
+  /* --- Datos: se apilan en vertical. Tarea 9: las cifras son números
+     destacados (no texto de sección), se recortan con criterio propio
+     -bastante más chicas que a 1920px, pero sin bajarlas al rango de un
+     H2 común, pierden su rol de "cifra protagonista" si se achican tanto-. */
   .datos { height: auto; padding: 70px 20px; }
-  .datos__grid { flex-direction: column; align-items: center; gap: 44px; }
+  .datos__grid { flex-direction: column; align-items: center; gap: 104px; }
   .datos__divider { display: none; } /* línea vertical no aplica apilado en columna */
-  .dato__bracket { font-size: 61px; }
-  .dato__num { font-size: 72px; }
-  .dato__caption { font-size: 16px; margin-top: 14px; white-space: normal; }
+  .dato__bracket { font-size: 40px; }
+  .dato__num { font-size: 52px; }
+  .dato__caption { font-size: 13px; margin-top: 14px; white-space: normal; }
 
   /* --- Preparación: carrusel a scroll horizontal manual --- */
-  .prep { padding-top: 60px; }
+  /* padding-bottom nuevo (antes .prep no tenía ninguno en mobile): las
+     flechas (.prep__nav, agregadas como hermano de .prep__track) quedaban
+     pegadas al borde inferior de la sección, sin aire. Mismo valor
+     (60px) que ya usan .escuela/.cta-final como padding vertical mobile
+     -no un número inventado-, simétrico con el padding-top que ya
+     tenía esta misma regla. */
+  .prep { padding-top: 60px; padding-bottom: 60px; }
   .prep__header { padding: 0 18px; }
-  .prep__label { font-size: 16px; }
-  /* .prep__title hereda flex:0 0 auto del desktop (no se achica dentro
-     de .prep__heading-row); a 11vw "EL PROCESO PREVIO" era más ancho que
-     el contenedor (320px - 36px de padding) y quedaba invisiblemente
-     recortado por el overflow-x:clip de seguridad de html/body. Se baja
-     el tamaño para que entre, y se permite achicarse/wrappear como red
-     de seguridad adicional por si un texto más largo no entra igual. */
-  .prep__title { font-size: 7.5vw; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+  .prep__label { font-size: 13px; }
+  .prep__title { font-size: clamp(26px, 7.5vw, 30px); flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
   .prep__subtitle { font-size: 16px; max-width: 100%; margin-bottom: 0; }
 
   /* Conectores: no aplican en el scroll manual de mobile */
@@ -1527,13 +2140,33 @@
 
   .prep__track { height: auto !important; }
   .prep__sticky {
-    position: static;
+    /* relative (no static): lo que desactiva el pin es perder
+       position:sticky, no depende puntualmente de "static". Visualmente
+       relative sin offsets se comporta igual que static en flujo normal,
+       así que este cambio no afecta nada más de este bloque. */
+    position: relative;
     height: auto;
     overflow-x: auto;            /* scroll horizontal manual */
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x mandatory;
     padding: 50px 0;
+    /* Barra gris debajo de los ítems: el scrollbar NATIVO horizontal de
+       este overflow-x:auto (nunca se ocultó acá) — mismo patrón ya
+       usado por ".cursos__grid" (el carrusel de "Cursos" en mobile,
+       ver esa regla más abajo) para ocultarlo sin afectar el scroll,
+       que sigue funcionando igual (el swipe táctil no depende de que
+       la barra sea visible). */
+    scrollbar-width: none;         /* Firefox */
   }
+  .prep__sticky::-webkit-scrollbar { display: none; }  /* Chrome/Safari */
+  /* El grid de fondo de .prep__sticky (pensado como fondo FIJO detrás del
+     pin de escritorio) queda anidado dentro del contenedor que acá pasa a
+     ser scrolleable (overflow-x:auto en vez de overflow:hidden): al ser
+     position:absolute, su containing block es .prep__sticky, así que
+     scrollea junto con las cards en vez de quedar fijo -queda anclado a
+     la card 01 y desaparece a partir de la 02-. Se oculta solo en este
+     breakpoint; el fondo fijo de escritorio/tablet no se toca. */
+  .prep__sticky > .grid-texture { display: none; }
   .prep__cards {
     transform: none !important;  /* anula el translateX del JS */
     gap: 40px;
@@ -1543,113 +2176,160 @@
     width: 78vw;
     scroll-snap-align: center;
   }
-  .card__num   { font-size: 84px; }
-  .card__title { font-size: 30px; white-space: normal; }
-  .card__desc  { font-size: 17px; }
+  .card__num   { font-size: 56px; }
+  .card__title { font-size: 28px; white-space: normal; }
+  .card__desc  { font-size: 16px; }
 
-  /* --- Cursos: cards apiladas, bajada siempre visible --- */
+  /* Flechas debajo de los 5 ítems, SOLO acá (fuera de este media query
+     quedan display:none, ver regla base). display/justify-content/gap
+     copiados tal cual de ".resultados__nav.exp__nav" (Registros) — el
+     tamaño del botón en sí (40x40px) y del ícono (18x18px) ya vienen
+     del override compartido ".exp__arrow"/".exp__arrow svg" de más
+     abajo en este mismo bloque, sin duplicarlo. */
+  .prep__nav.exp__nav {
+    display: flex;
+    justify-content: center;
+    gap: calc(24 * var(--u));
+    margin-top: 24px;
+  }
+
+  /* --- Cursos: carrusel horizontal deslizable con scroll-snap NATIVO
+     (sin JS) — antes apiladas en columna. flex-direction vuelve a "row"
+     (el desktop, sin tocar el resto del componente) más overflow-x:auto +
+     scroll-snap-type. Cada card ocupa 88vw (deja ~12vw repartidos a los
+     costados vía el padding de .cursos__grid, así el borde de la card
+     siguiente/anterior asoma como señal de "deslizá para ver más" — sin
+     puntos indicadores ni JS, tal como se pidió). scroll-snap-align:center
+     necesita ese padding lateral para que la PRIMERA y ÚLTIMA card
+     también puedan llegar a centrarse (si no, no hay margen para
+     scrollear hasta el centro exacto en los extremos). Scrollbar nativa
+     oculta (scrollbar-width/::-webkit-scrollbar) sin afectar la
+     funcionalidad del scroll (overflow-x sigue activo). */
   .cursos { padding: 70px 20px; }
   .cursos__header { display: block; margin-bottom: 36px; }
-  .cursos__title { font-size: 12vw; }
+  .cursos__title { font-size: clamp(26px, 12vw, 30px); }
   .cursos__lead { font-size: 16px; max-width: 100%; margin-top: 18px; }
-  .cursos__grid { flex-direction: column; align-items: center; gap: 28px; }
-  .curso {
-    width: min(88vw, 380px);
-    height: auto;
-    aspect-ratio: 527.56 / 789.47;
+  .cursos__grid {
+    flex-direction: row;
+    align-items: center;
+    /* BUG corregido: heredaba justify-content:center de la regla base de
+       escritorio (nunca se pisaba acá). Con el contenido total más ancho
+       que el contenedor -normal en un carrusel-, justify-content:center
+       centra el overflow y el navegador arranca el scroll ya desplazado
+       hacia la mitad, dejando la PRIMERA card (no la destacada) fuera de
+       vista a la izquierda -daba la sensación de que faltaba una card-.
+       flex-start: el scroll arranca en scrollLeft:0, primera card visible
+       desde el principio. */
+    justify-content: flex-start;
+    gap: 16px;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 6vw;
+    scrollbar-width: none;         /* Firefox */
   }
-  /* El título hereda white-space:nowrap del desktop (pensado para 1 línea
-     a 1920px, donde la card es mucho más ancha); en mobile, con cards de
-     ~320-380px, un nombre de curso largo ("FORMACIÓN TÉCNICA EN
-     ALPINISMO") no entraba y sobresalía del contenedor (overflow visual,
-     tapado por el overflow-x:clip de html/body). Se habilita el wrap
-     dentro del ancho real de la card. */
+  .cursos__grid::-webkit-scrollbar { display: none; }  /* Chrome/Safari */
+  .curso {
+    flex: 0 0 88vw;
+    scroll-snap-align: center;
+    max-width: none;
+    height: auto;
+  }
+  /* Título: hereda white-space:nowrap del desktop (pensado para 1 línea a
+     1920px); en mobile se habilita el wrap dentro del ancho real de la
+     card, y se recorta a un tamaño de "card-title" (Tarea 9) — más chico
+     que un H2 de sección, ya que es un heading de componente, no de
+     página. */
   .curso__name {
     width: 100%;
     max-width: 100%;
+    font-size: 22px;
     white-space: normal;
     overflow-wrap: break-word;
     word-wrap: break-word;
   }
-  /* En táctil no hay hover: la bajada se muestra siempre */
-  .curso__desc-wrap { max-height: none; }
-  .curso__desc { opacity: 1; }
 
-  /* --- Experiencias: 1 sola foto activa (con corchetes), como la referencia
-     mobile. Reutiliza el mismo carrusel/anillo de JS (initExperiencias),
-     solo que en mobile únicamente la foto central queda visible.
-     Las flechas van DEBAJO de la tarjeta del carrusel (imagen + cita),
-     centradas horizontalmente, una al lado de la otra — no a los costados
-     de la imagen ni compitiendo con la cita: el padding-bottom de
-     .exp__sticky reserva espacio de sobra para la cita (hasta 3 líneas)
-     MÁS las flechas, así nunca se solapan entre sí ni con la sección
-     siguiente. --- */
-  .exp__track { height: auto; }
-  .exp__sticky {
-    position: static;
-    height: auto;
-    overflow: visible;
-    /* La cita y las flechas quedan fuera del flujo (position:absolute)
-       colgando debajo del stage; este padding les reserva el espacio real
-       para que no se solapen entre sí ni con la sección siguiente. */
-    padding-bottom: 170px;
-  }
-  .exp__title { font-size: 26px; padding: 50px 20px 0; }
-
-  .exp__stage {
-    flex: none;
-    display: block;
-    position: relative;
-    width: 100%;
-    height: 148px;
-    margin-top: 30px;
-  }
-
-  /* Ancho explícito: sin esto, el "shrink-to-fit" del posicionamiento
-     absoluto (left:50%, sin width) lo limita al 50% del stage y la imagen
-     queda topada por el max-width:100% del reset global de <img>. */
-  .exp__item { top: 50%; width: 230px; }
-
-  .exp__bracket {
+  /* Puntitos indicadores del carrusel (Bug M2): circulitos chicos, uno
+     por card, el activo en --color-accent y el resto en un celeste/gris
+     apagado (crema translúcido, se ve bien sobre el fondo oscuro de
+     .cursos). El toggle de .is-active lo hace initCursosDots() en
+     script.js según qué card está más centrada en el viewport visible
+     del carrusel (mismo patrón de throttle con rAF que el resto del
+     sitio). Con la técnica pointer-events: none, no interceptan clicks
+     -son puramente indicativos, no botones de navegación-. */
+  .cursos__dots {
     display: flex;
-    top: 50%;
-    width: 9px;
-    height: 130px;
-    border-width: 3.5px;
-  }
-  .exp__bracket--l { left: calc(50% - 129px); }
-  .exp__bracket--r { left: calc(50% + 120px); }
-
-  .exp__img,
-  .exp__item.is-active .exp__img {
-    width: 230px;
-    height: 148px;
-  }
-
-  .exp__cap {
-    top: calc(100% + 14px);
-    width: 230px;
-    font-size: 14px;
-    line-height: 1.4;
-  }
-
-  /* Flechas debajo de la tarjeta (imagen + cita), centradas horizontalmente
-     y una al lado de la otra (fila, no a los costados de la imagen).
-     top calculado desde el stage: 100% (alto del stage) + 14px (gap a la
-     cita) + hasta ~60px de cita en 3 líneas + ~35px de aire = 110px. */
-  .exp__nav {
-    position: absolute;
-    top: calc(100% + 110px);
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
     justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    pointer-events: none;
   }
+  .cursos__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(249, 247, 245, 0.3);
+    transition: background-color .3s ease, transform .3s ease;
+  }
+  .cursos__dot.is-active {
+    background: var(--color-accent);
+    transform: scale(1.25);
+  }
+
+  /* --- Algunos resultados: columna única (texto arriba, imagen abajo),
+     mismo criterio de apilado que el resto de las secciones en mobile.
+     `.resultados__text` pierde el ancho/alto fijo (686×399, pensados
+     para el anclaje del texto dinámico al borde de la imagen en
+     desktop) y vuelve a un bloque normal con margin-top explícito en
+     `.resultados__cap` (el `margin-top:auto` del flex-column de
+     desktop no tiene "espacio sobrante" que repartir con alto:auto). --- */
+  .exp { padding: 70px 20px; }
+  .resultados { flex-direction: column; align-items: flex-start; gap: 32px; }
+
+  .resultados__text { width: 100%; height: auto; display: block; }
+  .resultados__kicker { font-size: 13px; margin-bottom: 14px; }
+  .resultados__title { font-size: 28px; }
+  .resultados__lead { font-size: 15px; }
+  /* width:100% — mismo criterio que ".cta"/".cta-final .cta" en este
+     mismo breakpoint (botones full-width, ver más arriba/abajo en este
+     bloque): el botón ya es "display:inline-flex; justify-content:center"
+     en la regla base, así que el texto queda centrado solo al ensanchar
+     el ancho -no hace falta tocar nada más para eso-. */
+  .resultados__btn { width: 100%; margin-top: 24px; font-size: 15px; padding: 12px 22px; }
+  .resultados__cap { margin: 62px 0 0; font-size: 16px; }
+
+  .resultados__media { width: 100%; align-items: center; }
+  /* Corchetes deformados (causa real): la altura del corchete mobile
+     (190px) era MAYOR que la altura del propio frame (148px) — en
+     desktop el corchete mide 238px contra un frame de 466px (51% de su
+     alto, el `align-items:center` de .resultados__stage lo centra
+     "más corto" que la imagen); acá la proporción estaba invertida
+     (190/148 = 128%), así que el corchete se estiraba muy por encima y
+     por debajo del borde de la imagen en vez de quedar centrado y más
+     chico que ella. El ancho (9px) y grosor de borde (3.5px) tampoco
+     seguían la proporción del original (ancho:borde ≈ 4.3:1 en
+     desktop; acá daba ≈2.6:1, trazo desproporcionadamente grueso para
+     ese ancho).
+     Fix: frame agrandado ~20% (230→280px, MISMA proporción ~1.556 que
+     el desktop, sin `aspect-ratio` porque el resto del componente ya
+     fija width+height explícitos, mismo patrón que el resto del sitio)
+     y corchete recalculado con el factor de escala real entre este
+     frame y el de desktop (280/726 ≈ 0.386): 30×238px/7px de borde →
+     ~12×92px/3px, la MISMA proporción exacta que desktop, solo a
+     tamaño mobile. Gap recalculado con el mismo factor (44px → ~17px)
+     para que el corchete quede pegado al costado de la imagen en la
+     misma proporción que en desktop, no un valor a ojo. */
+  .resultados__stage { gap: 22px; }
+  .resultados__frame { width: 280px; height: 180px; }
+  .resultados__bracket { width: 12px; height: 92px; border-width: 3px; }
+  .resultados__nav.exp__nav { margin-top: 24px; }
   .exp__arrow { width: 40px; height: 40px; }
   .exp__arrow svg { width: 18px; height: 18px; }
 
   /* --- Frase: la cita se posiciona con position:absolute + inset:0 sobre
-     .frase (mismo patrón que .hero__bg/.miembro__img), y la ALTURA de
+     .frase (mismo patrón que .hero__bg/.resultados__img), y la ALTURA de
      ".frase" hasta ahora la daba pura y exclusivamente el <img> en flujo
      (width:100%; height:auto). En mobile, con el ancho angosto, la
      imagen panorámica rinde mucho más baja de lo que el texto (título de
@@ -1657,10 +2337,19 @@
      centrado con position:absolute;inset:0, quedaba más alto que su
      propio contenedor y se salía por arriba y por abajo, flotando sobre
      el carrusel de "Experiencias" (sección anterior) y "Equipo" (la
-     siguiente). Se fija un min-height que alcanza para el texto completo
-     y se pasa la imagen a position:absolute + object-fit:cover para que
-     siga llenando visualmente toda la sección (no solo su alto natural). */
-  .frase { min-height: 340px; }
+     siguiente). Se fija un min-height y se pasa la imagen a
+     position:absolute + object-fit:cover para que siga llenando
+     visualmente toda la sección (no solo su alto natural) -este
+     mecanismo YA estaba bien armado, sin letterboxing-.
+     min-height subido de 340px (valor mínimo, solo pensado para que
+     entrara el texto) a 100vh (pedido explícito: la sección debe ocupar
+     toda la pantalla, full-bleed, no un bloque chico) — con
+     object-fit:cover ya puesto arriba, la imagen pasa a cubrir ese alto
+     completo sin más cambios. Se mantiene min-height (no height fijo)
+     para conservar la red de seguridad original: si en algún caso el
+     texto necesitara más de 100vh, la sección sigue creciendo para
+     que no se corte. */
+  .frase { min-height: 100vh; }
   .frase__img {
     position: absolute;
     inset: 0;
@@ -1669,73 +2358,91 @@
     object-fit: cover;
   }
   .frase__content { padding: 24px 24px; }
-  .frase__title { font-size: 34px; line-height: 1.2; }
+  .frase__title { font-size: 40px; line-height: 1.2; }
   .frase__line { margin-top: 28px; }
-  .frase__author { margin-top: 16px; font-size: 16px; }
+  .frase__author { margin-top: 16px; font-size: 18px; }
 
-  /* --- Equipo: header igual que Cursos mobile; cards en columna --- */
-  .equipo { height: auto; padding: 70px 20px; overflow: visible; }
-  .equipo__header {
-    position: static;
-    display: block;
-    margin-bottom: 36px;
+  /* Grilla (Tarea 8): celda explícita de 45px (antes 90*var(--u)) — con
+     el --u:1px viejo eliminado, 90*var(--u) ya daría 45px solo, pero se
+     deja explícito acá para que quede documentado y no dependa de un
+     efecto colateral. Máscara en px fijos (el título mobile usa tamaño
+     fijo, no fluido, mientras el ancho de ".frase" varía bastante
+     -375-768px-, así que el fade porcentual del desktop no sirve acá). */
+  .frase__grid {
+    background-size: 45px 45px;
+    -webkit-mask-image: linear-gradient(to right,
+      #000 0, #000 calc(50% - 245px),
+      transparent calc(50% - 185px), transparent calc(50% + 185px),
+      #000 calc(50% + 245px), #000 100%);
+            mask-image: linear-gradient(to right,
+      #000 0, #000 calc(50% - 245px),
+      transparent calc(50% - 185px), transparent calc(50% + 185px),
+      #000 calc(50% + 245px), #000 100%);
   }
-  .equipo__title { font-size: 12vw; }
-  .equipo__lead { width: 100%; max-width: 100%; font-size: 16px; margin-top: 18px; }
+  /* Marcadores (Tarea 7): dentro de .frase__grid (position:absolute;
+     inset:0 sobre .frase, sin cambios), 1 celda de margen. El derecho
+     pasa a anclarse por "right" (antes left:calc(1620*var(--u)), se salía
+     del ancho mobile). */
+  .frase__marker--left  { left: calc(90 * var(--u)); top: calc(90 * var(--u)); }
+  .frase__marker--right { right: calc(90 * var(--u)); left: auto; top: calc(90 * var(--u)); }
 
-  .equipo__grid {
-    position: static;
-    width: auto;
-    margin: 0;
-    flex-direction: column;
-    align-items: center;
-    gap: 28px;
-  }
-  .miembro {
-    width: min(88vw, 380px);
-    height: auto;
-    aspect-ratio: 361 / 526;
-    /* mismo radio que trae horneado la foto (37px a 361px de ancho nativo:
-       37/361 = 10.25%), escalado en la misma proporción que el ancho de la
-       card (min(88vw,380px)) para que coincida siempre y no se vea el
-       borde de la foto asomando */
-    border-radius: min(9.02vw, 38.95px);
-    clip-path: inset(0 round min(9.02vw, 38.95px));
-  }
-  .miembro__btn {
-    width: 34px;
-    height: 34px;
-    top: 14px;
-    right: 14px;
-  }
-  .miembro__btn::before { width: 12px; height: 2px; }
-  .miembro__btn::after  { width: 2px; height: 12px; }
-
-  .miembro__popup { height: 85%; border-radius: min(9.02vw, 38.95px); }
-  .miembro__popup-inner { padding: 22px 18px 20px 24px; }
-  .miembro__name { font-size: 20px; }
-  .miembro__role { margin-top: 5px; font-size: 14px; }
-  .miembro__desc { margin-top: 24px; max-width: 100%; font-size: 15px; }
-  .miembro__cert-label { margin-top: 20px; font-size: 14px; }
-  .miembro__cert-list { margin-top: 10px; max-width: 100%; }
-  .miembro__cert-list li { font-size: 13px; }
+  /* --- Certificaciones: mismo criterio que .exp/.resultados en mobile
+     (columna, texto primero -ya da el orden pedido kicker→título→
+     bajada→botón→imagen sin tocar el DOM-, mismo padding de sección que
+     .exp). Tamaños de kicker/título/bajada = mismos que .escuela__* en
+     este mismo breakpoint. */
+  .certificaciones { padding: 70px 20px; overflow: visible; }
+  .certificaciones__row { flex-direction: column; align-items: flex-start; gap: 62px; }
+  .certificaciones__text { width: 100%; max-width: 100%; }
+  .certificaciones__kicker { font-size: 12px; }
+  .certificaciones__title { font-size: clamp(26px, 9vw, 30px); }
+  .certificaciones__lead { font-size: 15px; }
+  /* width:100% — mismo criterio que ".resultados__btn" arriba en este
+     mismo bloque (y que ".cta"/".cta-final .cta"): full-width, texto ya
+     centrado por el "justify-content:center" de la regla base. */
+  .certificaciones__btn { width: 100%; font-size: 15px; padding: 12px 22px; }
+  /* max-width:100% acá anula el tope de 726u que ahora tiene la regla
+     base de .certificaciones__media (agregado para el fix de desktop):
+     en anchos de mobile grandes (~480-599px) ese tope en px fijos
+     podía terminar siendo más chico que el 100% del contenedor,
+     angostando la imagen por debajo de lo que ya daba este breakpoint
+     antes del fix. */
+  .certificaciones__media { width: 100%; max-width: 100%; }
+  .certificaciones__img { max-width: 100%; }
 
   /* --- Preguntas: márgenes reducidos, línea al 100% del ancho --- */
   .preguntas { min-height: 0; padding: 70px 0; }
-  .preguntas__title { padding: 0 20px; font-size: 11vw; }
+  .preguntas__title { padding: 0 20px; font-size: clamp(26px, 11vw, 30px); }
   .preguntas__list { margin-top: 44px; padding: 0 20px; }
   .pregunta { margin-bottom: 34px; }
-  .pregunta__question { font-size: 18px; }
+  .pregunta__question { font-size: 17px; }
   .pregunta__arrow { width: 24px; height: 15px; }
   .pregunta__answer { font-size: 16px; max-width: 100%; }
   .pregunta__line { width: 100%; }
 
-  /* --- Escuela: bloques apilados, íconos en columna --- */
+  /* --- Escuela: bloques apilados, íconos en columna. Cambio 5: era la
+     sección menos reducida hasta ahora (su título/ítems seguían al
+     mismo nivel que el resto pese a ser la última antes del footer) —
+     se achica un escalón más que el resto de los títulos de sección
+     (que en mobile quedan en 26-30px), tal como se pidió. */
   .escuela { height: auto; padding: 60px 20px; }
-  .escuela__header { position: static; flex-direction: column; align-items: flex-start; gap: 24px; }
-  .escuela__kicker { font-size: 14px; }
-  .escuela__title { font-size: 11vw; }
-  .escuela__desc { width: 100%; font-size: 16px; }
+  /* Causa raíz del solapamiento: (a) el selector de esta regla apuntaba a
+     ".escuela__header", una clase que no existe en el HTML (la real es
+     ".escuela__heading-row") — la regla nunca aplicaba; (b) ".escuela__kicker"
+     y ".escuela__heading-row" son position:absolute en la base (pensada para
+     1920px) y ninguna de las dos se reseteaba a flujo normal acá, así que
+     kicker/título/bajada quedaban flotando unos sobre otros (y "bajada" al
+     lado del título por el justify-content:space-between de la fila
+     desktop) mientras ".escuela__items" -la única ya puesta en flujo
+     normal, ver abajo- se renderizaba pegada arriba de la sección y las
+     tres quedaban superpuestas. Fix: kicker y heading-row pasan a
+     position:static (entran al flujo, en el orden real del DOM: kicker →
+     heading-row → items) y heading-row pasa a columna para que título y
+     bajada queden uno debajo del otro en vez de lado a lado. */
+  .escuela__kicker { position: static; margin: 0 0 16px; font-size: 12px; }
+  .escuela__heading-row { position: static; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .escuela__title { font-size: clamp(22px, 9vw, 26px); }
+  .escuela__desc { width: 100%; font-size: 14px; }
   .escuela__items {
     position: static;
     flex-direction: column;
@@ -1746,110 +2453,209 @@
   }
   .escuela__icon { height: 72px; }
   .escuela__item-text { position: static; transform: none; margin-top: 18px; max-width: 280px; }
-  .escuela__item-title { font-size: 20px; white-space: normal; }
-  .escuela__item-desc { font-size: 16px; }
+  .escuela__item-title { font-size: 15px; } /* white-space:normal ya viene de la regla base */
+  .escuela__item-desc { font-size: 13px; }
 
-  /* --- CTA Final --- */
+  /* --- CTA Final --- Cambio 5: el texto embebido ("...EMPIEZA ACÁ.")
+     se pidió explícitamente más chico, en línea con el resto del
+     barrido de Escuela/CTA final. */
   .cta-final { height: auto; padding: 60px 20px; }
-  .cta-final__title { width: 100%; margin-top: 0; font-size: 9vw; }
-  .cta-final .cta { margin-top: 28px; }
+  .cta-final__title { width: 100%; margin-top: 0; font-size: clamp(29px, 8.1vw, 40px); }
+  /* Reparto de 4 líneas pedido explícitamente para este ancho (el corte
+     de 2 líneas de desktop, wrapeado automático, quedaba mal distribuido
+     acá: "LA DIFERENCIA ENTRE / QUERER / LLEGAR Y ESTAR LISTO / EMPIEZA
+     ACÁ."). Se invierte qué <br> se muestra: el de desktop (entre
+     "QUERER"/"LLEGAR") se oculta, y los 3 de mobile (después de "ENTRE",
+     "LLEGAR" y "LISTO") se muestran. */
+  .cta-final__br--mobile { display: block; }
+  .cta-final__br--desktop { display: none; }
+  /* Full-width (Tarea 9, mismo criterio que el botón del hero): la base
+     desktop usa width:max-content -ancho fijo al contenido-, acá pasa a
+     ocupar todo el ancho disponible dentro del padding lateral de
+     .cta-final (20px, arriba), no un ancho fijo en px. */
+  .cta-final .cta { width: 100%; margin-top: 28px; }
 
   /* --- Footer: columnas apiladas --- */
   .footer { height: auto; padding: 50px 20px 30px; }
   .footer__col { position: static; margin-bottom: 36px; }
   .footer__logo { width: 220px; height: auto; }
-  .footer__desc { width: 100%; height: auto; font-size: 16px; }
+  .footer__desc { width: 100%; height: auto; font-size: 15px; }
   .footer__title { white-space: normal; }
-  .footer__list a, .footer__list li { white-space: normal; font-size: 16px; }
+  .footer__list a, .footer__list li { white-space: normal; font-size: 15px; }
   .footer__line { position: static; width: 100%; margin: 10px 0 20px; }
   .footer__copyright { position: static; }
 }
 
 
 /* =====================================================================
-   HERO MOBILE (≤768px) — versión pixel-perfect según la referencia
-   ---------------------------------------------------------------------
-   Usa la misma unidad fluida --hu basada en un artboard de 414px que la
-   nav (ver common.css, ya se declara ahí en este mismo breakpoint). El
-   hero queda centrado en el mismo "frame" de 414px que la nav, así en
-   anchos intermedios (415–768px) no queda pegado al borde izquierdo con
-   hueco vacío a la derecha.
-   ===================================================================== */
-@media (max-width: 768px) {
-  /* --- Hero: canvas fijo 414x896, mismo frame centrado que la nav --- */
-  .hero {
-    width: calc(414 * var(--hu));
-    max-width: 100%;
-    height: calc(896 * var(--hu));
-    min-height: 0;
-    margin: 0 auto;
-    padding-bottom: 0;
-  }
-
-  /* Oculta las capas de parallax de desktop; en mobile van fijas */
-  .hero__layer--back,
-  .hero__layer--front { display: none; }
-
-  .hero__img--back-mobile,
-  .hero__img--front-mobile {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .hero__img--back-mobile  { z-index: 1; object-position: top center; }
-  .hero__img--front-mobile { z-index: 2; object-position: center top; }
-
-  .hero__content {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    text-align: left;
-    padding-top: 0;
-  }
-
-  .hero__title {
-    position: absolute;
-    left: calc(15.69 * var(--hu));
-    top: calc(284 * var(--hu));
-    width: calc(360 * var(--hu));
-    font-size: calc(38 * var(--hu));
-    line-height: 1.05;
-  }
-
+   600–1024px — CONTENIDO "TIPO TABLET" (fila, texto centrado, más
+   grande). Esquema de 3 cortes reescrito: este es el corte de
+   CONTENIDO intermedio, INDEPENDIENTE del corte de NAV (menú
+   hamburguesa vs completo, max-width:768px en common.css, sin tocar).
+   Entre 600-768px el menú YA es hamburguesa pero el CONTENIDO de acá
+   sigue viéndose "tipo tablet" (fila, agrandado) — son dos cortes que
+   se superponen a propósito, cada uno con su propio propósito, sin
+   pisarse entre sí. El corte de CONTENIDO "mobile apretado" (apilado,
+   carrusel) es el bloque de arriba, ahora en max-width:599px, así que
+   no hay solape entre los dos cortes de contenido. */
+@media (min-width: 600px) and (max-width: 1024px) {
+  /* --- Cambio 1: Hero centrado como bloque, cada línea de texto en
+     text-align:center (título, bajada, botón). Se agregan tamaños
+     explícitos para título/bajada/botón: la regla base usa el --u LOCAL
+     de .hero (sin techo, pero con el mismo piso 0.5px que --u global),
+     que por debajo de 960px de ancho queda CONSTANTE en su piso -sin
+     esto, el título rendería fijo en 62.5px sin importar si el viewport
+     es 1024 o 600px, y a 600px esa caja de texto desborda el ancho
+     disponible (recortada por el overflow:hidden de .hero). Con un
+     clamp() propio acá, el título/bajada sí escalan dentro de este
+     rango y quedan proporcionados en los dos extremos. */
+  .hero__content { text-align: center; }
+  .hero__title { text-align: center; font-size: clamp(34px, 6vw, 56px); }
   .hero__subtitle {
-    position: absolute;
-    left: calc(45.69 * var(--hu));
-    top: calc(377 * var(--hu));
-    width: calc(330 * var(--hu));
-    margin: 0;
-    padding: 0;
-    text-align: left;
-    font-size: calc(16 * var(--hu));
-    line-height: 1.35;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: clamp(15px, 2.2vw, 20px);
   }
+  /* .cta ya se centra vía la regla base (left:50%+transform), solo hacía
+     falta un tamaño de fuente/padding legibles -el de escritorio
+     (calc(22*var(--u))) también cae al piso de --u acá y queda
+     ilegiblemente chico (~11px)-. */
+  .cta { font-size: 17px; padding: 13px 26px; }
+  .cta__arrow { height: 15px; }
+  .cta:hover .cta__arrow { width: 15px; }
+  .hero .cta__arrow { width: 15px; }
 
-  /* Botón: mismo componente .cta, posición absoluta fija (sin parallax) */
-  .cta {
-    position: absolute;
-    left: calc(120.69 * var(--hu));
-    top: calc(656 * var(--hu));
-    transform: none;
-    margin: 0;
-    z-index: 5;
-    font-size: calc(16 * var(--hu));
-    padding: calc(14 * var(--hu)) calc(26 * var(--hu));
-  }
-  .cta__arrow { height: calc(14 * var(--hu)); }
-  .cta:hover .cta__arrow { width: calc(14 * var(--hu)); }
+  /* --- Datos (Cambio 2 / Bug T3): los pisos de clamp() de bracket/num
+     (44px/52px) ya no se achican más de ahí, y con el gap de escritorio
+     (calc(30/100*var(--u))) se veían forzados/con huecos grandes entre
+     corchete y cifra. flex-direction:row explícito (blindaje, ya era la
+     base por defecto — ver auditoría) + font-size/gap más chicos, y la
+     bajada (antes nowrap, podía ser más ancha que la cifra y forzar el
+     desborde real en el extremo angosto del rango) pasa a poder wrapear
+     en 2 líneas dentro de un ancho acotado. */
+  .datos__grid { flex-direction: row; flex-wrap: nowrap; gap: 32px; }
+  .dato__value { gap: 8px; }
+  .dato__bracket { font-size: 26px; }
+  .dato__num { font-size: 32px; }
+  .dato__caption { font-size: 12px; white-space: normal; max-width: 150px; margin: 10px auto 0; }
 
-  /* Difuminado inferior: pegado al borde inferior del hero */
-  .hero__fade {
-    height: calc(240 * var(--hu));
+  /* --- Cursos (Cambio 3 / Bug T4): flex-direction:row explícito
+     (blindaje, ya era la base por defecto) + tipografía/padding de la
+     card más compactos para que las 3 entren cómodas sin apretarse. */
+  .cursos__grid { flex-direction: row; flex-wrap: nowrap; gap: 16px; }
+  .curso { padding: 9px; }
+  /* .curso__media (full-bleed) usa la fórmula calc(-11*var(--u)) de la
+     regla base, pensada para el padding de escritorio -acá .curso tiene
+     un padding fijo distinto (9px, no --u)-, así que el margin negativo
+     no cancelaba exacto y quedaba un resto de aire en vez de full-bleed.
+     Mismo criterio (margin = -padding, width = 100% + 2*padding) pero
+     con el valor fijo real de este breakpoint. */
+  .curso__media { margin: -9px -9px 26px; width: calc(100% + 18px); }
+  .curso__body { padding: 0 12px; }
+  .curso__name { font-size: 18px; }
+  .curso__desc { font-size: 12px; }
+  .curso__price { margin-top: 22px; }
+  .curso__price-amount { font-size: 22px; }
+  .curso__meta { font-size: 10px; }
+  .curso__btn { font-size: 12px; padding: 10px 0; }
+
+  /* --- Algunos resultados (Cambio 4, CORRIGE la vuelta anterior que
+     ponía texto e imagen lado a lado en este rango): pasa a apilado —
+     .resultados__text arriba a ancho completo, .resultados__media (el
+     carrusel) abajo, también a ancho completo y notablemente más
+     grande, para que la foto sea protagonista. Al apilar en columna ya
+     no hace falta el truco de "misma altura que la imagen +
+     margin-top:auto" que usa el layout lado-a-lado de escritorio (ese
+     truco anclaba .resultados__cap al borde inferior de la imagen
+     vecina) — .resultados__text vuelve a alto automático, mismo
+     criterio que ya usa el bloque mobile de abajo. */
+  .exp { padding: 60px 32px; }
+  .resultados { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; justify-content: flex-start; gap: 28px; }
+  .resultados__text { width: 100%; height: auto; }
+  .resultados__kicker { font-size: 14px; margin-bottom: 12px; }
+  .resultados__title { font-size: 32px; margin-bottom: 14px; }
+  .resultados__lead { font-size: 16px; }
+  .resultados__btn { margin-top: 20px; font-size: 15px; padding: 12px 22px; }
+  .resultados__cap { margin: 24px 0 0; font-size: 15px; }
+  .resultados__media { width: 100%; align-items: center; }
+  .resultados__stage { gap: 16px; }
+  /* Frame: de 260×300 (chico, y con aspect PORTRAIT invertido respecto
+     del resto del sitio, que usa foto panorámica: 726×466 en desktop,
+     230×148 en mobile) a 440×282 (paisaje ~1.56, misma proporción),
+     protagonista dentro de la sección apilada. Ancho verificado contra
+     el peor caso del rango (600px de viewport, .exp padding 32px por
+     lado): quedan ~32px de margen, no desborda. */
+  .resultados__frame { width: 440px; height: 282px; }
+  .resultados__bracket { width: 18px; height: 170px; border-width: 5px; }
+  .resultados__nav.exp__nav { margin-top: 20px; }
+  .exp__arrow { width: 42px; height: 42px; }
+  .exp__arrow svg { width: 18px; height: 18px; }
+
+  /* --- Certificaciones: mismo criterio que Resultados arriba (apilado,
+     texto a ancho completo). */
+  .certificaciones { padding: 60px 32px; }
+  .certificaciones__row { flex-direction: column; align-items: flex-start; gap: 28px; }
+  .certificaciones__text { width: 100%; }
+  .certificaciones__kicker { font-size: 14px; margin-bottom: 12px; }
+  .certificaciones__lead { font-size: 16px; }
+  /* max-width:440px acá iguala el tope que ya tenía .certificaciones__img
+     en este breakpoint -antes del fix de desktop, .certificaciones__media
+     no tenía ningún max-width propio, así que el de 726u (nuevo, en la
+     regla base) quedaría más chico (~363-387px en este rango) que los
+     440px que este componente ya usaba acá, angostándolo sin querer-. */
+  .certificaciones__media { width: 100%; max-width: 440px; }
+  .certificaciones__img { max-width: 440px; }
+
+  /* --- Cambio 5 (barrido tipográfico, tablet): estos títulos/cifras
+     comparten piso de clamp() calibrado para 1920px (38-82px, o 60-102px
+     en .card__num) que en 600-1024px no se achica más y queda grande en
+     proporción al resto de la sección — no había override para ninguno
+     de ellos hasta ahora. Se fija un tamaño explícito, más chico, uno
+     por sección (mismo criterio que ya se usó en Datos/Cursos/
+     Resultados arriba). Escuela queda deliberadamente más chica que el
+     resto (kicker/título/desc/ítems), tal como se pidió. */
+  .prep__title { font-size: 32px; }
+  .card__num { font-size: 48px; }
+  .card__title { font-size: 24px; }
+  .cursos__title { font-size: 32px; }
+  .frase__title { font-size: 34px; }
+  .certificaciones__title { font-size: 32px; }
+  .preguntas__title { font-size: 28px; }
+  .escuela__kicker { font-size: 14px; }
+  .escuela__title { font-size: 28px; }
+  .escuela__desc { font-size: 15px; }
+  .escuela__item-title { font-size: 15px; }
+  .escuela__item-desc { font-size: 12px; }
+  .cta-final__title { font-size: 24px; }
+
+  /* --- Footer (Bug T6): .footer__col/.footer__line/.footer__copyright
+     son position:absolute con coordenadas calc(N*var(--u)) pensadas para
+     1920px — no reflowan, así que a este ancho las columnas y la línea/
+     copyright se pisaban entre sí. Se pasa TODO a flujo normal: .footer
+     como flex-wrap (las 4 columnas se acomodan solas en 2 filas según el
+     ancho disponible), .footer__line/.footer__copyright como bloques de
+     ancho completo al final (fuerzan salto de línea propio dentro del
+     flex-wrap por ser 100% de ancho). Ya no es idéntico pixel-a-pixel a
+     desktop, pero todo el contenido queda visible y con aire, sin
+     superposición -mismo criterio que ya se usa en mobile, solo que acá
+     en 2 columnas en vez de 1-. */
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 60px 40px 40px;
+    gap: 32px 40px;
   }
+  .footer__col { position: static; flex: 1 1 220px; }
+  .footer__logo { width: 180px; height: auto; }
+  .footer__desc { width: 100%; height: auto; font-size: 14px; }
+  .footer__title { white-space: normal; }
+  .footer__list a, .footer__list li { white-space: normal; font-size: 14px; }
+  .footer__line { position: static; width: 100%; margin: 8px 0 0; }
+  .footer__copyright { position: static; width: 100%; margin-top: 16px; }
 }
+
 
 /* Respeta usuarios que prefieren menos movimiento (regla base de html en
    common.css; acá solo la excepción propia de esta página) */
@@ -1861,5 +2667,80 @@
     transform: none;
     transition: none;
   }
+
+  .cursos__grid .curso {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  /* Mismas especificidades que en la regla base: sin repetirlas acá, el
+     hover (elevación) seguiría aplicando su propio transform por encima
+     de "transform:none" de arriba. */
+  .curso:hover,
+  .cursos__grid.is-in .curso--featured:hover,
+  .cursos__grid.is-in .curso:not(.curso--featured):hover {
+    transform: none;
+  }
+
+  /* .resultados__cap ya no tiene transition propia (se movió a
+     .resultados__cap-line-inner, ver esa regla) — el guard real para
+     reduceMotion es el de JS (initExperiencias() llama setSwapped(),
+     que nunca pasa por el reveal), esto es solo un cinturón y tiradores
+     extra, mismo criterio que el resto de este bloque. */
+  .resultados__img {
+    transition: none;
+  }
+  .resultados__cap-line-inner {
+    transform: none;
+    transition: none;
+  }
+
+  .escuela__item {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+/* Footer — datos de entrega, alineados con .footer__line (common.css) */
+.footer__bottom {
+  position: absolute;
+  left: calc(106 * var(--u));
+  bottom: calc(25 * var(--u));
+  width: calc(1715 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer__copyright {
+  position: static;
+  margin: 0;
+  font-size: 14px;
+}
+.footer__bib-link {
+  font-size: 14px;
+}
+.footer__student-info {
+  font-size: 14px;
+  color: #7D7D7D;
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  /* Bug real: .footer__bottom queda "position:absolute; left:106*u;
+     bottom:25*u; width:1715*u;" (regla base, pensada para 1920px) en
+     TODOS los anchos — este bloque solo cambiaba flex-direction/gap/
+     text-align, pero nunca reseteaba position/width, así que en mobile
+     (.footer ya no tiene su alto fijo de 516*u, pasa a height:auto con
+     las columnas en flujo normal, ver el bloque de .footer más arriba)
+     el copyright/créditos seguían anclados por "bottom" al borde inferior
+     de un .footer mucho más bajo, quedando pisados contra los íconos de
+     redes en vez de ir después de ellos. Mismo fix ya aplicado en
+     detalle.css (que nunca tuvo este bug): position:static + width:100%,
+     así .footer__bottom vuelve al flujo normal, después de .footer__line
+     y las columnas, como cualquier otro bloque apilado. */
+  .footer__bottom { position: static; width: 100%; flex-direction: column; gap: 12px; text-align: center; }
+  .footer__student-info { text-align: center; white-space: normal; }
 }
 

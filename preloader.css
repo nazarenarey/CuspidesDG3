@@ -1,0 +1,102 @@
+/* =====================================================================
+   PRELOADER — compartido entre Home y Detalle (ver preloader.js).
+   Requiere las variables de common.css (--color-dark, --color-bg,
+   --font-text) y vive en el <head> junto a common.css, antes del CSS
+   propio de cada página, para pintar sin flash desde el primer frame.
+   ===================================================================== */
+
+/* Bloquea scroll mientras el preloader está visible. La clase la trae
+   el propio <body> desde el HTML inicial (no la agrega JS) para que no
+   haya ninguna ventana de tiempo, por corta que sea, sin scroll
+   bloqueado; JS la saca al terminar. */
+body.is-loading { overflow: hidden; }
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;             /* por encima de todo: header (100), paneles (40), etc. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-dark);
+  will-change: transform;
+}
+
+.preloader__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 28px);
+  padding: 0 24px;
+}
+
+.preloader__logo {
+  width: clamp(260px, 20vw, 340px);
+  height: auto;              /* SVG externo: mantiene proporción, siempre nítido */
+  display: block;
+  /* Fade-in de entrada: CSS puro (@keyframes), a propósito -ver
+     initLogoFadeLock() en preloader.js para la segunda mitad del fix,
+     el bloque de acá es la primera-. El contador y la salida del
+     preloader SÍ usan GSAP porque dependen de un valor que avanza en el
+     tiempo o de una señal async de "carga lista"; este fade no depende
+     de nada de eso, arranca solo apenas el navegador pinta el elemento.
+     `will-change:opacity` (nuevo): el PADRE (.preloader) tiene
+     will-change:transform para su propio slide de salida -al llegar al
+     100%, exit() (preloader.js) le escribe un `transform` inline nuevo,
+     lo que promueve a `.preloader` a su propia capa de composición justo
+     en ese instante-. Sin su propio `will-change` acá, el navegador podía
+     tener que re-promover TAMBIÉN a `.preloader__logo` a una capa nueva
+     en ese mismo instante (heredaba el contexto de composición del
+     padre), y esa repromoción a mitad de una animación de opacity ya
+     terminada es una causa conocida de flash/titileo de un frame. Con su
+     propia capa desde el arranque (no reactiva al cambio del padre), la
+     promoción del padre más adelante no la afecta.
+     `opacity:1` de reposo (no 0 con `forwards` pisándolo): con
+     `forwards`, el 1 final queda como una capa de animación superpuesta
+     a un valor base que sigue siendo 0 por debajo -ver initLogoFadeLock()
+     para el remate final que además DESMONTA la animación por completo
+     al terminar, sin dejar ninguna ambigüedad de la que un repintado
+     pueda "volver". */
+  opacity: 1;
+  will-change: opacity;
+  animation: preloaderLogoFadeIn .6s ease-out;
+}
+
+@keyframes preloaderLogoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.preloader__count {
+  position: absolute;
+  right: clamp(20px, 4vw, 48px);
+  bottom: clamp(20px, 4vw, 40px);
+
+
+  margin: 0;
+  font-family: "Fustat", sans-serif;
+  font-weight: 500;          /* Fustat SemiBold */
+  font-size: 84px;;
+  letter-spacing: 0.06em;
+  color: var(--color-bg);
+}
+
+/* Fallbacks CSS puros (solo se usan si GSAP no llegó a cargar, ver
+   preloader.js) — misma curva/duración que el tween de GSAP. */
+.preloader--exit-slide {
+  transition: transform .9s cubic-bezier(0.65, 0, 0.35, 1);
+  transform: translateY(-100%);
+}
+.preloader--exit-fade {
+  transition: opacity .4s ease;
+  opacity: 0;
+}
+
+/* noscript: si JS está deshabilitado, el sitio debe quedar 100% usable
+   (ver <noscript> en el <head> de cada página, que fuerza este estado
+   sin depender de JS). */
+.preloader.no-js-hidden { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader__logo { opacity: 1; animation: none; }
+}

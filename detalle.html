@@ -4,20 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cúspides — Formación de guías</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
   <!-- ====== Tipografías (Google Fonts) ======
        Mismas familias que la Home: Bricolage Grotesque (título) y Fustat
-       (nav, bajada, botón). Solo se cargan los pesos que se usan en esta
-       página: Bricolage 400 (título) y Fustat 500/600 (bajada/nav/botón). -->
+       (nav, bajada, botón). Pesos cargados: Bricolage 400 (títulos), 500
+       (Medium, labels de "Información") y 600 (SemiBold, "Registros del
+       proceso" y valores de "Información") + Fustat 400 (Regular, solo
+       nombre/edad de "Testimonios"), 500 y 600. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400&family=Fustat:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Fustat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- ====== Cabinet Grotesk (Fontshare) ======
+       NO está en Google Fonts -es una fuente exclusiva de Fontshare-.
+       Se usa ÚNICAMENTE para el glifo de cierre de comillas ("”") del
+       testimonio en "Testimonios" (pedido explícito); el resto del
+       texto sigue en Fustat. Peso 700 (Bold), el más parecido al peso
+       visual del texto (Fustat SemiBold) para ese único carácter. -->
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700&display=swap">
 
   <!-- ====== Estilos ====== -->
   <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="preloader.css">
   <link rel="stylesheet" href="detalle.css">
+
+  <!-- Sin JS: el sitio debe quedar 100% navegable, el preloader nunca
+       debe bloquearlo (ver preloader.js/preloader.css). -->
+  <noscript>
+    <style>
+      .preloader { display: none !important; }
+      body.is-loading { overflow: auto !important; }
+    </style>
+  </noscript>
 </head>
-<body>
+<body class="is-loading">
+
+  <!-- =========================================================
+       PRELOADER — markup mínimo, existe desde el primer render (ver
+       preloader.js/preloader.css, compartidos con index.html).
+       data-hero-images: selector de las imágenes críticas del hero de
+       ESTA página, con las que se sincroniza el 100%.
+       ========================================================= -->
+  <div id="preloader" class="preloader" data-hero-images=".hero__bg, .hero__climber" aria-hidden="true">
+    <div class="preloader__inner">
+      <img src="assets/logocuspides.svg" alt="" class="preloader__logo">
+      <p class="preloader__count"><span class="preloader__count-num">0</span>%</p>
+    </div>
+  </div>
 
   <!-- =========================================================
        HEADER / NAV — mismo componente y mismos ítems que la Home
@@ -27,19 +61,19 @@
        ========================================================= -->
   <header class="header">
     <nav class="nav" aria-label="Navegación principal">
-      <a class="nav__brand" href="index.html#inicio" aria-label="Cúspides — inicio">
-        <img src="assets/marca.png" alt="Cúspides" class="nav__logo">
+      <a class="nav__brand" href="#inicio" aria-label="Cúspides — inicio">
+        <img src="assets/marcafooter.png" alt="Cúspides" class="nav__logo">
       </a>
 
       <ul class="nav__menu" id="navMenu">
-        <li><a href="index.html#inicio">Inicio</a></li>
-        <li><a href="index.html#nosotros">Nosotros</a></li>
-        <li><a href="index.html#preparacion">Preparación</a></li>
-        <li><a href="index.html#cursos">Cursos</a></li>
-        <li><a href="index.html#equipo">Equipo</a></li>
-        <li><a href="index.html#preguntas">Preguntas</a></li>
-        <li><a href="index.html#escuela">Escuela</a></li>
-        <li><a href="index.html#contacto" class="nav__cta">Contacto</a></li>
+        <li><a href="#inicio">INICIO</a></li>
+        <li><a href="#informacion">CURSO</a></li>
+        <li><a href="#desarrollo">DESARROLLO</a></li>
+        <li><a href="#equipo">EQUIPO</a></li>
+        <li><a href="#testimonios">TESTIMONIOS</a></li>
+        <li><a href="#equipamiento">EQUIPAMIENTO</a></li>
+        <li><a href="#preguntas">PREGUNTAS</a></li>
+        <li><a href="#contacto" class="nav__cta nav__cta--dark">CONTACTO</a></li>
       </ul>
 
       <button class="nav__burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMenu" id="navBurger">
@@ -68,6 +102,9 @@
         <img src="assets/frentedetalle.png" alt="" class="hero__climber" data-parallax="0.15">
       </div>
 
+      <!-- Degradado inferior: reusa 1:1 .hero__fade de la Home -->
+      <div class="hero__fade hero__fade--bottom" aria-hidden="true"></div>
+
       <!-- Capa 4: contenido estático, siempre por encima de las 3 capas anteriores -->
       <div class="hero__content">
         <h1 class="hero__title">
@@ -81,55 +118,57 @@
           alta montaña.
         </p>
 
-        <ul class="hero__info">
-          <li><span class="hero__info-label">VACANTES:</span> 16 alumnos</li>
-          <li><span class="hero__info-label">DURACIÓN:</span> 8 meses</li>
-          <li><span class="hero__info-label">NIVEL REQUERIDO:</span> Intermedio</li>
-        </ul>
+        <p class="hero__price">
+          <span class="hero__price-bracket">[</span>
+          <span class="hero__price-amount">$910.000</span>
+          <span class="hero__price-suffix">ARS</span>
+          <span class="hero__price-bracket">]</span>
+        </p>
 
-        <a href="#" class="hero__btn">Reservar mi lugar</a>
+        <a href="#" class="hero__btn">RESERVAR MI LUGAR</a>
 
         <!-- Etiqueta con scramble text sobre la imagen del escalador -->
         <div class="hero__tag">
           <span class="hero__tag-dot" aria-hidden="true"></span>
-          <span class="hero__tag-text" data-scramble>[ ALT. 6981M ]</span>
+          <span class="hero__tag-text" data-scramble>[ ALT. 3491M ]</span>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         INFORMACIÓN — barra de datos del curso + CTA
+         INFORMACIÓN — estadísticas del curso (reemplaza la barra
+         oscura + botón "Quiero postularme" anteriores). 3 datos
+         (Dificultad/Duración/Vacantes) centrados sobre fondo claro con
+         grilla, separados por líneas verticales -mismo componente
+         .datos__divider de la sección "Datos" del Home, reutilizado-.
          ========================================================= -->
     <section id="informacion" class="info">
 
       <!-- Textura de grilla reutilizada de la Home (mismo componente) -->
       <div class="grid-texture" aria-hidden="true"></div>
 
-      <div class="info__bar">
-        <ul class="info__list">
-          <li class="info__item">
-            <span class="info__label">Duración:</span>
-            <span class="info__value">10 meses</span>
-          </li>
-          <li class="info__item">
-            <span class="info__label">Modalidad:</span>
-            <span class="info__value">Presencial</span>
-          </li>
-          <li class="info__item">
-            <span class="info__label">Vacantes:</span>
-            <span class="info__value">12 alumnos</span>
-          </li>
-          <li class="info__item">
-            <span class="info__label">Nivel requerido:</span>
-            <span class="info__value">Avanzado</span>
-          </li>
-        </ul>
-      </div>
+      <div class="info__grid">
 
-      <!-- Botón: mismo componente .curso__btn ("Ver curso") de la Home,
-           reutilizado con el modificador de tamaño/posición propio de
-           esta sección. -->
-      <a class="curso__btn curso__btn--postular" href="#">Quiero postularme</a>
+        <div class="info__stat">
+          <p class="info__label">DIFICULTAD:</p>
+          <p class="info__value">AVANZADA</p>
+        </div>
+
+        <span class="info__divider" aria-hidden="true"></span>
+
+        <div class="info__stat">
+          <p class="info__label">DURACIÓN:</p>
+          <p class="info__value">8 MESES</p>
+        </div>
+
+        <span class="info__divider" aria-hidden="true"></span>
+
+        <div class="info__stat">
+          <p class="info__label">VACANTES:</p>
+          <p class="info__value">20 ALUMNOS</p>
+        </div>
+
+      </div>
     </section>
 
     <!-- =========================================================
@@ -141,39 +180,40 @@
       <!-- Mismo fondo y misma grilla reutilizados de "Información" -->
       <div class="grid-texture" aria-hidden="true"></div>
 
+      <p class="datos__kicker">[ SOBRE EL CURSO ]</p>
       <h2 class="datos__title">LO QUE VAS A APRENDER</h2>
 
       <div class="datos__items">
 
         <div class="datos__item datos__item--1">
-          <img class="datos__icon datos__icon--1" src="assets/iconoitem1.png" alt="Ícono de liderazgo y conducción">
+          <img class="datos__icon datos__icon--1" src="assets/iconoitemdetalle1.png" alt="Ícono de liderazgo y conducción">
           <div class="datos__item-text">
-            <h3 class="datos__item-title">LIDERAZGO Y CONDUCCIÓN</h3>
-            <p class="datos__item-desc">Aprendé a conducir grupos y<br> tomar decisiones responsables<br> en montaña.</p>
+            <h3 class="datos__item-title">NAVEGACIÓN</h3>
+            <p class="datos__item-desc">Aprendé a orientate con mapa,<br> brújula y GPS en cualquier terreno.</p>
           </div>
         </div>
 
         <div class="datos__item datos__item--2">
-          <img class="datos__icon datos__icon--2" src="assets/iconoitem2.png" alt="Ícono de maniobras técnicas">
+          <img class="datos__icon datos__icon--2" src="assets/iconoitemdetalle2.png" alt="Ícono de maniobras técnicas">
           <div class="datos__item-text">
-            <h3 class="datos__item-title">MANIOBRAS TÉCNICAS</h3>
-            <p class="datos__item-desc">Perfeccioná el uso de<br> cuerdas, anclajes y técnicas<br> de progresión.</p>
+            <h3 class="datos__item-title">TÉCNICAS DE PROGRESIÓN</h3>
+            <p class="datos__item-desc">Aplicá maniobras seguras en <br> roca, nieve y hielo.</p>
           </div>
         </div>
 
         <div class="datos__item datos__item--3">
-          <img class="datos__icon datos__icon--3" src="assets/iconoitem3.png" alt="Ícono de primeros auxilios">
+          <img class="datos__icon datos__icon--3" src="assets/iconoitemdetalle3.png" alt="Ícono de primeros auxilios">
           <div class="datos__item-text">
-            <h3 class="datos__item-title">PRIMEROS AUXILIOS</h3>
-            <p class="datos__item-desc">Actuá correctamente ante<br> emergencias en zonas agrestes y<br> de difícil acceso.</p>
+            <h3 class="datos__item-title">GESTIÓN DEL RIESGO</h3>
+            <p class="datos__item-desc">Identificá peligros y actuá con<br> criterio en montaña.</p>
           </div>
         </div>
 
         <div class="datos__item datos__item--4">
           <img class="datos__icon datos__icon--4" src="assets/iconoitem4.png" alt="Ícono de logística de expedición">
           <div class="datos__item-text">
-            <h3 class="datos__item-title">LOGÍSTICA DE EXPEDICIÓN</h3>
-            <p class="datos__item-desc">Organizá salidas considerando<br> tiempos, recursos y condiciones<br> del entorno.</p>
+            <h3 class="datos__item-title">PLANIFICACIÓN</h3>
+            <p class="datos__item-desc">Organizá expediciones de forma <br> segura y eficiente.</p>
           </div>
         </div>
 
@@ -181,74 +221,233 @@
     </section>
 
     <!-- =========================================================
-         CRONOGRAMA — "Plan de formación" (acordeón)
+         CRONOGRAMA — "Plan de formación" (cards apilables con scroll)
          Encabezado: mismo layout que .cursos__header de la Home
          (bajada + título a la izquierda, texto descriptivo a la
-         derecha, alineados al final). Acordeón: mismo componente
-         que .pregunta de la sección "Preguntas" de la Home (estilos,
-         animación de flecha 180° y comportamiento de apertura
-         múltiple, sin modificar).
+         derecha, alineados al final) — sin cambios respecto a la
+         versión anterior de esta sección. Reemplaza al acordeón de 4
+         ítems: ahora son 4 cards de tamaño fijo que se van apilando
+         mientras se scrollea (GSAP + ScrollTrigger, ver initCronograma
+         en detalle.js), pineando toda la sección durante la
+         animación. Ver CLAUDE.md para el detalle del mecanismo.
          ========================================================= -->
-    <section id="cronograma" class="crono">
+    <section id="desarrollo" class="crono">
+
+      <p class="crono__kicker">[ DESARROLLO ]
+      </p>
 
       <div class="crono__header">
-        <div class="crono__intro">
-          <p class="crono__kicker">[ CRONOGRAMA ]</p>
-          <h2 class="crono__title">PLAN DE FORMACIÓN</h2>
-        </div>
-        <p class="crono__lead">Cada módulo responde a un objetivo específico dentro del proceso de formación, combinando contenidos técnicos y prácticas en terreno.</p>
+
+       <h2 class="crono__title">PLAN DE FORMACIÓN
+       </h2>
+
+       <p class="crono__lead">Cada ascenso requiere de habilidades diferentes, por eso cada programa está hecho para responder a las demandas  de cada objetivo. 
+       </p>
+
       </div>
 
-      <div class="crono__list">
+      <div class="crono__stack" data-crono-stack>
 
-        <div class="crono-item">
-          <button class="crono-item__header" type="button" aria-expanded="false">
-            <span class="crono-item__number">01.</span>
-            <span class="crono-item__name">Fundamentos del guía</span>
-            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
-          </button>
-          <div class="crono-item__answer-wrap">
-            <p class="crono-item__answer">(Meses 1–2) Incorporá las bases del liderazgo, la planificación y la gestión del riesgo que definen el rol de un guía de montaña.</p>
-          </div>
-          <span class="crono-item__line" aria-hidden="true"></span>
+        <article class="crono-card crono-card--01" data-crono-card>
+          <span class="crono-card__number">[01]</span>
+          <h3 class="crono-card__title">Diseño de expediciones</h3>
+          <p class="crono-card__months">Meses 1-2</p>
+          <p class="crono-card__desc">Aprendé a definir objetivos, analizar rutas, interpretar pronósticos climáticos y elaborar un plan de expedición considerando tiempos, recursos y posibles escenarios.</p>
+        </article>
+
+        <article class="crono-card crono-card--02" data-crono-card aria-hidden="true">
+          <span class="crono-card__number">[02]</span>
+          <h3 class="crono-card__title">Logísitica y operación</h3>
+          <p class="crono-card__months">Meses 3-4</p>
+          <p class="crono-card__desc">Desarrollá herramientas necesarias para organizar una expedición de varios días, administrar los tiempos y poder coordinar el trabajo del equipo.</p>
+        </article>
+
+        <article class="crono-card crono-card--03" data-crono-card aria-hidden="true">
+          <span class="crono-card__number">[03]</span>
+          <h3 class="crono-card__title">Gestión en terreno</h3>
+          <p class="crono-card__months">Meses 5-6</p>
+          <p class="crono-card__desc">Aplicá la planificación en escenarios reales, aprendiendo a evaluar riesgos, adaptar decisiones según las condiciones del entorno y responder ante imprevistos.</p>
+        </article>
+
+        <article class="crono-card crono-card--04" data-crono-card aria-hidden="true">
+          <span class="crono-card__number">[04]</span>
+          <h3 class="crono-card__title">Expedición final</h3>
+          <p class="crono-card__months">Meses 7-8</p>
+          <p class="crono-card__desc">Como cierre participá en una expedición grupal integradora donde pondrás en práctica todo lo aprendido, participando en la planificación, logística y conducción.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         REGISTROS DEL PROCESO — galería marquee infinita
+         Header (kicker+título) CENTRADO -a diferencia del resto de
+         headers de esta página, alineados a la izquierda-, mismo
+         padding lateral que el resto del sitio (--section-padding-*).
+         La fila de imágenes es FULL-BLEED: como .registros no tiene
+         padding horizontal propio, ya ocupa el 100% del viewport sin
+         necesidad de ningún truco de "breakout". Loop infinito 100%
+         CSS (@keyframes + translateX(-50%), ver detalle.css) — sin
+         JS: el track duplica una vez el set de 8 imágenes (16 en
+         total), el segundo set lleva alt="" + aria-hidden="true" para
+         no duplicar el contenido de cara a un lector de pantalla.
+         ========================================================= -->
+    <section id="registros" class="registros">
+
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="registros__header">
+        <p class="registros__kicker">[ EN ACCIÓN ]</p>
+        <h2 class="registros__title">REGISTROS DEL PROCESO</h2>
+      </div>
+
+      <div class="registros__marquee">
+        <div class="registros__track">
+
+          <img class="registros__img registros__img--tall"  src="assets/imag1carrousel.png" alt="Montañista descansando sobre la nieve, preparando el equipo antes de continuar el ascenso.">
+          <img class="registros__img registros__img--short" src="assets/imag2carrousel.png" alt="Guía escalando una pendiente nevada con equipo técnico de alta montaña.">
+          <img class="registros__img registros__img--tall"  src="assets/imag3carrousel.png" alt="Cordada de alumnos avanzando en fila sobre un glaciar.">
+          <img class="registros__img registros__img--short" src="assets/imag4carrousel.png" alt="Dos alpinistas preparando comida caliente en el campamento.">
+          <img class="registros__img registros__img--tall"  src="assets/imag5carrousel.png" alt="Equipo de guías planificando una ruta sobre mapas topográficos.">
+          <img class="registros__img registros__img--short" src="assets/imag6carrousel.png" alt="Campamento de carpas amarillas al pie de una montaña nevada.">
+          <img class="registros__img registros__img--tall"  src="assets/imag7carrousel.png" alt="Grupo de alumnos practicando técnicas de escalada en un rocódromo indoor.">
+          <img class="registros__img registros__img--short" src="assets/imag8carrousel.png" alt="Montañista alcanzando la cumbre con vista despejada sobre las nubes.">
+
+          <img class="registros__img registros__img--tall"  src="assets/imag1carrousel.png" alt="" aria-hidden="true">
+          <img class="registros__img registros__img--short" src="assets/imag2carrousel.png" alt="" aria-hidden="true">
+          <img class="registros__img registros__img--tall"  src="assets/imag3carrousel.png" alt="" aria-hidden="true">
+          <img class="registros__img registros__img--short" src="assets/imag4carrousel.png" alt="" aria-hidden="true">
+          <img class="registros__img registros__img--tall"  src="assets/imag5carrousel.png" alt="" aria-hidden="true">
+          <img class="registros__img registros__img--short" src="assets/imag6carrousel.png" alt="" aria-hidden="true">
+          <img class="registros__img registros__img--tall"  src="assets/imag7carrousel.png" alt="" aria-hidden="true">
+          <img class="registros__img registros__img--short" src="assets/imag8carrousel.png" alt="" aria-hidden="true">
+
         </div>
+      </div>
+    </section>
 
-        <div class="crono-item">
-          <button class="crono-item__header" type="button" aria-expanded="false">
-            <span class="crono-item__number">02.</span>
-            <span class="crono-item__name">Técnicas Avanzadas</span>
-            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
-          </button>
-          <div class="crono-item__answer-wrap">
-            <p class="crono-item__answer">(Meses 3–5) Profundizá en maniobras con cuerdas, navegación, anclajes y progresión sobre distintos tipos de terreno.</p>
-          </div>
-          <span class="crono-item__line" aria-hidden="true"></span>
+    <!-- =========================================================
+         EQUIPO — "Aprendé de profesionales" (reposicionada: ahora
+         va inmediatamente después de "Registros del proceso", antes
+         iba después de "Equipamiento"/antes del CTA final).
+         Encabezado: mismo componente que .equipo__header de la Home
+         (idéntico al usado en "Equipamiento", clase sin renombrar
+         porque esta SÍ es la sección "Equipo" real), título forzado a
+         2 líneas. Cards: mismo componente `.miembro` (foto + botón
+         +/− + panel), cada una independiente entre sí (no es un
+         acordeón: pueden quedar varias abiertas a la vez) — toggle
+         reutilizado 1:1 de initEquipo() en detalle.js, sin cambios.
+         Rediseño: nombre siempre visible (scrim + label) en vez de
+         adentro del panel; panel sin certificaciones, solo cargo +
+         descripción; radio de card/foto/panel unificado a 15px; botón
+         +/- movido a la esquina inferior derecha de la foto.
+         ========================================================= -->
+    <section id="equipo" class="equipo">
+
+      <div class="grid-texture" aria-hidden="true"></div>
+
+      <div class="equipo__header">
+        <div class="equipo__intro">
+          <p class="equipo__kicker">[ EQUIPO ]</p>
+          <h2 class="equipo__title">APRENDÉ DE<br>PROFESIONALES</h2>
         </div>
+        <p class="equipo__lead">El programa está dirigido por un equipo de instructores con experiencia y especializados en alpinismo, liderazgo y seguridad en montaña.</p>
+      </div>
 
-        <div class="crono-item">
-          <button class="crono-item__header" type="button" aria-expanded="false">
-            <span class="crono-item__number">03.</span>
-            <span class="crono-item__name">Prácticas en Terreno</span>
-            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
-          </button>
-          <div class="crono-item__answer-wrap">
-            <p class="crono-item__answer">(Meses 6–8) Aplicá los conocimientos adquiridos en escenarios reales, enfrentando situaciones propias de la alta montaña.</p>
+      <div class="equipo__grid" data-lenis-prevent-auto>
+
+        <!-- Card 1 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/cardequipo1.png" alt="Santiago Ferrer">
+          <div class="miembro__scrim" aria-hidden="true"></div>
+          <p class="miembro__label">[ SANTIAGO FERRER ]</p>
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Santiago Ferrer"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <p class="miembro__role">Director Técnico</p>
+              <p class="miembro__desc">| Responsable de la formación en gestión del riesgo, navegación y toma de decisiones en terreno. Su trabajo se centra en desarrollar criterio además de técnica.</p>
+            </div>
           </div>
-          <span class="crono-item__line" aria-hidden="true"></span>
-        </div>
+        </article>
 
-        <div class="crono-item">
-          <button class="crono-item__header" type="button" aria-expanded="false">
-            <span class="crono-item__number">04.</span>
-            <span class="crono-item__name">Evaluación Final</span>
-            <svg class="crono-item__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
-          </button>
-          <div class="crono-item__answer-wrap">
-            <p class="crono-item__answer">(Meses 9–10) Demostrá las competencias desarrolladas durante el programa mediante evaluaciones prácticas y ejercicios integradores.</p>
+        <!-- Card 2 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/cardequipo2.png" alt="Marcos Aguirre">
+          <div class="miembro__scrim" aria-hidden="true"></div>
+          <p class="miembro__label">[ MARCOS AGUIRRE ]</p>
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Marcos Aguirre"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <p class="miembro__role">Preparador Físico</p>
+              <p class="miembro__desc">| Diseña y supervisa la preparación física necesaria para afrontar largas jornadas, la carga del equipo y las condiciones más exigentes en los entornos de alta montaña.</p>
+            </div>
           </div>
-          <span class="crono-item__line" aria-hidden="true"></span>
-        </div>
+        </article>
 
+        <!-- Card 3 -->
+        <article class="miembro">
+          <img class="miembro__img" src="assets/cardequipo3.png" alt="Lucía Benitez">
+          <div class="miembro__scrim" aria-hidden="true"></div>
+          <p class="miembro__label">[ LUCÍA BENITEZ ]</p>
+          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Lucía Benitez"></button>
+          <div class="miembro__popup">
+            <div class="miembro__popup-inner">
+              <p class="miembro__role">Instructora de Seguridad</p>
+              <p class="miembro__desc">| Capacita a los participantes en gestión del riesgo, evaluación del entorno y aplicación de protocolos de seguridad durante expediciones en alta montaña.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Puntitos indicadores del carrusel (solo visibles/relevantes en
+           mobile, ver .equipo__dots en detalle.css): se generan
+           dinámicamente en initEquipoDots() (detalle.js) según la
+           cantidad real de .miembro que haya, arranca vacío a propósito. -->
+      <div class="equipo__dots" id="equipoDots" aria-hidden="true"></div>
+    </section>
+
+    <!-- =========================================================
+         TESTIMONIOS — carrusel de 2 columnas (foto + panel oscuro)
+         Flechas: mismo componente `.exp__nav`/`.exp__arrow` que
+         "Algunos resultados" del Home (círculo, borde, ícono interno),
+         reutilizado sin modificar -el fondo oscuro de este panel es el
+         mismo `var(--color-dark)` contra el que ya funciona ese
+         componente en el Home, así que no hizo falta adaptar color.
+         Contenido dinámico (imagen/testimonio/nombre) manejado por
+         initTestimonios() en detalle.js; label/comillas/línea/flechas
+         son fijos, no se tocan al navegar. Ver detalle.css para la
+         animación de reveal por línea.
+         ========================================================= -->
+    <section id="testimonios" class="testimonios">
+
+      <div class="testimonios__media">
+        <img class="testimonios__img" id="testimoniosImg" src="assets/testimonio1.png" alt="Testimonio de Federica Larrea">
+      </div>
+
+      <div class="testimonios__panel">
+        <div class="testimonios__inner">
+
+          <p class="testimonios__kicker">[ TESTIMONIOS ]</p>
+
+          <div class="testimonios__mark" aria-hidden="true">&ldquo;</div>
+
+          <div class="testimonios__content" aria-live="polite" data-lenis-prevent-auto>
+            <blockquote class="testimonios__quote" id="testimoniosQuote"></blockquote>
+            <span class="testimonios__divider" aria-hidden="true"></span>
+            <p class="testimonios__author" id="testimoniosAuthor"></p>
+          </div>
+
+          <div class="testimonios__nav">
+            <button class="exp__arrow testimonios__arrow" type="button" id="testimoniosPrev" aria-label="Testimonio anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg>
+            </button>
+            <button class="exp__arrow testimonios__arrow" type="button" id="testimoniosNext" aria-label="Testimonio siguiente">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg>
+            </button>
+          </div>
+
+        </div>
       </div>
     </section>
 
@@ -265,12 +464,17 @@
 
       <div class="grid-texture" aria-hidden="true"></div>
 
+      <p class="equip__kicker">[ EQUIPAMIENTO ]
+      </p>
+
       <div class="equip__header">
-        <div class="equip__intro">
-          <p class="equip__kicker">[ EQUIPAMIENTO ]</p>
-          <h2 class="equip__title">LO ESCENCIAL<br>EN CADA PRÁCTICA</h2>
-        </div>
-        <p class="equip__lead">Todo el material utilizado durante las prácticas es proporcionado por Cúspides y cumple con los estándares necesarios para actividades de montaña.</p>
+
+       <h2 class="equip__title">LO ESCENCIAL EN CADA PRÁCTICA
+       </h2>
+
+       <p class="equip__lead">Te proporcionamos todo el material que vas a utilizar durante las prácticas y que cumple con los estándares necesarios para actividades de montaña.
+       </p>
+
       </div>
 
       <div class="equip__field">
@@ -321,84 +525,78 @@
     </section>
 
     <!-- =========================================================
-         EQUIPO — "Aprendé de profesionales"
-         Encabezado: mismo componente que .equipo__header de la Home
-         (idéntico al usado en "Equipamiento", clase sin renombrar
-         porque esta SÍ es la sección "Equipo" real). Cards: componente
-         `.miembro` de la Home 1:1 (foto + botón +/− + panel que se
-         desliza desde abajo), cada una independiente entre sí (no es
-         un acordeón: pueden quedar varias abiertas a la vez).
+         PREGUNTAS — "Sobre el programa"
+         Layout de 2 columnas: izquierda (kicker+título+bajada),
+         derecha (acordeón, alineado al borde derecho) — a diferencia
+         de "Preguntas" del Home, que es 1 columna centrada. El
+         COMPONENTE del acordeón en sí (.pregunta/.pregunta__header/
+         .pregunta__question/.pregunta__arrow/.pregunta__answer-wrap/
+         .pregunta__line) es 1:1 el mismo de la Home -misma lógica de
+         apertura independiente (ninguna pregunta cierra a las demás),
+         mismo ícono de flecha SVG, misma animación de max-height-,
+         reutilizado sin reescribir (ver initPreguntas() en
+         detalle.js). El layout de 2 columnas de la sección en sí es
+         nuevo, específico de esta página.
          ========================================================= -->
-    <section id="equipo" class="equipo">
+    <section id="preguntas" class="preguntas">
 
       <div class="grid-texture" aria-hidden="true"></div>
 
-      <div class="equipo__header">
-        <div class="equipo__intro">
-          <p class="equipo__kicker">[ EQUIPO ]</p>
-          <h2 class="equipo__title">APRENDÉ DE PROFESIONALES</h2>
+      <div class="preguntas__row">
+
+        <div class="preguntas__intro">
+          <p class="preguntas__kicker">[ PREGUNTAS ]</p>
+          <h2 class="preguntas__title">SOBRE EL PROGRAMA</h2>
+          <p class="preguntas__lead">Encontrá las respuestas a las consultas más habituales sobre el programa, la modalidad de cursada y los requisitos para participar.</p>
         </div>
-        <p class="equipo__lead">El programa está dirigido por un equipo de instructores muy experimentados y especializados en alpinismo, liderazgo y seguridad en montaña.</p>
-      </div>
 
-      <div class="equipo__grid">
+        <div class="preguntas__list">
 
-        <!-- Card 1 -->
-        <article class="miembro">
-          <img class="miembro__img" src="assets/santiagodetalle.png" alt="Santiago">
-          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Santiago"></button>
-          <div class="miembro__popup">
-            <div class="miembro__popup-inner">
-              <h3 class="miembro__name">| SANTIAGO FERRER</h3>
-              <p class="miembro__role">Director Técnico</p>
-              <p class="miembro__desc">Responsable de la formación en gestión del riesgo, navegación y toma de decisiones en terreno. Su trabajo se centra en desarrollar criterio además de técnica.</p>
-              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
-              <ul class="miembro__cert-list">
-                <li>Guía UIAGM / IFMGA</li>
-                <li>Certificación Internacional en Gestión del Riesgo en Montaña</li>
-                <li>Wilderness First Responder (WFR)</li>
-              </ul>
+          <div class="pregunta">
+            <button class="pregunta__header" type="button" aria-expanded="false">
+              <span class="pregunta__question">¿Necesito experiencia previa en expediciones?</span>
+              <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+            </button>
+            <div class="pregunta__answer-wrap">
+              <p class="pregunta__answer">Sí. El programa está orientado a montañistas que ya cuentan con una base técnica y buscan dar el siguiente paso hacia expediciones de mayor complejidad.</p>
             </div>
+            <span class="pregunta__line" aria-hidden="true"></span>
           </div>
-        </article>
 
-        <!-- Card 2 -->
-        <article class="miembro">
-          <img class="miembro__img" src="assets/juana.png" alt="Valentina Ríos">
-          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Valentina Ríos"></button>
-          <div class="miembro__popup">
-            <div class="miembro__popup-inner">
-              <h3 class="miembro__name">| JUANA PEREZ</h3>
-              <p class="miembro__role">Instructora de Alpinismo</p>
-              <p class="miembro__desc">Especialista en progresión sobre nieve y hielo. Coordina las prácticas técnicas donde los alumnos desarrollan maniobras con cuerda, crampones y piolet.</p>
-              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
-              <ul class="miembro__cert-list">
-                <li>Guía UIAGM / IFMGA</li>
-                <li>Técnica en Rescate en Grietas</li>
-                <li>Wilderness First Responder (WFR)</li>
-              </ul>
+          <div class="pregunta">
+            <button class="pregunta__header" type="button" aria-expanded="false">
+              <span class="pregunta__question">¿Qué tipo de expediciones forman parte del programa?</span>
+              <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+            </button>
+            <div class="pregunta__answer-wrap">
+              <p class="pregunta__answer">Las prácticas se realizan en entornos de alta montaña e incluyen expediciones progresivas donde se aplican técnicas de planificación, logística y gestión del riesgo.</p>
             </div>
+            <span class="pregunta__line" aria-hidden="true"></span>
           </div>
-        </article>
 
-        <!-- Card 3 -->
-        <article class="miembro">
-          <img class="miembro__img" src="assets/marcos.png" alt="Marcos">
-          <button class="miembro__btn" type="button" aria-expanded="false" aria-label="Ver información de Marcos"></button>
-          <div class="miembro__popup">
-            <div class="miembro__popup-inner">
-              <h3 class="miembro__name">| MARCOS ÁVILA</h3>
-              <p class="miembro__role">Preparador Físico</p>
-              <p class="miembro__desc">Diseña los planes de entrenamiento adaptados a las exigencias de cada programa, enfocándose en fuerza, resistencia y prevención de lesiones.</p>
-              <p class="miembro__cert-label">[ CERTIFICACIONES ]</p>
-              <ul class="miembro__cert-list">
-                <li>Especialización en Entrenamiento para Deportes de Montaña</li>
-                <li>Wilderness First Responder (WFR)</li>
-              </ul>
+          <div class="pregunta">
+            <button class="pregunta__header" type="button" aria-expanded="false">
+              <span class="pregunta__question">¿Las prácticas incluyen campamentos y pernoctes?</span>
+              <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+            </button>
+            <div class="pregunta__answer-wrap">
+              <p class="pregunta__answer">Sí. Algunas etapas del programa contemplan campamentos y expediciones de varios días para recrear condiciones reales de expedición.</p>
             </div>
+            <span class="pregunta__line" aria-hidden="true"></span>
           </div>
-        </article>
 
+          <div class="pregunta">
+            <button class="pregunta__header" type="button" aria-expanded="false">
+              <span class="pregunta__question">¿Qué sucede si las condiciones climáticas cambian?</span>
+              <svg class="pregunta__arrow" viewBox="0 0 34 21" aria-hidden="true"><polyline points="2 3 17 18 32 3"></polyline></svg>
+            </button>
+            <div class="pregunta__answer-wrap">
+              <p class="pregunta__answer">Si las condiciones lo requieren, las actividades se modifican o reprograman siguiendo los protocolos establecidos.</p>
+            </div>
+            <span class="pregunta__line" aria-hidden="true"></span>
+          </div>
+
+        </div>
       </div>
     </section>
 
@@ -411,8 +609,7 @@
         <span class="cta-final__accent">SIGUIENTE NIVEL.</span>
       </h2>
       <a class="cta" href="#">
-        <span class="cta__text">Conocé más</span>
-        <img src="assets/flechacta.png" alt="" class="cta__arrow" aria-hidden="true">
+        <span class="cta__text">CONOCÉ MÁS</span>
       </a>
     </section>
 
@@ -427,25 +624,25 @@
        ========================================================= -->
   <footer class="footer">
     <div class="footer__col footer__brand">
-      <img src="assets/marca.png" alt="Cúspides" class="footer__logo">
+      <img src="assets/marcafooter.png" alt="Cúspides" class="footer__logo">
       <p class="footer__desc">Academia de alta montaña dedicada a la formación técnica y profesional de montañistas en la Patagonia argentina.</p>
     </div>
 
     <div class="footer__col footer__col--secciones">
       <h3 class="footer__title">SECCIONES</h3>
       <ul class="footer__list">
-        <li><a href="index.html#inicio">Inicio</a></li>
-        <li><a href="index.html#nosotros">Nosotros</a></li>
-        <li><a href="index.html#preparacion">Preparación</a></li>
-        <li><a href="index.html#cursos">Cursos</a></li>
-        <li><a href="index.html#equipo">Equipo</a></li>
-        <li><a href="index.html#preguntas">Preguntas</a></li>
-        <li><a href="index.html#escuela">Escuela</a></li>
-        <li><a href="index.html#contacto">Contacto</a></li>
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#informacion">Curso</a></li>
+        <li><a href="#desarrollo">Desarrollo</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a href="#testimonios">Testimonios</a></li>
+        <li><a href="#equipamiento">Equipamiento</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+        <li><a href="#contacto">Contacto</a></li>
       </ul>
     </div>
 
-    <div class="footer__col footer__col--contacto">
+    <div class="footer__col footer__col--contacto" id="contacto">
       <h3 class="footer__title">CONTACTO</h3>
       <ul class="footer__list">
         <li><a href="mailto:somoscuspide@gmail.com">somoscuspide@gmail.com</a></li>
@@ -464,10 +661,31 @@
     </div>
 
     <span class="footer__line" aria-hidden="true"></span>
-    <p class="footer__copyright">Copyright Cúspides. Todos los derechos reservados</p>
+    <div class="footer__bottom">
+  <p class="footer__copyright">
+    &copy; Copyright Cúspides. Todos los derechos reservados.
+  </p>
+  <a class="footer__bib-link" href="biblioteca.html">Biblioteca UI</a>
+  <p class="footer__student-info">
+    Belluccia III - Nazarena Rey Alonso - Comisión 1
+  </p>
+</div>
   </footer>
 
+  <!-- Lenis: smooth scroll global (ver initLenis() en common.js). Versión
+       fijada, mismo criterio que GSAP acá abajo. -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js"></script>
   <script src="common.js"></script>
+  <!-- GSAP + ScrollTrigger: usados únicamente por la sección "Cronograma"
+       (cards apilables con scroll). Excepción puntual al criterio general
+       "vanilla, sin librerías" del proyecto -pedido explícito para esta
+       sección-. Si no cargan (ej. sin conexión a la CDN), detalle.js cae
+       a un fallback estático (ver initCronograma). -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Preloader: después de GSAP (lo reutiliza para la animación de
+       salida) y antes de detalle.js (ver preloader.js). -->
+  <script src="preloader.js"></script>
   <script src="detalle.js"></script>
 </body>
 </html>

@@ -76,12 +76,16 @@ a   { color: inherit; text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(34 * var(--u)) calc(60 * var(--u));
+  padding: calc(22 * var(--u)) calc(60 * var(--u));
 }
 
 .nav__logo {
-  width: calc(132 * var(--u));
+  width: calc(170 * var(--u));
   height: auto;
+  transition: transform .25s ease;
+}
+.nav__brand:hover .nav__logo {
+  transform: scale(1.08);
 }
 
 .nav__menu {
@@ -90,13 +94,13 @@ a   { color: inherit; text-decoration: none; }
                              padding del botón) estira los demás <li> con el
                              align-items:stretch por default y desalinea los
                              links de texto respecto del botón */
-  gap: calc(48 * var(--u));
+  gap: calc(40 * var(--u));
 }
 
 .nav__menu a {
   font-family: var(--font-text);
   font-weight: 600;             /* Fustat SemiBold */
-  font-size: clamp(13px, 0.9375vw, 18px);
+  font-size: clamp(16px, 0.9375vw, 18px);
   color: var(--color-dark);
   transition: color .2s ease;
 }
@@ -122,6 +126,28 @@ a   { color: inherit; text-decoration: none; }
   transform: scale(1.05);
 }
 
+/* Variante oscura "INSCRIBITE" (Home y Detalle): mismo componente base
+   .nav__cta (estructura flex, transición, el scale(1.05) del hover de
+   arriba), este modificador solo sobreescribe color/tamaño/tipografía
+   según la referencia de diseño. */
+.nav__menu .nav__cta--dark {
+  width: auto;
+  height: auto;
+  padding: 15px 30px;            /* misma proporción que .curso__btn (Cursos):
+                                     18px vertical propio + 32px horizontal de
+                                     .curso__body, sin ancho fijo */
+  border-radius: 10px;
+  background: var(--color-dark);
+  color: var(--color-bg);
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: 18px;
+}
+.nav__menu .nav__cta--dark:hover {
+  background: #3A332A;
+  color: var(--color-bg);
+}
+
 /* Botón hamburguesa: oculto en desktop, se muestra ≤768px */
 .nav__burger {
   display: none;
@@ -140,45 +166,81 @@ a   { color: inherit; text-decoration: none; }
   background: var(--color-dark);
 }
 
-@media (max-width: 1024px) {
-  .nav__menu { gap: 16px; }
-  .nav__menu a { font-size: 15px; }
-  .nav__logo  { width: 110px; }
+/* BUG T1/T2 corregido — navbar "vacío"/desbordado en 768-1024px:
+   no había ningún display:none ni regla rota; el problema era que el
+   menú completo (7 links + botón "Contacto" + logo) con los tamaños de
+   escritorio (gap/font-size/padding en calc(N*var(--u)), calibrados para
+   1920px) NO ENTRA en un ancho de 768-1024px — var(--u) ahí está casi en
+   su piso fluido (0.5-0.53px) pero eso no alcanza a compensar. El
+   contenido total (~825px estimado) superaba el ancho disponible
+   (~708px), así que el menú desbordaba el header (position:fixed, sin
+   overflow propio) hacia la derecha, fuera del viewport visible — de ahí
+   la sensación de "no se ve nada": lo que se veía era la fracción
+   izquierda del menú (o nada, según el ancho exacto), con el resto
+   recortado por el borde de la pantalla, no por un display:none.
+   Fix: SIN volver a un breakpoint "tablet" en el sentido de la ronda
+   anterior (que fijaba valores para todo 769-1024px con su propia
+   composición), esto es puntualmente el único ajuste de tamaño que hace
+   falta para que el menú de escritorio -mismo layout, mismos links, sin
+   hamburguesa- quepa cómodo en este rango: gap/font-size/logo/padding
+   más chicos, en valores FIJOS en vez de calc(N*var(--u)) -así no
+   dependen de dónde caiga --u dentro del rango-.
+   Arranca en 769px (no 768px): el corte de mobile/hamburguesa se movió
+   de 767px a 768px inclusive, así que 768px ahora es mobile — este rango
+   "tablet" empieza justo después, sin solaparse. */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .nav { padding: 20px 32px; }
+  .nav__logo { width: 100px; }
+  .nav__menu { gap: 14px; }
+  .nav__menu a { font-size: 13px; }
+  .nav__menu .nav__cta { padding: 10px 18px; }
+  .nav__menu .nav__cta--dark { width: auto; height: auto; padding: 8.25px 16.5px; }
 }
 
 /* Nav mobile: barra + menú hamburguesa desplegable (idéntico en ambas
-   páginas). --hu (unidad fluida a 414px) también es compartida: a
-   diferencia de --u, su valor SÍ coincide en ambos proyectos. */
+   páginas). --hu (unidad fluida a 414px) sigue siendo compartida y se usa
+   para tamaños/proporciones internas (logo, ícono hamburguesa), pero ya
+   NO para el ancho de .nav en sí (ver bug corregido debajo). Umbral
+   movido de 767px a 768px inclusive: 768px ahora es mobile/hamburguesa
+   (antes era el primer punto de "desktop puro"). */
 @media (max-width: 768px) {
   :root {
     --hu: clamp(0.5px, 0.241546vw, 1px);
   }
 
+  /* BUG corregido: .nav tenía un ancho FIJO (calc(414*var(--hu)),
+     calibrado para un celular de referencia angosto) centrado con
+     margin:0 auto. En cualquier mobile más ancho que ese celular (hasta
+     768px) quedaba un hueco vacío a los costados, y el burger
+     -posicionado con un left fijo en hu, pensado para ese ancho de
+     referencia- terminaba mucho más cerca del centro real de la pantalla
+     que del borde derecho. Fix: .nav pasa a ocupar el 100% del viewport
+     con su propio padding horizontal, ya no depende del ancho de
+     referencia de 414px. */
   .nav {
     position: relative;
     display: block;
-    width: calc(414 * var(--hu));
-    max-width: 100%;
+    width: 100%;
     height: calc(90 * var(--hu));
-    margin: 0 auto;
-    padding: 0;
+    margin: 0;
+    padding: 0 24px;
   }
   .nav__brand {
     position: absolute;
-    left: calc(17.69 * var(--hu));
+    left: 24px;
     top: calc(32 * var(--hu));
   }
   .nav__logo { width: calc(130 * var(--hu)); height: auto; }
 
-  .nav__menu { display: none; }
-  .nav__burger {
-    display: flex;
-    position: absolute;
-    left: calc(353 * var(--hu));
-    top: calc(37 * var(--hu));
-  }
-
-  .header.nav--open .nav__menu {
+  /* BUG corregido: antes .nav__menu{display:none} + .nav--open{display:flex}
+     -toggle abrupto, sin transición posible (display no es animable)- y
+     .header quedaba con su fondo normal (transparent u --header--solid
+     translúcido) mientras el menú estaba abierto, dejando ver el
+     contenido de la página detrás del logo/burger. Fix: .nav__menu queda
+     SIEMPRE en flujo (display:flex) y el show/hide pasa a
+     opacity+visibility+transform, así se puede transicionar; el header
+     entero (no solo el menú) pasa a fondo sólido mientras está abierto. */
+  .nav__menu {
     display: flex;
     flex-direction: column;
     /* El align-items:center de arriba es para la barra horizontal de
@@ -190,15 +252,93 @@ a   { color: inherit; text-decoration: none; }
     align-items: stretch;
     position: absolute;
     top: 100%;
+    /* left:0/right:0 ya resuelven contra el 100% del viewport real (el
+       containing block, .nav, ahora tiene width:100% — antes .nav medía
+       solo 414px de referencia, así que este mismo left:0/right:0 solo
+       cubría esos 414px centrados, con hueco vacío a los costados en
+       cualquier mobile más ancho). */
     left: 0;
     right: 0;
     gap: 18px;
     padding: 20px 24px 28px;
-    background: rgba(249, 247, 245, 0.97);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: var(--color-bg);
+    /* Cerrado: invisible, corrido 8px hacia arriba, sin interceptar
+       clicks/tab (pointer-events + visibility, no solo opacity:0 -si no,
+       los links seguirían siendo clickeables/enfocables aunque no se
+       vean-). El delay en "visibility" retrasa el visibility:hidden hasta
+       que termina la transición de salida (si no, el menú desaparece del
+       accessibility tree de golpe, sin la sensación de "cierre suave"). */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+  }
+  .header.nav--open .nav__menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity .35s ease, transform .35s ease, visibility 0s linear 0s;
   }
   .header.nav--open .nav__menu a { font-size: 17px; }
+
+  /* Cascada al desplegar (Cambio 3): cada <li> arranca invisible/corrido
+     10px hacia abajo y anima a su lugar con delay incremental por
+     :nth-child (no hace falta JS ni contar ítems a mano: cada <li>, sea
+     cual sea la cantidad real que haya en el HTML, toma la regla
+     nth-child que le corresponde por posición — si se saca un ítem, el
+     resto simplemente sube un puesto y sigue teniendo su propio delay sin
+     huecos; el rango 1-12 de acá es solo un margen prudente por si se
+     agregan 1-2 links más a futuro, no un tope real del menú). Al CERRAR
+     (.header pierde .nav--open), aplica la transición base de más abajo
+     -sin delay, más corta (.2s)-, así el cierre es un fade-out simple y
+     rápido sin cascada invertida, tal como se pidió. Easing
+     cubic-bezier(0.16,1,0.3,1): la misma curva "premium" que ya se usa en
+     los hovers de Cursos/Escuela, para consistencia en todo el sitio. */
+  .nav__menu li {
+    opacity: 0;
+    translate: 0 10px;
+    transition: opacity .2s ease, translate .2s ease;
+  }
+  .header.nav--open .nav__menu li {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity .38s cubic-bezier(0.16, 1, 0.3, 1),
+                translate .38s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .header.nav--open .nav__menu li:nth-child(1)  { transition-delay: 0s;   }
+  .header.nav--open .nav__menu li:nth-child(2)  { transition-delay: .05s; }
+  .header.nav--open .nav__menu li:nth-child(3)  { transition-delay: .1s;  }
+  .header.nav--open .nav__menu li:nth-child(4)  { transition-delay: .15s; }
+  .header.nav--open .nav__menu li:nth-child(5)  { transition-delay: .2s;  }
+  .header.nav--open .nav__menu li:nth-child(6)  { transition-delay: .25s; }
+  .header.nav--open .nav__menu li:nth-child(7)  { transition-delay: .3s;  }
+  .header.nav--open .nav__menu li:nth-child(8)  { transition-delay: .35s; }
+  .header.nav--open .nav__menu li:nth-child(9)  { transition-delay: .4s;  }
+  .header.nav--open .nav__menu li:nth-child(10) { transition-delay: .45s; }
+  .header.nav--open .nav__menu li:nth-child(11) { transition-delay: .5s;  }
+  .header.nav--open .nav__menu li:nth-child(12) { transition-delay: .55s; }
+
+  /* Ancla al borde derecho REAL del viewport (antes: left fijo en hu,
+     pensado para el ancho de referencia de 414px -ver nota arriba-, que
+     en cualquier mobile más ancho quedaba lejos del borde). */
+  .nav__burger {
+    display: flex;
+    position: absolute;
+    right: 24px;
+    top: calc(37 * var(--hu));
+  }
+
+  /* Header entero (logo + burger incluidos, no solo el menú) a fondo
+     sólido mientras está abierto -antes solo .nav__menu tenía fondo
+     (semi-transparente), el resto de la barra (.header) seguía
+     transparente/translúcido y se transparentaba el contenido de la
+     página detrás del logo-. Gana por especificidad (2 clases) a
+     .header--solid (1 clase), sin importar cuál se agregó después. */
+  .header.nav--open {
+    background: var(--color-bg);
+  }
 }
 
 
@@ -276,12 +416,12 @@ a   { color: inherit; text-decoration: none; }
   margin-top: calc(22 * var(--u));
   display: flex;
   align-items: center;
-  gap: calc(14 * var(--u));
+  gap: calc(25 * var(--u));
 }
 .footer__socials img {
   display: block;
-  width: calc(29 * var(--u));
-  height: calc(29 * var(--u));
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
 }
 
 .footer__line {
@@ -303,8 +443,26 @@ a   { color: inherit; text-decoration: none; }
   color: #7D7D7D;
 }
 
+/* Mismo tratamiento visual que .footer__copyright/.footer__student-info
+   (texto gris de la línea inferior del footer) — a diferencia de esos dos,
+   este SÍ es un link real (a Biblioteca UI), así que suma hover con el
+   mismo criterio ya usado en .footer__list a (color de acento, sin
+   subrayado — el reset global de <a> ya saca el subrayado por defecto). */
+.footer__bib-link {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 500;              /* Fustat Medium */
+  font-size: clamp(13px, 0.9375vw, 18px);
+  color: #7D7D7D;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.footer__bib-link:hover { color: var(--color-accent); }
+
 /* Respeta usuarios que prefieren menos movimiento (regla base compartida;
    cada página agrega sus propias excepciones puntuales) */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .nav__menu,
+  .nav__menu li { transition: none; }
 }
